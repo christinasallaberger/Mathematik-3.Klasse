@@ -369,7 +369,7 @@ html.ruhig #sumTable th:nth-child(5),html.ruhig #sumTable td:nth-child(5),html.r
       <p><b>3 Monome:</b> mal – Hochzahlen addieren, durch – Hochzahlen subtrahieren, Vorzeichen: gleich → +, verschieden → −. 3<i>x</i><sup>2</sup> · 4<i>x</i><sup>3</sup> = 12<i>x</i><sup>5</sup> · 12<i>x</i><sup>5</sup> : 3<i>x</i><sup>2</sup> = 4<i>x</i><sup>3</sup></p>
       <p><b>4 Monom mal Polynom:</b> Pfeile vom Faktor zu jedem Glied: 3<i>x</i> · (2<i>x</i> − 5) = 6<i>x</i><sup>2</sup> − 15<i>x</i>. Beim Dividieren jedes Glied durch den Teiler.</p>
       <p><b>5 Herausheben:</b> gemeinsamen Faktor vor die Klammer: 12<i>x</i><sup>2</sup> − 18<i>x</i> = 6<i>x</i> · (2<i>x</i> − 3). Probe: ausmultiplizieren.</p>
-      <p><b>AHS – verschachtelte Klammern:</b> von innen nach außen – zuerst die runden Klammern ( ), dann die eckige [ ]: 5<i>x</i> − [2<i>x</i> − (<i>x</i> − 4)] = 5<i>x</i> − [<i>x</i> + 4] = 4<i>x</i> − 4</p>
+      <p><b>AHS – verschachtelte Klammern:</b> von innen nach außen – zuerst die runden Klammern ( ), dann die eckige [ ]: 8<i>x</i> − [−3<i>y</i> + (5<i>x</i> − 2<i>y</i>) − (8<i>x</i> + 9)] = 8<i>x</i> − [−3<i>y</i> + 5<i>x</i> − 2<i>y</i> − 8<i>x</i> − 9] = 8<i>x</i> − [−3<i>x</i> − 5<i>y</i> − 9] = 11<i>x</i> + 5<i>y</i> + 9</p>
       <p><b>6 Binom mal Binom:</b> vier Pfeile, ausrechnen, zusammenfassen: (<i>x</i> + 3) · (<i>x</i> − 2) = <i>x</i><sup>2</sup> − 2<i>x</i> + 3<i>x</i> − 6 = <i>x</i><sup>2</sup> + <i>x</i> − 6</p>
       
       <div class="exprscroll" hidden><div class="exprwrap" id="sumExpr"></div></div>
@@ -637,12 +637,13 @@ function klam2M(){for(;;){const [u,w]=pick(L2),r=(a,b)=>rnd(a||1,b||9),sg=()=>RN
   const nBr=seq.filter(x=>x.t).length;
   return simple('klam2','Löse die Klammern auf und fasse zusammen!',{seq,res,alts,nflat:flat([]).length,prods:res,qh,allm:res,nBr});}}
 /* ===== Verschachtelte Klammern: a − [b − (c − d)] ===== */
-function nestM(){for(;;){const [u,w]=pick(L2),r=()=>rnd(1,9),f=rnd(0,3),so=RNG()<.65?-1:1,si=RNG()<.6?-1:1;
+function nestM(only2){for(;;){const [u,w]=pick(L2),r=()=>rnd(1,9),f=only2?pick([2,3,4,4]):pick([0,1,2,3,4,4]),so=RNG()<.65?-1:1,si=RNG()<.6?-1:1;
   const U=c=>M(c,{[u]:1}),Wv=c=>M(c,{[w]:1}),Kc=c=>M(c);let pre,inside;   /* inside: Liste aus Monomen oder {s, t:[…]} */
   if(f===0){pre=[U(r())];inside=[U(r()),{s:si,t:[U(r()),Kc(-r())]}];}
   else if(f===1){pre=[U(r())];inside=[Kc(r()),{s:si,t:[U(r()),Kc(r())]},U(-r())];}
   else if(f===2){pre=[U(r())];inside=[{s:1,t:[U(r()),Kc(-r())]},{s:si,t:[U(r()),Kc(r())]}];}
-  else{pre=[U(r()),Wv(-r())];inside=[U(r()),{s:si,t:[Wv(r()),U(-r())]},{s:-1,t:[U(1),Wv(1)]}];}
+  else if(f===3){pre=[U(r()),Wv(-r())];inside=[U(r()),{s:si,t:[Wv(r()),U(-r())]},{s:-1,t:[U(1),Wv(1)]}];}
+  else{pre=[U(rnd(2,9))];inside=[Wv(-r()),{s:1,t:[U(r()),Wv(RNG()<.5?-r():r())]},{s:-1,t:[U(r()),Kc(r())]}];}   /* 8x − [−3y + (5x − 2y) − (8x + 9)] */
   const flat=(flip)=>{const o=[];inside.forEach(x=>{if(x.t)x.t.forEach(m=>o.push(M((flip?x.s:1)*m.c,m.v)));else o.push(x);});return o;};
   const sq=normalize(flat(true)),sqW=normalize(flat(false)),res=normalize([...pre,...sq.map(m=>M(so*m.c,m.v))]),resW=normalize([...pre,...sq]);
   if(!res.length||!sq.length)continue;
@@ -653,20 +654,26 @@ function nestM(){for(;;){const [u,w]=pick(L2),r=()=>rnd(1,9),f=rnd(0,3),so=RNG()
 const A12={
  e1:()=>{for(;;){const [a,b]=pick(L2),T=[M(rnd(2,12),{[a]:1}),M(sx()*rnd(2,12),{[a]:1,[b]:1}),M(sx()*rnd(1,12),{[b]:1}),M(sx()*rnd(2,12),{[a]:1}),M(sx()*rnd(1,9),{[a]:1,[b]:1}),M(sx()*rnd(1,12))];
      const r=normalize(T);if(r.length>=3&&r.length<T.length)return zusM(T);}},
- e2:()=>{for(;;){const [a,b]=pick(L2),P=[M(rnd(2,9),{[a]:1}),M(sx()*rnd(2,9),{[b]:1})],I=[M(rnd(2,9),{[a]:1}),M(sx()*rnd(1,9),{[b]:1}),M(sx()*rnd(1,9))],Q=[M(sx()*rnd(1,9))];const k=klamM(P,-1,I,Q);if(k.res.length>=2)return k;}},
+ e2:()=>nestM(true),
  e3:()=>{const [a,b]=pick(L2);return mmM([M(sx()*rnd(2,7),{[a]:1}),M(sx()*rnd(2,7),{[b]:1}),M(sx()*rnd(2,3))],'·');},
  e4:()=>{for(;;){const [a,b]=pick(L2),k=rnd(2,7),p=rnd(1,6),q=rnd(1,9)*sx();if(gcdM([M(p,{[b]:1}),M(q)]).c!==1)continue;return herM([M(k*p,{[a]:1,[b]:1}),M(k*q,{[a]:1})]);}},
  e5:()=>{const [a,b]=pick(L2),k=sx()*rnd(2,9);return {groups:[{f:M(k),t:[M(rnd(1,7),{[a]:1}),M(sx()*rnd(1,7),{[b]:1}),M(sx()*rnd(1,9))],side:'L',op:'·'}]};},
  e6:()=>{const [a,b]=pick(L2),f=rnd(0,3);
    if(f===0)return {bin:1,groups:bb(M(-rnd(2,5),{[a]:1}),M(rnd(2,9)),M(rnd(2,9)),M(-rnd(2,5),{[a]:1}))};      /* (−2x + 8)·(3 − 4x) */
+   if(f===3)return {bin:1,groups:bb(M(-rnd(1,5),{[a]:1}),M(-rnd(2,9)),M(rnd(2,5),{[a]:1}),M(sx()*rnd(2,9)))};      /* (−2x − 5)·(3x + 4) */
    if(f===1)return {bin:1,groups:bb(M(rnd(2,9)),M(-rnd(2,5),{[a]:1}),M(sx()*rnd(2,5),{[a]:1}),M(rnd(2,9)))};  /* (5 − 2x)·(−3x + 4) */
    return {bin:1,groups:bb(M((RNG()<.35?-1:1)*rnd(2,5),{[a]:1}),M(sx()*rnd(1,9)),M(1,{[b]:1}),M(sx()*rnd(1,9)))};},
  h7:()=>nestM(),
  h8:()=>{const [a,b]=pick(L2);return mmM([M(sx()*rnd(2,6),{[a]:rnd(1,4),[b]:rnd(1,2)}),M(sx()*rnd(2,6),{[a]:rnd(1,3),[b]:rnd(1,3)})],'·');},
  h9:()=>{const [a,b]=pick(L2),D=M(sx()*rnd(2,9),{[a]:rnd(1,3),[b]:rnd(1,2)}),Q=M(sx()*rnd(2,7),{[a]:rnd(1,3),[b]:rnd(0,2)});Object.keys(Q.v).forEach(x=>{if(!Q.v[x])delete Q.v[x];});return mmM([mul(D,Q),D],':');},
- h10:()=>{for(;;){const [a]=pick(L2),k=rnd(2,6),p=rnd(1,5),q=rnd(1,7)*sx(),r=rnd(1,7)*sx();if(gcdM([M(p,{[a]:2}),M(q,{[a]:1}),M(r)]).c!==1)continue;return herM([M(k*p,{[a]:3}),M(k*q,{[a]:2}),M(k*r,{[a]:1})]);}},
+ h10:()=>{for(;;){const [a,b]=pick(L2),k=rnd(2,6),m=rnd(2,3),p=rnd(2,5),q=rnd(2,7)*sx(),f=rnd(0,2);
+   if(gcdM([M(p),M(q)]).c!==1)continue;
+   if(f===0)return herM([M(k*p,{[a]:m+1}),M(k*q,{[a]:m})]);                        /* 12x⁴ − 18x³ = 6x³ · (2x − 3) */
+   if(f===1)return herM([M(k*p,{[a]:m+2}),M(k*q,{[a]:m})]);                        /* 8x⁵ + 12x³ = 4x³ · (2x² + 3) */
+   const r=rnd(1,5)*sx();if(gcdM([M(p),M(q),M(r)]).c!==1)continue;return herM([M(k*p,{[a]:4}),M(k*q,{[a]:3}),M(k*r,{[a]:2})]);}},   /* 6x⁴ − 9x³ + 3x² */
  h11:()=>{const [a,b]=pick(L2),k=sx()*rnd(2,5);return {groups:[{f:M(k,{[a]:2,[b]:1}),t:[M(rnd(1,5),{[a]:1}),M(sx()*rnd(1,5),{[b]:1}),M(sx()*rnd(1,7))],side:'L',op:'·'}]};},
  h12:()=>{const [a,b]=pick(L2);
+   if(RNG()<.4)return {bin:1,groups:bb(M(-rnd(2,4),{[a]:1}),M(-rnd(2,5),{[b]:1}),M(rnd(2,4),{[a]:1}),M(sx()*rnd(2,5),{[b]:1}))};  /* (−3a − 2b)·(2a − 5b) */
    if(RNG()<.5)return {bin:1,groups:bb(M(-rnd(2,4),{[a]:1}),M(rnd(2,5),{[b]:1}),M(rnd(2,5),{[b]:1}),M(-rnd(2,4),{[a]:1}))};  /* (−4a + 3b)·(2b − 5a) */
    return {bin:1,groups:bb(M((RNG()<.35?-1:1)*rnd(2,4),{[a]:1}),M(sx()*rnd(1,5),{[b]:1}),M((RNG()<.25?-1:1)*rnd(2,4),{[a]:1}),M(sx()*rnd(1,5),{[b]:1}))};}};
 
@@ -1433,7 +1440,7 @@ function setLevel(l){
 document.querySelectorAll('.levels button').forEach(b=>b.addEventListener('click',()=>setLevel(b.dataset.level)));
 
 /* ================= Fortschritt: speichern (gleiches Gerät) & Code (anderes Gerät) ================= */
-const STORE='termehue8:',ALPH='23456789ABCDEFGHJKMNPQRSTUVWXYZ',AL=BigInt(ALPH.length),B=x=>BigInt(x);
+const STORE='termehue9:',ALPH='23456789ABCDEFGHJKMNPQRSTUVWXYZ',AL=BigInt(ALPH.length),B=x=>BigInt(x);
 const normName=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
 function nameHash(n){let h=2166136261;for(const ch of normName(n)){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}return (h>>>0)%1024;}
 function checkChar(s){let c=0;for(let k=0;k<s.length;k++)c=(c+(k+1)*ALPH.indexOf(s[k]))%ALPH.length;return ALPH[c];}
