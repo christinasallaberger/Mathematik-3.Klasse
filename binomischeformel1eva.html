@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1. Binomische Formel</title>
+<meta name="uebersicht-kapitel" content="Terme">
+<meta name="uebersicht-thema" content="1. binomische Formel (a + b)² – Schritt für Schritt wie im Heft">
+<meta name="uebersicht-info" content="Nur die 1. binomische Formel: Vorwärts (a und b einrahmen, einsetzen, ausrechnen), Rückwärts (a², 2ab, b² zuordnen, Nebenrechnung, Klammer) und Lücken füllen – mit Bausteinen zum Antippen; Standard und Standard AHS, 5 Beispiele pro Runde">
+<meta name="uebersicht-gruppe" content="3. Klasse">
+<style>
+:root{--paper:#F7F9FC;--card:#fff;--ink:#1B2F6B;--text:#1d2433;--muted:#5B6578;--line:#C9D5E6;--acc:#147D92;--ok:#2E7D32;--okbg:#E7F4EA;--bad:#B3261E;--badbg:#FDECEA;--or:#D9480F;--orbg:#FFF0E6;--bl:#1F4FBF;--field:#fff;--info:#EAF1FB;--warn:#7A5400;--warnbg:#FFF4D6}
+@media (prefers-color-scheme:dark){:root{--paper:#0f1522;--card:#182132;--ink:#AFC4FF;--text:#E6EAF2;--muted:#9AA6BC;--line:#33415C;--acc:#5CC6D8;--ok:#7BD08A;--okbg:#17301d;--bad:#FF8A80;--badbg:#3a1a1a;--or:#FF9A5C;--orbg:#3a2516;--bl:#8FB0FF;--field:#0f1522;--info:#1d2a44;--warn:#FFD27A;--warnbg:#3a3016}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed;color:var(--text);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:18rem}
+@media (prefers-color-scheme:dark){body{background-image:linear-gradient(#1b2436 1px,transparent 1px),linear-gradient(90deg,#1b2436 1px,transparent 1px)}}
+main{max-width:52rem;margin:0 auto;padding:1rem 1rem 2rem}
+h1{color:var(--ink);font-size:1.7rem;margin:.4rem 0 .2rem}h1 .acc{color:var(--or)}
+.sub{color:var(--muted);margin:.2rem 0 1rem}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:1rem 1.1rem;margin:0 0 1rem}
+button{font:inherit;cursor:pointer;border-radius:.6rem;border:2px solid var(--ink);background:var(--ink);color:var(--card);padding:.5rem 1rem;font-weight:700;min-height:2.6rem}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+input{font:inherit;color:var(--text);background:var(--field);border:2px solid var(--line);border-radius:.5rem;padding:.4rem .6rem}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.6rem 0}
+.hint{color:var(--muted);font-size:.92rem}
+.levels{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.levels button{border:0;border-radius:0;background:transparent;color:var(--ink);min-height:2.3rem}
+.modes{margin-top:.2rem}
+.levels button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.top{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+.who{color:var(--ink)}.code{font-family:ui-monospace,Consolas,monospace;font-weight:700;letter-spacing:.06em}
+/* Navigation */
+.nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.6rem}
+.dot{width:2.4rem;height:2.4rem;min-height:0;padding:0;border-radius:50%;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.dot.done{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.dot.err{border-style:dashed}
+.dot.seen{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.dot.cur{outline:3px solid #F5C842;outline-offset:1px}
+.round{margin-left:auto;color:var(--muted);border:2px solid var(--line);border-radius:999px;padding:.15rem .7rem}
+.head{display:flex;gap:.8rem;align-items:baseline;margin:.4rem 0 .4rem}.head .num{font:700 2rem Georgia,serif;color:var(--ink)}.head h2{margin:0;font-size:1.2rem;color:var(--ink)}
+/* Heft */
+.heft{display:grid;grid-template-columns:auto auto 1fr;column-gap:.7rem;row-gap:.9rem;align-items:center;font-family:Georgia,"Times New Roman",serif;font-size:1.55rem;margin:.6rem 0 .4rem;padding:.6rem .4rem;border-radius:.6rem}
+.heft i{font-style:italic}
+.c-sym{color:var(--text);white-space:nowrap}.rom{color:var(--or);font-weight:700;font-family:Georgia,serif}
+.form{color:var(--or)}.subst,.res{color:var(--bl)}
+.c-val{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.15rem .25rem}
+.ok-line{color:var(--ok);font-size:1.2rem;margin-left:.3rem}
+.term{display:inline-flex;align-items:flex-start;flex-wrap:wrap;white-space:nowrap}
+.part{display:inline-flex;flex-direction:column;align-items:center;background:transparent;color:inherit;border:2px dashed var(--line);border-radius:.4rem;padding:0 .2rem;margin:0 .1rem;font:inherit;font-weight:400;min-height:0;line-height:1.2}
+button.part{border-color:var(--ink)}
+.part.on{border:2px solid var(--or);background:var(--orbg)}
+.part .lab{font:700 1rem system-ui,sans-serif;color:var(--or);line-height:1.1}
+.plain{padding:0 .15rem}
+.qm{color:var(--muted)}
+/* Kästchen beim Einsetzen */
+.slot{display:inline-flex;flex-direction:column;align-items:center;background:transparent;color:var(--bl);border:0;padding:0;min-height:0;font:inherit;font-weight:400;line-height:1.1}
+.slot .sl{font:700 .85rem system-ui,sans-serif;color:var(--or)}
+.slot .bx{min-width:2.6rem;height:2.4rem;border:2px dashed var(--ink);border-radius:.45rem;display:inline-flex;align-items:center;justify-content:center;padding:0 .25rem;background:var(--field)}
+.slot.fill .bx{border-style:solid;border-color:var(--bl)}
+.slot.act .bx{outline:3px solid #F5C842}
+.slot.bad .bx{border-color:var(--bad);background:var(--badbg)}
+.op{padding:0 .1rem 0;align-self:flex-end;line-height:2.4rem}
+.rin{width:5.6rem;font:1.35rem Georgia,serif;color:var(--bl);text-align:center;padding:.25rem .3rem}
+.rin.bad{border-color:var(--bad);background:var(--badbg)}.rin.ok{border-color:var(--ok)}
+.tiles{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+.tile{background:var(--card);color:var(--bl);border:2px solid var(--bl);font:1.35rem Georgia,serif;min-width:3.4rem;padding:.3rem .8rem}
+.tile.plab{color:var(--or);border-color:var(--or);font-weight:700;min-width:4.2rem}.tile.plab.on{background:var(--or);color:var(--card)}.tile.plab.used:not(.on){opacity:.45}
+.fchoice{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));margin:.5rem 0}
+.fbtn{background:var(--card);color:var(--text);border:2px solid var(--ink);text-align:left;font:1.2rem Georgia,serif}
+.fbtn b{color:var(--or);font-family:system-ui,sans-serif;margin-right:.4rem}
+.fbtn.wrong{opacity:.4;text-decoration:line-through;border-color:var(--line)}
+.instr{margin:.4rem 0;color:var(--text)}.instr b.st{color:var(--acc)}
+.msg{font-weight:700;margin:.5rem 0}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.shown{color:var(--warn)}
+.donebox{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;background:var(--okbg);border:2px solid var(--ok);border-radius:.7rem;padding:.6rem .8rem;margin:.6rem 0}
+.donebox b{color:var(--ok)}
+.fq{margin:.6rem 0;padding:.6rem .8rem;border-radius:.5rem;background:var(--info);border-left:5px solid var(--ink)}
+.copy{background:var(--warnbg);color:var(--warn);border-radius:.5rem;padding:.5rem .7rem;font-weight:700}
+details.info{background:var(--info);border-left:6px solid var(--ink);border-radius:.7rem;padding:.6rem 1rem;margin:1rem 0}
+details.info summary{font-weight:700;color:var(--ink);cursor:pointer;font-size:1.1rem}
+.formulas{font:1.35rem Georgia,serif;color:var(--or);margin:.4rem 0}.formulas div{margin:.2rem 0}
+.exgrid{display:grid;grid-template-columns:auto auto 1fr;column-gap:.6rem;row-gap:.3rem;font:1.35rem Georgia,serif;align-items:center;background:var(--card);border-radius:.6rem;padding:.6rem;margin:.5rem 0;overflow-x:auto}
+.exgrid .bxo{border:2px solid var(--or);border-radius:.3rem;padding:0 .15rem;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}.exgrid .bxo small{color:var(--or);font:700 .85rem system-ui}
+/* Start */
+.start label{font-weight:700;color:var(--ink)}#pname{width:17rem;max-width:100%}
+body.locked #app{display:none}
+/* Auswertung */
+table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{border-bottom:1px solid var(--line);padding:.35rem .4rem;text-align:left;vertical-align:top}td.c,th.c{text-align:center}
+.tablewrap{overflow-x:auto}
+tr.seenrow td{background:var(--badbg)}
+.badge{display:inline-block;font-size:1.05rem;padding:.35rem .7rem;border-radius:.5rem;margin:0 .4rem .5rem 0;border:2px solid}
+.badge.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.badge.mid{background:var(--warnbg);border-color:#D99A00;color:var(--warn)}.badge.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.abtn{display:inline-block;background:var(--ink);color:var(--card);text-decoration:none;font-weight:700;border-radius:.6rem;padding:.55rem 1.1rem}
+/* Tastatur */
+#pad{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:3px solid var(--ink);padding:.5rem;z-index:20;box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+#pad[hidden]{display:none}
+#pad .pt{display:flex;justify-content:space-between;align-items:center;max-width:34rem;margin:0 auto .4rem;gap:.4rem;flex-wrap:wrap}
+#pad .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.35rem;max-width:34rem;margin:0 auto}
+#pad .k{background:var(--paper);color:var(--text);border:2px solid var(--line);font:700 1.25rem Georgia,serif;min-height:2.9rem;padding:0}
+#pad .k.fn{background:var(--info)}#pad .k.okk{background:var(--ink);color:var(--card);grid-column:span 2}
+@media (max-width:600px){
+  .heft{grid-template-columns:auto 1fr;font-size:1.4rem}.c-term{grid-column:1/-1}.c-blank{display:none}
+  .rrow{font-size:1.15rem;flex-wrap:nowrap!important}.rrow .part{padding:0 .1rem;margin:0}.rrow .part .lab{font-size:.8rem}.rrow .slot .bx{min-width:1.9rem;height:2rem}.rrow .op{line-height:2rem}
+  .rin{width:4.6rem;font-size:1.2rem}.slot .bx{min-width:2.3rem;height:2.2rem}.op{line-height:2.2rem}
+}
+</style>
+</head>
+<body class="locked">
+<main>
+  <h1>1. Binomische Formel <span class="acc">(<i>a</i> + <i>b</i>)²</span></h1>
+  <p class="sub">Drei Arten: <b>Vorwärts</b> (ausrechnen), <b>Rückwärts</b> (zurück zur Klammer) und <b>Lücken</b> füllen. Du tippst die Teile einfach an.</p>
+
+  <section class="card start" id="startBox">
+    <label for="pname">Dein Name (Vor- und Nachname):</label>
+    <div class="actions"><input id="pname" autocomplete="off" placeholder="z. B. Anna Berger"><button type="button" id="startBtn">Start</button></div>
+    <details><summary class="hint">Ich habe schon auf einem anderen Gerät gearbeitet</summary>
+      <p class="hint">Gib deinen Namen <b>genau gleich</b> ein und hier deinen Speicher-Code:</p>
+      <input id="pcode" autocomplete="off" autocapitalize="characters" placeholder="z. B. 7K2M-Q8PA" style="width:14rem"></details>
+    <p id="startMsg" class="msg bad"></p>
+  </section>
+
+  <div id="app">
+    <section class="card top">
+      <div class="who">👤 <b id="whoName"></b> · <span class="hint">Speicher-Code für ein anderes Gerät:</span> <span id="codeShow" class="code"></span></div>
+      <div class="levels" role="group" aria-label="Niveau"><button type="button" data-level="std" aria-pressed="true">Standard</button><button type="button" data-level="ahs" aria-pressed="false">Standard AHS</button></div>
+      <div class="levels modes" role="group" aria-label="Übungsart"><button type="button" data-mode="vor" aria-pressed="true">① Vorwärts</button><button type="button" data-mode="rueck" aria-pressed="false">② Rückwärts</button><button type="button" data-mode="luecke" aria-pressed="false">③ Lücken</button></div>
+    </section>
+    <section class="card" id="exCard"></section>
+
+    <details class="info" id="howto" open>
+      <summary>Zusammenfassung – schreib sie in dein Heft!</summary>
+      <p class="copy">✏️ Schreib diese Zusammenfassung mit dem Beispiel ordentlich in dein Heft ab.</p>
+      <p><b>Die 1. binomische Formel</b></p>
+      <div class="formulas">
+        <div><b>I</b>&nbsp; (<i>a</i> + <i>b</i>)² = <i>a</i>² + 2<i>ab</i> + <i>b</i>²</div>
+      </div>
+      <p><b>Warum?</b> (<i>a</i> + <i>b</i>)² = (<i>a</i> + <i>b</i>) · (<i>a</i> + <i>b</i>) = <i>a</i>·<i>a</i> + <i>a</i>·<i>b</i> + <i>b</i>·<i>a</i> + <i>b</i>·<i>b</i> = <i>a</i>² + 2<i>ab</i> + <i>b</i>²</p>
+      <p><b>So gehst du vor:</b> ① <i>a</i> und <i>b</i> einrahmen – <i>a</i> ist das 1. Glied, <i>b</i> das 2. Glied in der Klammer &nbsp;② die Formel dazuschreiben &nbsp;③ einsetzen: statt <i>a</i>² schreibst du <i>a</i> · <i>a</i> &nbsp;④ ausrechnen: Zahl mal Zahl, Buchstabe mal Buchstabe.</p>
+      <p><b>Beispiel:</b></p>
+      <div class="exgrid">
+        <div>(<span class="bxo"><span>3<i>a</i></span><small>a</small></span> + <span class="bxo"><span>2</span><small>b</small></span>)²</div><div style="color:var(--or)">≙ <b>I</b></div><div style="color:var(--or)"><i>a</i>² + 2<i>ab</i> + <i>b</i>²</div>
+        <div></div><div>=</div><div style="color:var(--bl)">3<i>a</i> · 3<i>a</i> + 2 · 3<i>a</i> · 2 + 2 · 2</div>
+        <div></div><div>=</div><div style="color:var(--bl)">9<i>a</i>² + 12<i>a</i> + 4</div>
+      </div>
+      <p><b>Rückwärts</b> – vom Ergebnis zurück zur Klammer:</p>
+      <p>① <b>Zuordnen:</b> <i>a</i>² steht vorne, in der Mitte 2<i>ab</i>, <i>b</i>² hinten &nbsp;② <b>Nebenrechnung:</b> Was mal sich selbst ergibt <i>a</i>² bzw. <i>b</i>²? &nbsp;③ <b>Klammer anschreiben</b>.</p>
+      <div class="exgrid">
+        <div><span class="bxo"><span>9<i>a</i>²</span><small>a²</small></span> + <span class="bxo"><span>12<i>a</i></span><small>2ab</small></span> + <span class="bxo"><span>4</span><small>b²</small></span></div><div>=</div><div style="color:var(--or)">(<i>a</i> + <i>b</i>)² &nbsp;<span style="color:var(--bl)">→ (3<i>a</i> + 2)²</span></div>
+        <div></div><div>NR:</div><div style="color:var(--bl)">3<i>a</i> · 3<i>a</i> = 9<i>a</i>² &nbsp;&nbsp; 2 · 2 = 4</div>
+      </div>
+      <p><b>Lücken</b> – schreib zuerst die Formel dazu und überlege, was du schon weißt: (3<i>a</i> + <span style="border:2px dashed var(--ink);padding:0 .4rem">&nbsp;?&nbsp;</span>)² = 9<i>a</i>² + 12<i>a</i> + <span style="border:2px dashed var(--ink);padding:0 .4rem">&nbsp;?&nbsp;</span> &nbsp;→ 2 · 3<i>a</i> · <i>b</i> = 12<i>a</i>, also <i>b</i> = 2 und <i>b</i>² = 4.</p>
+    </details>
+
+    <section class="card" id="summary" hidden>
+      <h2 id="sumTitle" style="color:var(--ink);margin:.2rem 0 .4rem">Auswertung</h2>
+      <p id="sumWho" class="hint"></p>
+      <div id="sumBadges"></div>
+      <div class="tablewrap"><table id="sumTable"><thead><tr><th>Beispiel</th><th>Bewertung</th><th class="c">Fehlversuche</th><th class="c">Zeit</th></tr></thead><tbody id="sumBody"></tbody><tfoot id="sumFoot"></tfoot></table></div>
+      <p id="sumMsg"></p>
+      <div id="sumAct" class="actions"></div>
+    </section>
+  </div>
+</main>
+
+<div id="pad" hidden>
+  <div class="pt"><b style="color:var(--ink)">Eingabehilfe</b><button type="button" class="ghost" id="phoneBtn">Handy-Tastatur einblenden</button><button type="button" class="ghost" id="padClose" aria-label="Eingabehilfe schließen">✕</button></div>
+  <div class="grid" id="padGrid"></div>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const vh=s=>esc(s).replace(/([a-z])/g,'<i>$1</i>');
+/* ---------- Zufall (wiederholbar je Name, Art, Niveau und Runde) ---------- */
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let RNG=Math.random;const rnd=(a,b)=>a+Math.floor(RNG()*(b-a+1)),pick=a=>a[Math.floor(RNG()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
+const hashS=s=>{let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+const normName=n=>String(n).trim().toLowerCase().replace(/\s+/g,' ');
+/* ---------- Monome ---------- */
+const M=(c,v={})=>{const o={};Object.keys(v).sort().forEach(k=>{if(v[k])o[k]=v[k];});return {c,v:o};};
+const mul=(a,b)=>{const v={...a.v};for(const k in b.v)v[k]=(v[k]||0)+b.v[k];return M(a.c*b.c,v);};
+const key=m=>m.c+'|'+Object.keys(m.v).map(k=>k+m.v[k]).join('');
+const unsq=m=>M(m.c,Object.fromEntries(Object.entries(m.v).map(([k,v])=>[k,v*2])));   /* 3a → 3a² (typischer Fehler) */
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',supS=n=>String(n).split('').map(d=>SUP[+d]).join('');
+function txt(m){const a=Math.abs(m.c),vs=Object.keys(m.v).map(k=>k+(m.v[k]>1?supS(m.v[k]):'')).join('');return (m.c<0?'−':'')+((a!==1||!vs)?String(a):'')+vs;}
+function mh(m){const a=Math.abs(m.c),vs=Object.keys(m.v).map(k=>'<i>'+k+'</i>'+(m.v[k]>1?'<sup>'+m.v[k]+'</sup>':'')).join('');return (m.c<0?'−':'')+((a!==1||!vs)?a:'')+vs;}
+function parseMono(s){s=String(s||'').replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/[*·]/g,'').replace(/\^(?!\d)/g,'')
+  .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'^'+m.split('').map(c=>SUP.indexOf(c)).join(''));
+  const mm=/^([+-]?)(\d*)((?:[a-z](?:\^\d+)?)*)$/i.exec(s);if(!mm||(!mm[2]&&!mm[3]))return null;
+  let c=mm[2]?parseInt(mm[2],10):1;if(mm[1]==='-')c=-c;const v={};(mm[3].match(/[a-z](?:\^\d+)?/gi)||[]).forEach(t=>{const k=t[0].toLowerCase(),e=t.length>1?parseInt(t.slice(2),10):1;v[k]=(v[k]||0)+e;});
+  return {m:M(c,v),sign:mm[1]};}
+/* ---------- Aufgaben ---------- */
+const N_EX=5,ROM={1:'I',2:'II',3:'III'},MODES=['vor','rueck','luecke'],MNAME={vor:'Vorwärts',rueck:'Rückwärts',luecke:'Lücken'},DONEOF={vor:5,rueck:4,luecke:1};
+const FORM_H={1:'<i>a</i>² + 2<i>ab</i> + <i>b</i>²',2:'<i>a</i>² − 2<i>ab</i> + <i>b</i>²',3:'<i>a</i>² − <i>b</i>²'};
+const FORM_L={1:'(<i>a</i> + <i>b</i>)² = ',2:'(<i>a</i> − <i>b</i>)² = ',3:'(<i>a</i> + <i>b</i>) · (<i>a</i> − <i>b</i>) = '};
+const VP=[['x','y'],['a','b'],['m','n'],['p','q'],['r','s'],['u','v'],['e','f'],['g','h']];
+function mk(k,A,B,swap){return {k,A,B,swap:!!swap};}
+function genTask(lvl,i,TY){const [u,w]=pick(VP),U=(c,e=1)=>M(c,{[u]:e}),W=(c,e=1)=>M(c,{[w]:e}),N=c=>M(c);
+  if(lvl==='std'){
+    if(i===0)return mk(1,U(1),W(1));
+    if(i===1)return mk(1,U(1),N(rnd(2,9)));
+    if(i===2)return mk(1,U(rnd(2,5)),N(rnd(2,9)));
+    const k=TY[i-3],hard=i>=4;
+    const A=(hard||RNG()<.5)?U(rnd(2,5)):U(1),B=(hard&&RNG()<.4)?W(rnd(1,4)):N(rnd(2,9));
+    return mk(k,A,B,k===3&&RNG()<.4);}
+  if(i===0)return mk(1,U(rnd(2,6)),N(rnd(2,9)));
+  if(i===1)return mk(1,U(rnd(2,5)),W(rnd(2,5)));
+  if(i===2)return mk(1,U(1,2),N(rnd(2,9)));
+  const k=TY[i-3],f=rnd(0,3);let A,B;
+  if(f===0){A=U(rnd(2,6));B=W(rnd(2,6));}
+  else if(f===1){A=N(rnd(2,9));B=U(rnd(2,5));}               /* Zahl zuerst: (5 + 2x)² */
+  else if(f===2){A=M(rnd(2,4),{[u]:1,[w]:1});B=N(rnd(2,9));}   /* (3xy + 2)² */
+  else{A=U(rnd(1,3),2);B=W(rnd(1,4));}                         /* (2x² − 3y)² */
+  return mk(k,A,B,k===3&&RNG()<.5);}
+function genRound(mode,lvl,round){const seed=normName(PUPIL)+'|'+lvl+'|'+round+(mode==='vor'?'':'|'+mode);
+  const TY=[1,1,1,1,1,1,1];const out=[];for(let i=0;i<N_EX;i++)out.push(genTask(lvl,i,TY));return out;}
+const expect=t=>t.k===3?[mul(t.A,t.A),mul(t.B,t.B)]:[mul(t.A,t.A),mul(M(2),mul(t.A,t.B)),mul(t.B,t.B)];
+const LABELS=t=>t.k===3?['a','a','b','b']:['a','a','a','b','b','b'];
+const LAB2=t=>t.k===3?['a','b','a','b']:['a','b'];
+function bracketPlain(t){const a=txt(t.A),b=txt(t.B);if(t.k===1)return '('+a+' + '+b+')²';if(t.k===2)return '('+a+' − '+b+')²';
+  return t.swap?'('+a+' − '+b+') · ('+a+' + '+b+')':'('+a+' + '+b+') · ('+a+' − '+b+')';}
+function resPlain(t){const r=expect(t).map(txt);return t.k===1?r[0]+' + '+r[1]+' + '+r[2]:t.k===2?r[0]+' − '+r[1]+' + '+r[2]:r[0]+' − '+r[1];}
+/* Lücken: Positionen und ob sie lösbar sind */
+const POS=t=>t.k===3?['A1','B1','A2','B2','E0','E1']:['A','B','E0','E1','E2'];
+function posVal(t,p){const E=expect(t);return p[0]==='A'?t.A:p[0]==='B'?t.B:E[+p[1]];}
+function solvable(t,gaps){const kn=p=>!gaps.includes(p),P=POS(t);
+  let A=P.some(p=>p[0]==='A'&&kn(p))||kn('E0'),B=P.some(p=>p[0]==='B'&&kn(p))||kn(t.k===3?'E1':'E2');
+  if(t.k!==3&&kn('E1')){if(A)B=true;else if(B)A=true;}return A&&B;}
+function pickGaps(t,n){const P=POS(t);for(let tries=0;tries<200;tries++){const g=shuffle(P.slice()).slice(0,n);
+  if(t.k===3&&g.includes('A1')&&g.includes('A2'))continue;if(t.k===3&&g.includes('B1')&&g.includes('B2'))continue;
+  if(solvable(t,g))return P.filter(p=>g.includes(p));}return [P[P.length-1]];}
+/* Bausteine */
+function uniq(L,max){const o=[];L.forEach(m=>{if(m&&m.c>0&&!o.some(x=>key(x)===key(m)))o.push(m);});return o.slice(0,max||8);}
+function substTiles(t){const L=[t.A,t.B];if(t.A.c>1&&Object.keys(t.A.v).length){L.push(M(t.A.c),M(1,t.A.v));}
+  if(t.B.c>1&&Object.keys(t.B.v).length)L.push(M(t.B.c));L.push(M(2),mul(t.A,t.A));return uniq(L,5);}
+function resTiles(t){const L=expect(t).concat([unsq(t.A),unsq(t.B)]);if(t.k!==3)L.push(mul(t.A,t.B),mul(M(4),mul(t.A,t.B)));return uniq(L,7);}
+function abTiles(t){return uniq([t.A,t.B,M(t.A.c*t.A.c,t.A.v),unsq(t.A),M(t.B.c*t.B.c,t.B.v),unsq(t.B),M(t.A.c*2,t.A.v)],6);}
+function probeTiles(t){return uniq([mul(M(2),mul(t.A,t.B)),mul(t.A,t.B),mul(M(4),mul(t.A,t.B)),mul(M(2),mul(t.A,M(1,t.B.v)))],4);}
+function gapTiles(t,gaps){const L=gaps.map(p=>posVal(t,p));gaps.forEach(p=>{
+    if(p[0]==='A')L.push(M(t.A.c*t.A.c,t.A.v),unsq(t.A));else if(p[0]==='B')L.push(M(t.B.c*t.B.c,t.B.v),unsq(t.B));
+    else if(p==='E0')L.push(unsq(t.A),M(t.A.c*2,t.A.v));else if(p==='E1'&&t.k!==3)L.push(mul(t.A,t.B),mul(M(4),mul(t.A,t.B)));else L.push(unsq(t.B),M(t.B.c*2,t.B.v));});
+  return uniq(L,8);}
+/* ---------- Zustand ---------- */
+let PLAB='',PUPIL='',level='std',mode='vor',G={},STORE='binomheft-I5b:',restoring=false,summaryOn=false,NRASK=false,FOC=null,PHONE=false;
+function newEx(t,md){return {t,md,D:DONEOF[md],step:0,err:0,tries:{},mk:{},f:md==='rueck'?1:0,fw:[],fErr:0,sl:[],sl2:[],act:0,slBad:[],r:[],rBad:[],msg:null,shown:false,tms:0,fqMsg:'',gaps:[],showF:false};}
+function makeRound(md,l){const g=G[md][l];const old=RNG;RNG=mulberry(hashS(normName(PUPIL)+'|'+l+'|'+g.round+(md==='vor'?'':'|'+md)));
+  try{const T=genRound(md,l,g.round);
+    g.ex=T.map((t,i)=>{const e=newEx(t,md);
+      if(md==='vor'){e.stiles=shuffle(substTiles(t).map(txt));e.rtiles=shuffle(resTiles(t).map(txt));}
+      else if(md==='rueck'){e.stiles=shuffle(abTiles(t).map(txt));e.rtiles=shuffle(probeTiles(t).map(txt));e.s2tiles=shuffle(uniq([t.A,t.B,...expect(t),unsq(t.A)],6).map(txt));}
+      else{const n=l==='std'?(i<2?1:2):(i<2?2:3);e.gaps=pickGaps(t,n);e.rtiles=shuffle(gapTiles(t,e.gaps).map(txt));}
+      return e;});}finally{RNG=old;}g.cur=0;}
+const curG=()=>G[mode][level],curEx=()=>{const g=curG();return g.ex[g.cur];};
+const isDone=e=>e.step>=e.D;
+/* ---------- Zeit ---------- */
+let TC=null;
+function tick(){const now=Date.now();if(TC&&TC.e&&!isDone(TC.e)&&PUPIL)TC.e.tms=(TC.e.tms||0)+Math.min(now-TC.t0,300000);TC={e:PUPIL?curEx():null,t0:now};}
+setInterval(()=>{if(PUPIL&&!document.hidden){tick();save();}},15000);
+const fmtT=ms=>{const s=Math.max(0,Math.round((ms||0)/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+/* ---------- Speichern & Speicher-Code ---------- */
+const STATE_KEYS=['step','err','tries','mk','f','fw','fErr','sl','sl2','act','r','shown','tms','fqMsg','showF'];
+function freshG(){const o={};MODES.forEach(md=>o[md]={std:{round:1},ahs:{round:1}});return o;}
+function save(){if(!PUPIL||restoring)return;try{const d={level,mode};MODES.forEach(md=>{d[md]={};['std','ahs'].forEach(l=>{const g=G[md][l];
+    d[md][l]={round:g.round,cur:g.cur,ex:g.ex.map(e=>{const o={};STATE_KEYS.forEach(k=>o[k]=e[k]);return o;})};});});
+  localStorage.setItem(STORE+normName(PUPIL),JSON.stringify(d));}catch(x){}const c=$('codeShow');if(c)c.textContent=makeCode();}
+function load(){try{const d=JSON.parse(localStorage.getItem(STORE+normName(PUPIL))||'null');if(!d)return false;
+    MODES.forEach(md=>['std','ahs'].forEach(l=>{const s=d[md]&&d[md][l];G[md][l].round=s&&s.round||1;makeRound(md,l);if(!s)return;G[md][l].cur=s.cur||0;
+    (s.ex||[]).forEach((o,i)=>{const e=G[md][l].ex[i];if(e)STATE_KEYS.forEach(k=>{if(o[k]!==undefined)e[k]=o[k];});});}));
+  level=d.level==='ahs'?'ahs':'std';mode=MODES.includes(d.mode)?d.mode:'vor';return true;}catch(x){return false;}}
+const ALPH='23456789ABCDEFGHJKMNPQRSTUVWXYZ',AL=BigInt(ALPH.length);
+const status=e=>!isDone(e)?0:e.shown?3:e.err?2:1;
+/* Code: aktuelles Niveau mit allen drei Übungsarten */
+function makeCode(){const F=[],f=(v,r)=>F.push([v,r]);f(level==='ahs'?1:0,2);f(MODES.indexOf(mode),3);
+  MODES.forEach(md=>{const g=G[md][level];f((g.round-1)%32,32);for(let i=0;i<N_EX;i++)f(status(g.ex[i]),4);});
+  let N=0n;for(let k=F.length-1;k>=0;k--)N=N*BigInt(F[k][1])+BigInt(F[k][0]);
+  N=N*961n+BigInt(hashS('I5|'+normName(PUPIL)+'|'+N.toString())%961);
+  let s='';do{s=ALPH[Number(N%AL)]+s;N/=AL;}while(N>0n);return s.match(/.{1,4}/g).join('-');}
+function readCode(code){const s=String(code||'').toUpperCase().replace(/[^0-9A-Z]/g,'');if(s.length<4||[...s].some(c=>!ALPH.includes(c)))return null;
+  let N=0n;for(const c of s)N=N*AL+BigInt(ALPH.indexOf(c));const chk=Number(N%961n);N/=961n;if(hashS('I5|'+normName(PUPIL)+'|'+N.toString())%961!==chk)return null;
+  const g=r=>{const v=Number(N%BigInt(r));N/=BigInt(r);return v;};const out={lvl:g(2)?'ahs':'std',mode:MODES[g(3)]||'vor'};
+  MODES.forEach(md=>{out[md]={round:g(32)+1,st:[]};for(let i=0;i<N_EX;i++)out[md].st.push(g(4));});return out;}
+function applyCode(c){level=c.lvl;mode=c.mode;MODES.forEach(md=>{['std','ahs'].forEach(l=>{makeRound(md,l);});const g=G[md][level];g.round=c[md].round;makeRound(md,level);
+  c[md].st.forEach((s,i)=>{if(s){const e=g.ex[i];showSolution(e,true);e.shown=s===3;e.err=s===2?1:0;}});
+  const k=g.ex.findIndex(e=>!isDone(e));g.cur=k<0?0:k;});}
+/* ---------- Start ---------- */
+function start(){const n=$('pname').value.trim();if(n.split(/\s+/).length<2||n.length<4){$('startMsg').textContent='Bitte Vor- und Nachnamen eingeben.';return;}
+  PUPIL=n;G=freshG();
+  const code=$('pcode').value.trim();
+  if(code){const c=readCode(code);if(!c){$('startMsg').textContent='Der Speicher-Code passt nicht zu diesem Namen. Kontrolliere Name und Code.';PUPIL='';return;}applyCode(c);}
+  else if(!load()){MODES.forEach(md=>{makeRound(md,'std');makeRound(md,'ahs');});}
+  $('pname').readOnly=true;$('startBox').hidden=true;document.body.classList.remove('locked');$('whoName').textContent=PUPIL;setLevel(level);}
+$('startBtn').addEventListener('click',start);$('pname').addEventListener('keydown',ev=>{if(ev.key==='Enter')start();});
+function setLevel(l){level=l;document.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.level===l?'true':'false'));
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode?'true':'false'));summaryOn=false;NRASK=false;FOC=null;PLAB='';render();}
+document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>setLevel(b.dataset.level)));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;setLevel(level);}));
+/* ---------- Anzeige-Bausteine ---------- */
+function part(e,w,live){const m=w==='A'?e.t.A:e.t.B,lab=e.mk[w]||'';
+  const inner='<span>'+mh(m)+'</span><span class="lab">'+(lab||'&nbsp;')+'</span>';
+  return live?'<button type="button" class="part'+(lab?' on':'')+'" data-mk="'+w+'" aria-label="'+esc(txt(m))+' einrahmen">'+inner+'</button>':'<span class="part'+(lab?' on':'')+'">'+inner+'</span>';}
+function termH(e,live){const t=e.t,a=part(e,'A',live),b=part(e,'B',live),A=mh(t.A),B=mh(t.B);
+  if(t.k!==3)return '<span class="term">('+a+'<span class="plain">'+(t.k===1?'+':'−')+'</span>'+b+')²</span>';
+  return '<span class="term">('+a+'<span class="plain">'+(t.swap?'−':'+')+'</span>'+b+')<span class="plain">·</span>(<span class="plain">'+A+'</span><span class="plain">'+(t.swap?'+':'−')+'</span><span class="plain">'+B+'</span>)</span>';}
+function expH(t){const E=expect(t).map(mh);return '<span class="term">'+(t.k===3?E[0]+'&nbsp;−&nbsp;'+E[1]:E[0]+'&nbsp;'+(t.k===1?'+':'−')+'&nbsp;'+E[1]+'&nbsp;+&nbsp;'+E[2])+'</span>';}
+function slotH(e,arr,i,lab,live){const v=e[arr][i];
+  const cls='slot'+(v?' fill':'')+(live&&e.act===i?' act':'')+(live&&e.slBad.includes(i)?' bad':'');
+  const inner='<span class="sl">'+lab+'</span><span class="bx">'+(v?vh(v):'')+'</span>';
+  return live?'<button type="button" class="'+cls+'" data-sl="'+i+'" aria-label="Kästchen für '+lab+'">'+inner+'</button>':'<span class="'+cls+'">'+inner+'</span>';}
+const OP=s=>'<span class="op">'+s+'</span>';
+function substH(e,live){const t=e.t,L=LABELS(t),S=i=>slotH(e,'sl',i,L[i],live);
+  if(t.k===3)return S(0)+OP('·')+S(1)+OP('−')+S(2)+OP('·')+S(3);
+  return S(0)+OP('·')+S(1)+OP(t.k===1?'+':'−')+OP('2 ·')+S(2)+OP('·')+S(3)+OP('+')+S(4)+OP('·')+S(5);}
+function rinH(e,i,live,ph){const v=e.r[i]||'';if(!live)return '<span class="op">'+vh(v)+'</span>';
+  return '<input class="rin'+(e.rBad.includes(i)?' bad':'')+'" data-r="'+i+'" value="'+esc(v)+'" inputmode="'+(PHONE?'text':'none')+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+(ph||'Feld '+(i+1))+'">';}
+function resH(e,live){const t=e.t,R=i=>rinH(e,i,live);if(t.k===3)return R(0)+OP('−')+R(1);return R(0)+OP(t.k===1?'+':'−')+R(1)+OP('+')+R(2);}
+function tilesH(list,attr){return '<div class="tiles">'+list.map(s=>'<button type="button" class="tile" data-'+attr+'="'+esc(s)+'">'+vh(s)+'</button>').join('')+'</div>';}
+function fchoiceH(e,rev){return '<div class="fchoice">'+[1,2,3].map(k=>'<button type="button" class="fbtn'+(e.fw.includes(k)?' wrong':'')+'" data-f="'+k+'"'+(e.fw.includes(k)?' disabled':'')+'><b>'+ROM[k]+'</b>'+(rev?FORM_H[k]+' = '+FORM_L[k].replace(' = ',''):FORM_L[k]+FORM_H[k])+'</button>').join('')+'</div>';}
+/* Lücken-Gleichung */
+function gapEqH(e,live){const t=e.t,G_=p=>{const gi=e.gaps.indexOf(p);if(gi<0)return '<span class="plain">'+mh(posVal(t,p))+'</span>';
+    if(!live&&!e.r[gi])return '<span class="op">□</span>';return live?rinH(e,gi,true,'Lücke '+(gi+1)):'<span class="op" style="color:var(--bl);font-weight:700">'+vh(e.r[gi])+'</span>';},P=s=>'<span class="plain">'+s+'</span>';
+  if(t.k!==3)return P('(')+G_('A')+P(t.k===1?'+':'−')+G_('B')+P(')²')+P('=')+G_('E0')+P(t.k===1?'+':'−')+G_('E1')+P('+')+G_('E2');
+  const s1=t.swap?'−':'+',s2=t.swap?'+':'−';return P('(')+G_('A1')+P(s1)+G_('B1')+P(')·(')+G_('A2')+P(s2)+G_('B2')+P(')')+P('=')+G_('E0')+P('−')+G_('E1');}
+const TITLES={vor:['Rahme a und b ein','Welche Formel brauchst du?','Setz ein','Rechne aus','Bin ich fertig?','Geschafft!'],
+  rueck:['Ordne zu: a², 2ab, b²','Nebenrechnung: was mal sich selbst?','Probe: das mittlere Glied','Schreib die Klammer an','Geschafft!'],luecke:['Füll die Lücken','Geschafft!']};
+function msgH(e){if(!e.msg)return '';let h='<p class="msg '+e.msg.kind+'">'+e.msg.text+'</p>';
+  if(!isDone(e)&&(e.tries[e.step]||0)>=2)h+='<div class="actions"><button type="button" class="ghost" data-act="show">👁 Lösung zeigen</button></div>';return h;}
+const OKL='<span class="ok-line">✓</span>';
+function bodyVor(e){const live=!isDone(e);let h='<div class="heft"><div class="c-term">'+termH(e,live&&e.step===0)+'</div>'+
+    '<div class="c-sym">'+(e.f?'≙ <span class="rom">'+ROM[e.f]+'</span>':(e.step>=1?'≙ <span class="qm">?</span>':''))+'</div>'+
+    '<div class="c-val form">'+(e.f?FORM_H[e.f]:'')+'</div>';
+  if(e.step>=2)h+='<div class="c-blank"></div><div class="c-sym">=</div><div class="c-val subst">'+substH(e,e.step===2)+(e.step>2?OKL:'')+'</div>';
+  if(e.step>=3)h+='<div class="c-blank"></div><div class="c-sym">=</div><div class="c-val res">'+resH(e,e.step===3)+(e.step>3?OKL:'')+'</div>';
+  h+='</div>';
+  if(e.step===0)h+='<p class="instr"><b class="st">①</b> Tippe in der Klammer zuerst auf das <b>1. Glied</b> – das ist <b style="color:var(--or)">a</b> – dann auf das <b>2. Glied</b> – das ist <b style="color:var(--or)">b</b>. Das Vorzeichen gehört nicht dazu. Nochmal antippen hebt es auf.</p>';
+  if(e.step===1)h+='<p class="instr"><b class="st">②</b> Schau dir die Klammer an: <b>+</b> oder <b>−</b>? Hoch <b>2</b> oder zwei Klammern? Tippe die passende Formel an.</p>'+fchoiceH(e,false);
+  if(e.step===2)h+='<p class="instr"><b class="st">②</b> Setz ein: Über jedem Kästchen steht, ob <b style="color:var(--or)">a</b> oder <b style="color:var(--or)">b</b> hineinkommt. Tippe ein Kästchen an und dann den passenden Baustein.</p>'+
+    tilesH(e.stiles,'st')+'<div class="actions"><button type="button" data-act="check">Prüfen</button><button type="button" class="ghost" data-act="slback">⌫ zurück</button></div>';
+  if(e.step===3)h+='<p class="instr"><b class="st">③</b> Rechne aus: <b>Zahl mal Zahl</b>, <b>Buchstabe mal Buchstabe</b> (<i>a</i> · <i>a</i> = <i>a</i>²). Das Rechenzeichen steht schon da. Tippe einen Baustein an oder schreib selbst.</p>'+
+    tilesH(e.rtiles,'rt')+'<div class="actions"><button type="button" data-act="check">Prüfen</button></div>';
+  if(e.step===4)h+='<div class="fq"><b>Bin ich fertig?</b> Kannst du im Ergebnis noch etwas zusammenfassen?<div class="actions"><button type="button" data-fq="ja">Ja, ich bin fertig</button><button type="button" class="ghost" data-fq="nein">Nein, es geht noch weiter</button></div>'+(e.fqMsg?'<p class="msg bad">'+e.fqMsg+'</p>':'')+'</div>';
+  return h;}
+const sqIdx=t=>[0,expect(t).length-1];
+const RLAB=t=>{const n=expect(t).length;return n===3?['a²','2ab','b²']:['a²','b²'];};
+function expPart(e,i,live){const m=expect(e.t)[i],lab=e.mk['E'+i]||'';
+  const inner='<span>'+mh(m)+'</span><span class="lab">'+(lab?lab.replace(/([ab])/g,'<i>$1</i>'):'&nbsp;')+'</span>';
+  return live?'<button type="button" class="part'+(lab?' on':'')+'" data-mk="E'+i+'" aria-label="'+esc(txt(m))+' antippen">'+inner+'</button>':'<span class="part'+(lab?' on':'')+'">'+inner+'</span>';}
+function expTermH(e,live){const t=e.t,P=i=>expPart(e,i,live),S=x=>'<span class="plain">'+x+'</span>';
+  return '<span class="term">'+(t.k===3?P(0)+S('−')+P(1):P(0)+S(t.k===1?'+':'−')+P(1)+S('+')+P(2))+'</span>';}
+function bodyRueck(e){if(e.step===2)e.step=3;  /* Probe entfällt */
+  const t=e.t,live=!isDone(e),E=expect(t),[i0,i1]=sqIdx(t);
+  const target=e.step>=1?(()=>{const L=LAB2(t),S=i=>slotH(e,'sl2',i,L[i],live&&e.step===3);
+      return t.k===3?OP('(')+S(0)+OP('+')+S(1)+OP(')·(')+S(2)+OP('−')+S(3)+OP(')'):OP('(')+S(0)+OP(t.k===1?'+':'−')+S(1)+OP(')²');})()
+    :'<span class="form">'+(t.k===3?'(<i>a</i> + <i>b</i>) · (<i>a</i> − <i>b</i>)':'(<i>a</i> '+(t.k===1?'+':'−')+' <i>b</i>)²')+'</span>';
+  let h='<div class="heft"><div class="c-val rrow" style="grid-column:1/-1;align-items:center">'+expTermH(e,live&&e.step===0)+'<span class="c-sym" style="padding:0 .35rem">=</span><span class="subst" style="display:inline-flex;align-items:flex-end;flex-wrap:nowrap">'+target+'</span>'+(isDone(e)?OKL:'')+'</div>';
+  if(e.step>=1){const S=(k,lab,sq)=>'<span style="display:inline-flex;align-items:flex-end;gap:.25rem;margin-right:1.4rem;flex-wrap:nowrap"><span class="op"><i style="color:var(--or)">'+lab+'</i>²:&nbsp;</span>'+slotH(e,'sl',k,'&nbsp;',live&&e.step===1)+OP('·')+slotH(e,'sl',k+1,'&nbsp;',live&&e.step===1)+'<span class="op">= '+mh(sq)+'</span></span>';
+    h+='<div class="c-blank"></div><div class="c-sym" style="font-size:1rem;font-family:system-ui">NR:</div><div class="c-val subst" style="row-gap:.6rem">'+S(0,'a',E[i0])+S(2,'b',E[i1])+(e.step>1?OKL:'')+'</div>';}
+  h+='</div>';
+  if(e.step===0){const C=RLAB(t),used=Object.values(e.mk),act=PLAB&&!used.includes(PLAB)?PLAB:(C.find(l=>!used.includes(l))||C[0]);PLAB=act;
+    h+='<p class="instr"><b class="st">①</b> Ordne zu: Welches Glied ist <b style="color:var(--or)"><i>a</i>²</b>, welches <b style="color:var(--or)">2<i>ab</i></b>, welches <b style="color:var(--or)"><i>b</i>²</b>? Wähle unten einen Zettel und tippe dann auf das passende Glied. Vergleiche mit der Formel <span class="form"><i>a</i>² + 2<i>ab</i> + <i>b</i>² = (<i>a</i> + <i>b</i>)²</span>.</p>'+
+      '<div class="tiles">'+C.map(l=>'<button type="button" class="tile plab'+(l===act?' on':'')+(used.includes(l)?' used':'')+'" data-pl="'+l+'" aria-pressed="'+(l===act)+'">'+l.replace(/([ab])/g,'<i>$1</i>')+'</button>').join('')+'</div>';}
+  if(e.step===1)h+='<p class="instr"><b class="st">②</b> Nebenrechnung: Was mal <b>sich selbst</b> ergibt '+mh(E[i0])+'? Was mal sich selbst ergibt '+mh(E[i1])+'? Tippe ein Kästchen an und dann einen Baustein – in beide Kästchen einer Zeile kommt <b>dasselbe</b>. Rechne nach!</p>'+
+    tilesH(e.stiles,'st')+'<div class="actions"><button type="button" data-act="check">Prüfen</button><button type="button" class="ghost" data-act="slback">⌫ zurück</button></div>';
+  if(e.step===2)h+='<p class="instr"><b class="st">③</b> Probe: Rechne <b>2 · a · b</b> aus. Es muss das <b>mittlere Glied</b> ('+mh(E[1])+') herauskommen.</p>'+tilesH(e.rtiles,'rt')+'<div class="actions"><button type="button" data-act="check">Prüfen</button></div>';
+  if(e.step===3)h+='<p class="instr"><b class="st">③</b> Jetzt schreib das Ergebnis oben in die Klammer: Setz <b style="color:var(--or)">a</b> und <b style="color:var(--or)">b</b> ein. Das Rechenzeichen steht schon da.</p>'+
+    tilesH(e.s2tiles,'st')+'<div class="actions"><button type="button" data-act="check">Prüfen</button><button type="button" class="ghost" data-act="slback">⌫ zurück</button></div>';
+  return h;}
+function checkMarkR(e){const L=RLAB(e.t);
+  if(L.some((_,i)=>!e.mk['E'+i])){e.msg={kind:'bad',text:'Ordne zuerst <b>jedem</b> Glied etwas zu: <i>a</i>², 2<i>ab</i> oder <i>b</i>².'};return;}
+  if(L.every((l,i)=>e.mk['E'+i]===l)){e.step=1;e.act=0;e.sl=[];e.msg={kind:'ok',text:'Richtig zugeordnet! Jetzt suche <i>a</i> und <i>b</i> in der Nebenrechnung.'};return;}
+  const bad=L.findIndex((l,i)=>e.mk['E'+i]!==l);L.forEach((l,i)=>{if(e.mk['E'+i]!==l)e.mk['E'+i]='';});PLAB='';
+  fail(e,(bad===1&&L.length===3)?'Das <b>mittlere</b> Glied ist <b>2<i>ab</i></b> – das ist kein Quadrat. <i>a</i>² und <i>b</i>² stehen <b>außen</b>.':'Schau auf die Formel: <i>a</i>² steht <b>vorne</b> (1. Glied), in der Mitte steht 2<i>ab</i>, <i>b</i>² steht <b>hinten</b> (letztes Glied).');}
+/* Nebenrechnung: □ · □ = a²  und  □ · □ = b² */
+function checkAB(e){const t=e.t,E=expect(t),[i0,i1]=sqIdx(t);e.slBad=[];
+  if([0,1,2,3].some(i=>!e.sl[i])){e.msg={kind:'bad',text:'Füll zuerst <b>alle</b> Kästchen aus.'};return;}
+  const rows=[[0,E[i0],'a'],[2,E[i1],'b']];
+  for(const [k,sq,lab] of rows){const x=parseMono(e.sl[k]).m,y=parseMono(e.sl[k+1]).m;
+    if(e.sl[k]!==e.sl[k+1]){e.slBad=[k,k+1];return fail(e,'Gesucht ist etwas, das <b>mal sich selbst</b> '+mh(sq)+' ergibt – in beide Kästchen kommt also <b>dasselbe</b>.');}
+    const pr=mul(x,y);if(key(pr)!==key(sq)){e.slBad=[k,k+1];return fail(e,'Rechne nach: '+vh(e.sl[k])+' · '+vh(e.sl[k])+' = '+mh(pr)+' – das ist nicht '+mh(sq)+'. Denk an die <b>Zahl</b> und an die <b>Hochzahl</b>.');}}
+  e.step=3;e.r=[];e.act=0;FOC=null;e.msg={kind:'ok',text:'Richtig gerechnet: <i>a</i> = '+mh(t.A)+' und <i>b</i> = '+mh(t.B)+'. Jetzt schreib die Klammer an.'};}
+function bodyLuecke(e){const t=e.t,live=!isDone(e);
+  let h='<div class="heft" style="grid-template-columns:1fr"><div class="c-val subst" style="color:var(--text);align-items:center">'+gapEqH(e,live)+(isDone(e)?OKL:'')+'</div>'+
+    (e.showF||isDone(e)?'<div class="c-val form">≙ <span class="rom">&nbsp;'+ROM[t.k]+'&nbsp;</span> '+FORM_L[t.k]+FORM_H[t.k]+'</div>':'')+'</div>';
+  if(live)h+='<p class="instr">Schreib dir die Formel <b>(<i>a</i> + <i>b</i>)² = <i>a</i>² + 2<i>ab</i> + <i>b</i>²</b> dazu und überlege: Was weißt du schon? <i>a</i>² = <i>a</i> · <i>a</i>, &nbsp;2<i>ab</i> = 2 · <i>a</i> · <i>b</i>, &nbsp;<i>b</i>² = <i>b</i> · <i>b</i>. Tippe eine Lücke an und dann einen Baustein – oder schreib selbst.</p>'+
+    tilesH(e.rtiles,'rt')+'<div class="actions"><button type="button" data-act="check">Prüfen</button>'+(e.showF?'':'<button type="button" class="ghost" data-act="formel">Formel anzeigen</button>')+'</div>';
+  return h;}
+function render(focus){if(!PUPIL)return;tick();const g=curG(),e=curEx(),cur=g.cur;
+  let h='<div class="nav"><button type="button" class="ghost" data-act="prev" aria-label="Vorheriges Beispiel"'+(cur===0?' disabled':'')+'>◀</button>'+
+    g.ex.map((x,k)=>'<button type="button" class="dot'+(isDone(x)?(x.shown?' seen':' done'+(x.err?' err':'')):'')+(k===cur?' cur':'')+'" data-go="'+k+'" aria-label="Beispiel '+(k+1)+'">'+(k+1)+'</button>').join('')+
+    '<button type="button" class="ghost" data-act="next" aria-label="Nächstes Beispiel"'+(cur===N_EX-1?' disabled':'')+'>▶</button>'+
+    '<span class="round">'+MNAME[mode]+' · Runde '+g.round+'</span></div>';
+  h+='<div class="head"><span class="num">'+(cur+1)+'</span><h2>'+TITLES[mode][Math.min(e.step,e.D)]+'</h2></div>';
+  h+=mode==='vor'?bodyVor(e):mode==='rueck'?bodyRueck(e):bodyLuecke(e);
+  h+=msgH(e);
+  if(isDone(e)){const nx=g.ex.findIndex((x,k)=>k>cur&&!isDone(x)),any=g.ex.findIndex(x=>!isDone(x));
+    h+='<div class="donebox"><b>Beispiel '+(cur+1)+' geschafft!</b>'+(nx>=0?'<button type="button" data-go="'+nx+'">Weiter zu Beispiel '+(nx+1)+' ▶</button>':any>=0?'<button type="button" data-go="'+any+'">Noch offen: Beispiel '+(any+1)+' ▶</button>':'<button type="button" data-act="sum">Zur Auswertung</button>')+'</div>';
+    if(cur===0&&!e.shown)h+='<p class="copy">✏️ Schreib jetzt die Zusammenfassung unten auf der Seite in dein Heft ab – dann geht es mit Beispiel 2 weiter.</p>';}
+  h+='<div class="actions" style="margin-top:1rem;border-top:1px solid var(--line);padding-top:.6rem">'+(NRASK?'<span>Wirklich eine neue Runde mit neuen Beispielen?</span><button type="button" data-act="nrja">Ja, neue Runde</button><button type="button" class="ghost" data-act="nrnein">Nein</button>':'<button type="button" class="ghost" data-act="newround">Neue Runde</button><button type="button" class="ghost" data-act="sum">Auswertung anzeigen</button>')+'<span class="hint">'+g.ex.filter(isDone).length+' von '+N_EX+' fertig</span></div>';
+  $('exCard').innerHTML=h;
+  const ins=[...document.querySelectorAll('#exCard .rin')];
+  if(ins.length){const tgt=FOC!=null&&ins[+FOC]?ins[+FOC]:ins.find(x=>!x.value)||ins[0];if(tgt&&focus!==false)tgt.focus({preventScroll:true});}else hidePad();
+  buildPad();
+  if(g.ex.every(isDone)&&!restoring)summaryOn=true;
+  updateSummary();save();}
+/* ---------- Prüfen ---------- */
+function fail(e,text){e.err++;e.tries[e.step]=(e.tries[e.step]||0)+1;e.msg={kind:'bad',text};}
+function checkMark(e){const a=e.mk.A,b=e.mk.B;if(!a||!b)return;
+  if(a==='a'&&b==='b'){e.step=2;e.f=1;e.act=0;e.msg={kind:'ok',text:'Richtig eingerahmt: <i>a</i> = '+mh(e.t.A)+', <i>b</i> = '+mh(e.t.B)+'. Die Formel steht schon daneben – jetzt setz ein.'};return;}
+  fail(e,'<i>a</i> ist immer das <b>1. Glied</b> in der Klammer, <i>b</i> das <b>2. Glied</b>. Versuch es nochmal!');e.mk={};}
+const HINTF={1:'Schau genau: In der Klammer steht ein <b>+</b>, und hinter der Klammer steht <b>hoch 2</b>.',2:'Schau genau: In der Klammer steht ein <b>−</b>, und hinter der Klammer steht <b>hoch 2</b>.',3:'Schau genau: Hier sind <b>zwei Klammern</b> – eine mit <b>+</b> und eine mit <b>−</b>.'};
+const HINTR={1:'Schau genau: Es sind <b>3 Glieder</b>, und in der Mitte steht ein <b>+</b>.',2:'Schau genau: Es sind <b>3 Glieder</b>, und in der Mitte steht ein <b>−</b>.',3:'Schau genau: Es sind nur <b>2 Glieder</b>, und dazwischen steht ein <b>−</b>.'};
+function checkF(e,k){if(k===e.t.k){e.f=k;e.step=e.md==='vor'?2:1;e.act=0;e.msg={kind:'ok',text:'Richtig – Formel '+ROM[k]+'!'};return;}
+  e.fErr++;e.fw.push(k);fail(e,'Das ist nicht die richtige Formel. '+(e.md==='vor'?HINTF:HINTR)[e.t.k]);}
+function checkSubst(e){const L=LABELS(e.t),A=txt(e.t.A),B=txt(e.t.B);e.slBad=[];
+  if(L.some((_,i)=>!e.sl[i])){e.msg={kind:'bad',text:'Füll zuerst <b>alle</b> Kästchen aus.'};return;}
+  L.forEach((l,i)=>{if(e.sl[i]!==(l==='a'?A:B))e.slBad.push(i);});
+  if(!e.slBad.length){e.step=3;e.r=[];FOC=null;e.msg={kind:'ok',text:'Richtig eingesetzt! Jetzt rechne aus.'};return;}
+  const swapped=e.slBad.some(i=>e.sl[i]===A||e.sl[i]===B);
+  fail(e,swapped?'Schau, was über dem Kästchen steht: Wo <b style="color:var(--or)">a</b> steht, kommt '+mh(e.t.A)+' hinein – wo <b style="color:var(--or)">b</b> steht, kommt '+mh(e.t.B)+' hinein.':'In ein Kästchen kommt immer das <b>ganze</b> Glied – Zahl und Buchstabe zusammen, z. B. '+mh(e.t.A)+'.');}
+/* Hinweis zu einem falschen Ergebnis-Glied (für Vorwärts und Lücken) */
+function termHint(t,which,p){const E=expect(t);
+  if(which==='sqA'||which==='sqB'){const base=which==='sqA'?t.A:t.B;
+    if(base.c>1&&key(p)===key(unsq(base)))return 'Rechne '+mh(base)+' · '+mh(base)+' nochmal: auch die <b>Zahl</b> wird mit sich selbst multipliziert ('+base.c+' · '+base.c+' = '+(base.c*base.c)+').';
+    return 'Rechne '+mh(base)+' · '+mh(base)+' nochmal: Zahl mal Zahl, Buchstabe mal Buchstabe (<i>a</i> · <i>a</i> = <i>a</i>²).';}
+  if(key(p)===key(mul(t.A,t.B)))return 'Vergiss die <b>2</b> nicht: 2 · '+mh(t.A)+' · '+mh(t.B)+' – zuerst 2 mal die Zahlen.';
+  return 'Rechne 2 · '+mh(t.A)+' · '+mh(t.B)+' nochmal: zuerst alle Zahlen multiplizieren, dann die Buchstaben dazuschreiben.';}
+function readMonos(e,n){for(let i=0;i<n;i++){if(!String(e.r[i]||'').trim()){e.msg={kind:'bad',text:'Schreib in <b>jedes</b> Feld etwas hinein.'};return null;}}
+  const out=[];for(let i=0;i<n;i++){const p=parseMono(e.r[i]);
+    if(!p){e.rBad=[i];fail(e,'Das '+(n>1?(i+1)+'. ':'')+'Feld kann ich nicht lesen. Schreib ein Glied, z. B. 9a² oder 12a.');return null;}
+    if(p.sign){e.rBad=[i];fail(e,'Das Rechenzeichen steht schon da – ins Feld kommt das Glied <b>ohne</b> Vorzeichen.');return null;}out.push(p.m);}return out;}
+function checkRes(e){const E=expect(e.t),t=e.t;e.rBad=[];const P=readMonos(e,E.length);if(!P)return;
+  P.forEach((p,i)=>{if(key(p)!==key(E[i]))e.rBad.push(i);});
+  if(!e.rBad.length){e.step=4;e.msg=null;return;}
+  const i=e.rBad[0];fail(e,termHint(t,i===0?'sqA':i===E.length-1?'sqB':'mid',P[i]));}
+/* Rückwärts */
+function checkProbe(e){const t=e.t;e.rBad=[];const P=readMonos(e,1);if(!P)return;const want=expect(t)[1];
+  if(key(P[0])===key(want)){e.step=3;e.act=0;e.msg={kind:'ok',text:'Probe stimmt: 2 · '+mh(t.A)+' · '+mh(t.B)+' = '+mh(want)+' – genau das mittlere Glied ✓'};return;}
+  e.rBad=[0];fail(e,termHint(t,'mid',P[0]));}
+function checkKl(e){const L=LAB2(e.t),A=txt(e.t.A),B=txt(e.t.B);e.slBad=[];if(L.some((_,i)=>!e.sl2[i])){e.msg={kind:'bad',text:'Füll zuerst <b>alle</b> Kästchen aus.'};return;}
+  L.forEach((l,i)=>{if(e.sl2[i]!==(l==='a'?A:B))e.slBad.push(i);});
+  if(!e.slBad.length){e.step=4;e.msg={kind:'ok',text:'Super – '+esc(bracketPlain(e.t))+' ✓'};return;}
+  fail(e,'Über jedem Kästchen steht, was hineinkommt: <b style="color:var(--or)">a</b> = '+mh(e.t.A)+', <b style="color:var(--or)">b</b> = '+mh(e.t.B)+'. Nimm <b>a</b> und <b>b</b> – nicht die Quadrate!');}
+/* Lücken */
+function checkGaps(e){const t=e.t;e.rBad=[];const P=readMonos(e,e.gaps.length);if(!P)return;
+  P.forEach((p,i)=>{if(key(p)!==key(posVal(t,e.gaps[i])))e.rBad.push(i);});
+  if(!e.rBad.length){e.step=1;e.msg={kind:'ok',text:'Alle Lücken richtig! ✓'};return;}
+  const i=e.rBad[0],pos=e.gaps[i],p=P[i];e.showF=true;let h;
+  if(pos[0]==='A')h='<i>a</i> ist das, was <b>mal sich selbst</b> das 1. Glied ergibt (<i>a</i> · <i>a</i> = <i>a</i>²).'+(key(p)===key(mul(t.A,t.A))?' Du hast <i>a</i>² geschrieben – gesucht ist <i>a</i>.':'');
+  else if(pos[0]==='B')h='<i>b</i> ist das, was <b>mal sich selbst</b> das letzte Glied ergibt (<i>b</i> · <i>b</i> = <i>b</i>²).'+(key(p)===key(mul(t.B,t.B))?' Du hast <i>b</i>² geschrieben – gesucht ist <i>b</i>.':'')+(t.k!==3?' Du kannst auch mit dem mittleren Glied rechnen: 2 · <i>a</i> · <i>b</i>.':'');
+  else if(pos==='E0')h='Das 1. Glied ist <i>a</i>² = <i>a</i> · <i>a</i>. '+termHint(t,'sqA',p).replace(/^Rechne .*? nochmal: (.)/,(_,c)=>c.toUpperCase());
+  else if(pos==='E1'&&t.k!==3)h='Das mittlere Glied ist 2 · <i>a</i> · <i>b</i>. '+(key(p)===key(mul(t.A,t.B))?'Vergiss die <b>2</b> nicht!':'Zuerst alle Zahlen multiplizieren, dann die Buchstaben dazuschreiben.');
+  else h='Das letzte Glied ist <i>b</i>² = <i>b</i> · <i>b</i>. '+termHint(t,'sqB',p).replace(/^Rechne .*? nochmal: (.)/,(_,c)=>c.toUpperCase());
+  fail(e,(e.rBad.length>1?'In '+e.rBad.length+' Lücken stimmt etwas nicht. ':'')+'Lücke '+(i+1)+': '+h);}
+function showSolution(e,silent){const t=e.t,A=txt(t.A),B=txt(t.B);e.f=t.k;e.slBad=[];e.rBad=[];e.shown=true;e.step=e.D;
+  if(e.md==='vor'){e.mk={A:'a',B:'b'};e.sl=LABELS(t).map(l=>l==='a'?A:B);e.r=expect(t).map(txt);}
+  else if(e.md==='rueck'){RLAB(t).forEach((l,i)=>e.mk['E'+i]=l);e.sl=[A,A,B,B];e.r=[txt(expect(t)[1])];e.sl2=LAB2(t).map(l=>l==='a'?A:B);}
+  else{e.r=e.gaps.map(p=>txt(posVal(t,p)));e.showF=true;}
+  if(!silent)e.msg={kind:'shown',text:'Die Lösung ist jetzt eingetragen – schau sie dir genau an und schreib sie ins Heft.'};}
+/* ---------- Klicks ---------- */
+const slotArr=e=>e.md==='rueck'&&e.step===3?'sl2':'sl',slotLabs=e=>e.md==='vor'?LABELS(e.t):e.step===3?LAB2(e.t):['','','',''];
+$('exCard').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!PUPIL)return;const g=curG(),e=curEx(),a=b.dataset.act;
+  if(b.dataset.go!==undefined){PLAB='';g.cur=+b.dataset.go;FOC=null;render();window.scrollTo({top:$('exCard').offsetTop-10,behavior:'smooth'});return;}
+  if(a==='prev'&&g.cur>0){PLAB='';g.cur--;FOC=null;render();return;}
+  if(a==='next'&&g.cur<N_EX-1){PLAB='';g.cur++;FOC=null;render();return;}
+  if(a==='newround'){NRASK=true;render();return;}if(a==='nrnein'){NRASK=false;render();return;}
+  if(a==='nrja'){NRASK=false;g.round++;makeRound(mode,level);summaryOn=false;render();return;}
+  if(a==='sum'){summaryOn=true;updateSummary();setTimeout(()=>$('summary').scrollIntoView({behavior:'smooth'}),50);return;}
+  if(a==='show'){showSolution(e);render();return;}
+  if(isDone(e))return;
+  if(b.dataset.f&&((e.md==='vor'&&e.step===1)||(e.md==='rueck'&&e.step===0))){checkF(e,+b.dataset.f);render();return;}
+  if(e.md==='rueck'&&e.step===0&&b.dataset.pl){PLAB=b.dataset.pl;render();return;}
+  if(e.md==='rueck'&&e.step===0&&b.dataset.mk){const w=b.dataset.mk,C=RLAB(e.t);
+    if(e.mk[w]===PLAB){e.mk[w]='';}else{Object.keys(e.mk).forEach(k=>{if(e.mk[k]===PLAB)e.mk[k]='';});e.mk[w]=PLAB;PLAB=C.find(l=>!Object.values(e.mk).includes(l))||PLAB;}
+    e.msg=null;if(C.every((_,i)=>e.mk['E'+i]))checkMarkR(e);render();return;}
+  if(e.md==='vor'&&e.step===0&&b.dataset.mk){const w=b.dataset.mk;if(e.mk[w])delete e.mk[w];else e.mk[w]=Object.values(e.mk).includes('a')?'b':'a';e.msg=null;checkMark(e);render();return;}
+  const slotStep=(e.md==='vor'&&e.step===2)||(e.md==='rueck'&&(e.step===1||e.step===3));
+  if(slotStep){const arr=slotArr(e),L=slotLabs(e),S=e[arr];
+    if(b.dataset.sl!==undefined){const i=+b.dataset.sl;if(S[i]){S[i]='';e.slBad=e.slBad.filter(x=>x!==i);}e.act=i;render();return;}
+    if(b.dataset.st!==undefined){let i=e.act;if(i==null||S[i])i=L.findIndex((_,k)=>!S[k]);if(i<0)return;S[i]=b.dataset.st;e.slBad=e.slBad.filter(x=>x!==i);
+      const nx=L.findIndex((_,k)=>!S[k]);e.act=nx<0?null:nx;e.msg=null;render();return;}
+    if(a==='slback'){for(let i=L.length-1;i>=0;i--)if(S[i]){S[i]='';e.act=i;break;}render();return;}}
+  if(a==='formel'){e.showF=true;render();return;}
+  if(a==='check'){runCheck(e);render();return;}
+  if(e.md==='vor'&&e.step===4&&b.dataset.fq){if(b.dataset.fq==='ja'){e.step=5;e.fqMsg='';e.msg={kind:'ok',text:'Super – fertig! ✓'};}else{e.fqMsg='Schau nochmal: Die Glieder sind alle verschieden – da kann man nichts mehr zusammenfassen. Du bist fertig!';}render();return;}
+});
+function runCheck(e){readInputs(e);
+  if(e.md==='vor'){if(e.step===2)checkSubst(e);else if(e.step===3)checkRes(e);}
+  else if(e.md==='rueck'){if(e.step===0)checkMarkR(e);else if(e.step===1)checkAB(e);else if(e.step===2)checkProbe(e);else if(e.step===3)checkKl(e);}
+  else checkGaps(e);}
+/* Bausteine für Eingabefelder: pointerdown, damit das Feld den Fokus behält */
+$('exCard').addEventListener('pointerdown',ev=>{const b=ev.target.closest('[data-rt]');if(!b)return;ev.preventDefault();const e=curEx();if(isDone(e))return;
+  readInputs(e);const ins=[...document.querySelectorAll('#exCard .rin')];if(!ins.length)return;let i=FOC!=null&&ins[+FOC]?+FOC:ins.findIndex(x=>!x.value);if(i<0)i=0;
+  e.r[i]=b.dataset.rt;e.rBad=e.rBad.filter(x=>x!==i);e.msg=null;const nx=ins.findIndex((x,k)=>k!==i&&!e.r[k]);FOC=nx<0?i:nx;render();});
+function readInputs(e){document.querySelectorAll('#exCard .rin').forEach(x=>{e.r[+x.dataset.r]=x.value;});}
+document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('rin')){const e=curEx();e.r[+ev.target.dataset.r]=ev.target.value;ev.target.classList.remove('bad');save();}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.classList&&ev.target.classList.contains('rin')){runCheck(curEx());render();}});
+/* ---------- Eingabehilfe ---------- */
+function buildPad(){const e=curEx();if(!e)return;const vars=[...new Set([...Object.keys(e.t.A.v),...Object.keys(e.t.B.v)])].slice(0,2);while(vars.length<2)vars.push(['x','a','y','b'].find(v=>!vars.includes(v)));
+  const K=['7','8','9',vars[0],'²','BS','4','5','6',vars[1],'³','C','1','2','3','0','⁴','L','OK','R'];
+  $('padGrid').innerHTML=K.map(k=>'<button type="button" class="k'+(['BS','C','L','R','²','³','⁴'].includes(k)?' fn':'')+(k==='OK'?' okk':'')+'" data-k="'+k+'">'+({BS:'⌫',C:'C',L:'◀',R:'▶',OK:'✓ fertig'}[k]||(/[a-z]/.test(k)?'<i>'+k+'</i>':k==='²'?'□²':k==='³'?'□³':k==='⁴'?'□⁴':k))+'</button>').join('');}
+function showPad(){if(!PHONE)$('pad').hidden=false;}function hidePad(){$('pad').hidden=true;}
+document.addEventListener('focusin',ev=>{if(ev.target.classList&&ev.target.classList.contains('rin')){FOC=ev.target.dataset.r;showPad();}});
+$('pad').addEventListener('pointerdown',ev=>{const b=ev.target.closest('button');if(!b)return;ev.preventDefault();
+  if(b.id==='padClose'){hidePad();if(document.activeElement)document.activeElement.blur();return;}
+  if(b.id==='phoneBtn'){PHONE=true;hidePad();document.querySelectorAll('.rin').forEach(x=>{x.setAttribute('inputmode','text');x.blur();setTimeout(()=>x===document.querySelectorAll('.rin')[+FOC||0]&&x.focus(),30);});return;}
+  const k=b.dataset.k,el=document.activeElement&&document.activeElement.classList.contains('rin')?document.activeElement:document.querySelectorAll('#exCard .rin')[+FOC||0];if(!k||!el)return;
+  const s=el.selectionStart??el.value.length,en=el.selectionEnd??s;
+  if(k==='OK'){runCheck(curEx());render();return;}
+  if(k==='BS'){if(s===en&&s>0){el.value=el.value.slice(0,s-1)+el.value.slice(en);el.setSelectionRange(s-1,s-1);}else{el.value=el.value.slice(0,s)+el.value.slice(en);el.setSelectionRange(s,s);}}
+  else if(k==='C'){el.value='';}
+  else if(k==='L'){el.setSelectionRange(Math.max(0,s-1),Math.max(0,s-1));return;}
+  else if(k==='R'){el.setSelectionRange(Math.min(el.value.length,s+1),Math.min(el.value.length,s+1));return;}
+  else{el.value=el.value.slice(0,s)+k+el.value.slice(en);el.setSelectionRange(s+k.length,s+k.length);}
+  el.dispatchEvent(new Event('input',{bubbles:true}));});
+/* ---------- Auswertung ---------- */
+const FORMS={base:'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=hyt5GHjm2Um1KU8XHYJTE2mSBjgsoSVBsQm5oz7KhRpUNEMyRDE3UFE2NExESTIyVlEwNFdXWERaVi4u',
+  uebung:'r30dc7a422a2845778c09ee128addc07f',name:'rd450afb1336f464582352e173892ba54',datum:'r026652e6872641fba676e6bafd43caa7',geloest:'r0fcfe3c40eb0415fa71577443dfccf8f',
+  erster:'r83f344b1b2dd42ad993eb32de5c76b52',loesung:'r79cdddb2cdf84565a985b294b6b9008a',fehler:'rbfe284a5d08c4e9aba8f639523f02c55',zeit:'rff93d457d4cf4f35b475b2a3083204fe',code:'r7ca3ea51060d4c04a8b7c95e679a26fc'};
+function formsLink(g){const now=new Date(),d=now.toLocaleDateString('de-AT')+', '+now.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})+' Uhr';
+  const v={uebung:'3. Klasse · 1. Binomische Formel '+MNAME[mode]+' ('+(level==='ahs'?'Standard AHS':'Standard')+')',name:PUPIL,datum:d,geloest:g.ex.filter(e=>isDone(e)&&!e.shown).length+' von '+N_EX,
+    erster:g.ex.filter(e=>isDone(e)&&!e.shown&&!e.err).length+' von '+N_EX,loesung:String(g.ex.filter(e=>e.shown).length),fehler:String(g.ex.reduce((a,e)=>a+e.err,0)),
+    zeit:fmtT(g.ex.reduce((a,e)=>a+(e.tms||0),0))+' min',code:makeCode()};
+  return FORMS.base+Object.keys(v).map(k=>'&'+FORMS[k]+'='+encodeURIComponent(v[k])).join('');}
+function rowText(e){const t=e.t;if(e.md==='vor')return bracketPlain(t)+' = '+resPlain(t);if(e.md==='rueck')return resPlain(t)+' = '+bracketPlain(t);
+  return bracketPlain(t)+' = '+resPlain(t)+'  (Lücken: '+e.gaps.map(p=>txt(posVal(t,p))).join(', ')+')';}
+function updateSummary(){const sum=$('summary');if(!summaryOn||!PUPIL){sum.hidden=true;return;}sum.hidden=false;const g=curG(),seen=g.ex.filter(e=>e.shown).length;
+  if(seen>=N_EX/2){$('sumTitle').textContent='Bitte beginne von vorne, '+PUPIL;$('sumWho').textContent='';$('sumBadges').innerHTML='';$('sumTable').hidden=true;
+    $('sumMsg').innerHTML='👁 Du hast dir bei <b>'+seen+' von '+N_EX+'</b> Beispielen die Lösung angesehen – das ist mehr als die Hälfte. So übst du leider nicht wirklich.<br>Du bekommst jetzt <b>neue Aufgaben</b>. Versuch es diesmal selbst – lies die Hinweise, bevor du dir die Lösung ansiehst!';
+    $('sumAct').innerHTML='<button type="button" id="restartBtn">🔄 Neu beginnen</button>';$('restartBtn').onclick=()=>{g.round++;makeRound(mode,level);summaryOn=false;render();window.scrollTo({top:0,behavior:'smooth'});};return;}
+  $('sumTable').hidden=false;$('sumTitle').textContent='Auswertung – '+MNAME[mode];const now=new Date(),TT=g.ex.reduce((a,e)=>a+(e.tms||0),0);
+  $('sumWho').innerHTML='👤 <b>'+esc(PUPIL)+'</b> · '+now.toLocaleDateString('de-AT')+', '+now.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})+' Uhr · '+MNAME[mode]+' · '+(level==='ahs'?'Standard AHS':'Standard')+' · Runde '+g.round+' · Bearbeitungszeit '+fmtT(TT)+' min';
+  const fOk=g.ex.filter(e=>e.f&&!e.shown&&!e.fErr).length,fN=g.ex.filter(e=>e.f&&!e.shown).length;
+  $('sumBadges').innerHTML='<span class="badge '+(seen===0?'ok':'mid')+'">👁 Lösungen angesehen: <b>'+seen+' von '+N_EX+'</b></span>'+(false&&fN?'<span class="badge '+(fOk===fN?'ok':'mid')+'">Formel sofort erkannt: <b>'+fOk+' von '+fN+'</b></span>':'');
+  let rows='',T={done:0,first:0,err:0};g.ex.forEach((e,k)=>{let st='offen';if(isDone(e)){if(e.shown)st='<b style="color:var(--bad)">👁 Lösung angesehen</b>';else{T.done++;if(!e.err){T.first++;st='✓ beim 1. Versuch';}else st='✓ mit Fehlern';}}T.err+=e.err;
+    rows+='<tr'+(e.shown?' class="seenrow"':'')+'><td><b>'+(k+1)+')</b> '+esc(rowText(e))+'</td><td>'+st+'</td><td class="c">'+e.err+'</td><td class="c">'+(e.tms?fmtT(e.tms)+(isDone(e)&&!e.shown&&e.tms<20000?' ⚡':''):'–')+'</td></tr>';});
+  $('sumBody').innerHTML=rows;$('sumFoot').innerHTML='<tr><td><b>Gesamt: '+T.done+' von '+N_EX+' selbst gelöst</b></td><td>'+T.first+' beim 1. Versuch</td><td class="c">'+T.err+'</td><td class="c">'+fmtT(TT)+'</td></tr><tr><td colspan="4" class="hint">⚡ = in unter 20 Sekunden gelöst</td></tr>';
+  const allDone=g.ex.every(isDone);
+  $('sumMsg').textContent=!allDone?'Es sind noch Beispiele offen – rechne sie fertig!':T.first>=4?'Großartig! Die binomischen Formeln sitzen. 🎉':T.done>=4?'Gut gemacht! Schau dir die Beispiele mit Fehlern noch einmal an.':'Übe die binomischen Formeln noch einmal im Heft – Schritt für Schritt.';
+  $('sumAct').innerHTML='<a class="abtn" target="_blank" rel="noopener" href="'+formsLink(g)+'">📤 Ergebnis abgeben</a><button type="button" class="ghost" id="sumNew">Neue Runde</button>';
+  $('sumNew').onclick=()=>{g.round++;makeRound(mode,level);summaryOn=false;render();window.scrollTo({top:0,behavior:'smooth'});};}
+</script>
+</body>
+</html>
