@@ -317,6 +317,17 @@ html.ruhig #sumTable th:nth-child(5),html.ruhig #sumTable td:nth-child(5),html.r
 .seenrow td{background:#FDECEA!important}.seen{color:#B3261E}
 .seenbadge{display:inline-block;font-size:1.1rem;padding:.4rem .8rem;border-radius:.5rem;margin:0 0 .6rem;border:2px solid}
 .seenbadge.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.seenbadge.mid{background:#FFF4D6;border-color:#D99A00;color:#7A5400}.seenbadge.bad{background:#FDECEA;border-color:#B3261E;color:#B3261E}
+.rcard{border:2px solid var(--ink);border-radius:.7rem;padding:.8rem 1rem;margin-top:.6rem}
+.rcq{margin:0 0 .5rem}.rcterm{font-family:Georgia,serif;font-size:1.55rem;margin:.4rem 0 .8rem;overflow-x:auto}
+.rcopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem}
+.rcopt{background:var(--field);color:var(--ink);border:2px solid var(--ink);border-radius:.6rem;padding:.6rem .7rem;font-weight:700;text-align:left;min-height:3rem}
+.rcopt.wrong{opacity:.4;text-decoration:line-through;border-color:var(--line)}
+.rcmsg{color:var(--bad);margin:.7rem 0 0;font-weight:700}.rcok{color:var(--ok);margin:.2rem 0 .4rem;font-weight:700}
+.rctree{margin-top:.8rem}.rctree summary{cursor:pointer;color:var(--ink);font-weight:700}.rctree ol{margin:.4rem 0 0 1.1rem;padding:0}.rctree li{margin:.2rem 0}
+.rctreebox{background:var(--card);border:2px dashed var(--ink);border-radius:.6rem;padding:.4rem .9rem;margin:.5rem 0}.rctreebox ol{margin:.2rem 0 .3rem 1.1rem;padding:0}
+.rcok.rcwarn{color:#7A5400;background:#FFF4D6;border-radius:.5rem;padding:.4rem .7rem;font-weight:400}
+.fq{margin-top:.6rem;padding:.6rem .8rem;border-radius:.5rem;background:var(--info);border-left:5px solid var(--ink)}
+.fqall{margin:.8rem 0}
 </style>
 </head>
 <body>
@@ -330,6 +341,7 @@ html.ruhig #sumTable th:nth-child(5),html.ruhig #sumTable td:nth-child(5),html.r
         <button type="button" data-level="ahs" aria-pressed="false">Standard AHS</button>
       </div>
       <button type="button" id="ruhigBtn" class="ruhigbtn" aria-pressed="false">🌙 Ruhig</button>
+      <button type="button" id="rcBtn" class="ruhigbtn" aria-pressed="true" hidden>🤔 Erkennen</button>
     </div>
     <div class="top"><span class="score" id="score">0 von 8 fertig</span></div>
   </header>
@@ -364,6 +376,13 @@ html.ruhig #sumTable th:nth-child(5),html.ruhig #sumTable td:nth-child(5),html.r
     <details class="info" id="howto" open>
       <summary>Zusammenfassung – schreib sie in dein Heft!</summary>
       <p class="copy">✏️ <b>Schreib diese Zusammenfassung mit den Beispielen ordentlich in dein Heft ab.</b></p>
+      <div class="rctreebox"><p><b>🧭 Was muss ich tun? – So erkenne ich es</b></p><ol>
+        <li>Steht <b>„Hebe heraus“</b> da? → <b>Herausheben</b></li>
+        <li><b>Keine Klammer</b>? Malpunkt oder : zwischen den Gliedern → <b>Monom mal/durch Monom</b>, sonst → <b>Zusammenfassen</b></li>
+        <li>Vor der Klammer steht <b>nur + oder −</b>? → <b>Klammer auflösen</b> 😊/☹️</li>
+        <li>Vor der Klammer steht eine <b>Zahl/ein Monom mit Malpunkt</b>? → <b>Pfeile</b> zu jedem Glied</li>
+        <li><b>( … ) · ( … )</b>? → <b>Binom mal Binom</b> (4 Pfeile)</li>
+        <li>AHS: <b>eckige Klammer [ ]</b> mit runden drinnen? → <b>von innen nach außen</b></li></ol></div>
       <p><b>1 Zusammenfassen:</b> gleichartige Glieder (gleiche Variable, gleiche Hochzahl) in derselben Farbe unterstreichen und zusammenfassen: 3<i>x</i> + 5 − <i>x</i> + 2 = 2<i>x</i> + 7</p>
       <p><b>2 Plus/Minus vor der Klammer:</b> 😊 Plus – Vorzeichen bleiben: 3<i>x</i> + (2<i>x</i> − 5) = 5<i>x</i> − 5 · ☹️ Minus – jedes Vorzeichen dreht sich um: 7<i>x</i> − (2<i>x</i> − 5) = 5<i>x</i> + 5</p>
       <p><b>3 Monome:</b> mal – Hochzahlen addieren, durch – Hochzahlen subtrahieren, Vorzeichen: gleich → +, verschieden → −. 3<i>x</i><sup>2</sup> · 4<i>x</i><sup>3</sup> = 12<i>x</i><sup>5</sup> · 12<i>x</i><sup>5</sup> : 3<i>x</i><sup>2</sup> = 4<i>x</i><sup>3</sup></p>
@@ -624,6 +643,7 @@ const G12={
  h12:()=>{const [a]=pick(L2),p=rnd(1,4);return {bin:1,groups:bb(M((RNG()<.35?-1:1)*p,{[a]:1}),M(sx()*rnd(1,9)),M((RNG()<.2?-1:1),{[a]:1}),M(sx()*rnd(1,9)))};}};
 const ORDER12=['e1','e2','e3','e4','e5','e6','h7','h8','h9','h10','h11','h12'];
 /* ===== Zwei Klammern bzw. mehrere Teile davor/danach: 5x + (2x − 3) − (x + 4) ===== */
+function k2flat(t){const o=[];t.seq.forEach(x=>{if(x.t)x.t.forEach(m=>o.push(M(x.s*m.c,m.v)));else o.push(x);});return o;}
 function klam2M(){for(;;){const [u,w]=pick(L2),r=(a,b)=>rnd(a||1,b||9),sg=()=>RNG()<.5?-1:1,f=rnd(0,3),U=c=>M(c,{[u]:1}),Wv=c=>M(c,{[w]:1}),Kc=c=>M(c);
   let seq;  /* Liste: Monom oder {s,t:[…]} */
   if(f===0)seq=[U(r(2,9)),{s:1,t:[U(r()),Kc(sg()*r())]},{s:-1,t:[U(r()),Kc(sg()*r())]}];
@@ -813,7 +833,7 @@ function simpleBody(e){const t=e.t,sv=e.sv||{},sub=e.sub||0;let h='<div class="t
     if(sub===0)h+=P.map((p,k)=>p.hasProd?'<div class="tline"><span class="par">'+FA(p.A)+' · '+FA(p.B)+' =&nbsp;</span>'+sIn('p'+k,e,'13rem','ausmultipliziert')+'</div>':'').join('')+'<div class="tline">'+btn+'</div><p class="srule">① Rechne zuerst jedes <b>Produkt</b> aus (im Heft mit Pfeilen) und fasse es zusammen.</p>';
     else h+='<div class="tline ok"><span class="eqs">=</span><span class="ln">'+P.map((p,k)=>(k?(p.s<0?' − ':' + '):(p.s<0?'−':''))+'('+polyH(p.prod)+')').join('')+'</span> <span class="tick">✓</span></div><div class="tline"><span class="eqs">=</span>'+sIn('res',e,'16rem','Ergebnis')+btn+'</div><p class="srule">② Klammern auflösen – 😊 Plus: Vorzeichen bleiben, ☹️ Minus: <b>jedes</b> Vorzeichen dreht sich um – und gleichartige Glieder zusammenfassen.</p>';}
   if(t.kind==='klam2'){if(sub===0)h+='<div class="tline"><span class="eqs">=</span>'+sIn('fl',e,'16rem','ohne Klammern')+btn+'</div><p class="srule">① Löse '+(t.nBr>1?'<b>beide</b> Klammern':'die Klammer')+' auf: 😊 Plus davor – Vorzeichen bleiben, ☹️ Minus davor – jedes Vorzeichen dreht sich um. Die Teile vor und nach der Klammer schreibst du einfach ab.</p>';
-    else h+='<div class="tline ok"><span class="eqs">=</span><span class="par">'+esc(String(e.sv.fl||'').replace(/\^(\d)/g,(m,d)=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).replace(/\s*-\s*/g,' − ').replace(/\s*\+\s*/g,' + ').replace(/^ − /,'−'))+'</span> <span class="tick">✓</span></div><div class="tline"><span class="eqs">=</span>'+sIn('res',e,'14rem','Ergebnis')+btn+'</div><p class="srule">② Jetzt gleichartige Glieder zusammenfassen.</p>';}
+    else{const fl=k2flat(t),live=e.step!==DONE;h+='<div class="tline marks ok"><span class="eqs">=</span><span class="ln">'+chipsH(e,fl,live)+'</span> <span class="tick">✓</span></div>'+(live?paletteH(e,5)+'<p class="srule"><b>Freiwillig:</b> Unterstreiche gleichartige Glieder in derselben Farbe – wenn du unterstreichst, wird es kontrolliert.</p>':'')+'<div class="tline"><span class="eqs">=</span>'+sIn('res',e,'14rem','Ergebnis')+btn+'</div><p class="srule">② Jetzt gleichartige Glieder zusammenfassen.</p>';}}
   if(t.kind==='nest'){if(sub===0)h+='<div class="tline"><span class="eqs">=</span><span class="par">'+listH(t.pre,true)+(t.so<0?' − [':' + [')+'</span>'+sIn('sq',e,'12rem','ohne runde Klammern')+'<span class="par">]</span>'+btn+'</div><p class="srule">① Löse zuerst die <b>runden</b> Klammern auf (😊 Plus: Vorzeichen bleiben, ☹️ Minus: jedes Vorzeichen dreht sich um). Schreib an, was dann in der eckigen Klammer steht.</p>';
     else h+='<div class="tline ok"><span class="eqs">=</span><span class="par">'+listH(t.pre,true)+(t.so<0?' − [':' + [')+polyH(t.sq)+']</span> <span class="tick">✓</span></div><div class="tline"><span class="eqs">=</span>'+sIn('res',e,'14rem','Ergebnis')+btn+'</div><p class="srule">② Jetzt die <b>eckige</b> Klammer auflösen – '+(t.so<0?'☹️ Minus davor: jedes Vorzeichen dreht sich um':'😊 Plus davor: Vorzeichen bleiben')+' – und zusammenfassen.</p>';}
   if(t.kind==='zus'){const live=e.step!==DONE;h='<div class="tline marks"><span class="ln">'+chipsH(e,t.terms,live)+'</span></div>'+(live?paletteH(e,5)+'<p class="srule"><b>Freiwillig:</b> Unterstreiche gleichartige Glieder in derselben Farbe – wenn du unterstreichst, wird es kontrolliert.</p>':'')+
@@ -829,7 +849,7 @@ function simpleBody(e){const t=e.t,sv=e.sv||{},sub=e.sub||0;let h='<div class="t
       '<div class="tline">'+btn+(e.zforce?'':'<button type="button" class="mini" data-act="skipz">Ich kann es schon – überspringen</button>')+'</div>'+(e.zforce?'<p class="srule"><b>Jetzt mit Hilfe:</b> Zerlege jedes Glied – in welcher <b>Malreihe</b> sind die Zahlen?</p>':'')+'<p class="srule"><b>Schreib jedes Glied als Produkt</b> und das <b>Rechenzeichen</b> dazwischen selbst hin. In jedem Produkt soll derselbe Faktor vorkommen – mit · zwischen den Faktoren, z. B. 12<i>x</i><sup>2</sup> = 2 · 6 · <i>x</i> · <i>x</i> und 18<i>x</i> = 3 · 6 · <i>x</i>. Wenn du es schon im Kopf siehst, kannst du überspringen.</p>';return h+msgHTML(e,0);}
   if(t.kind==='heraus'&&e.zdone&&e.mark===1){h=zerlTabF(e,true)+'<div class="tline"><button type="button" data-act="check0">Markierung prüfen</button></div><p class="srule"><b>Markiere</b> in jedem Glied die Faktoren, die in <b>allen</b> Gliedern vorkommen (antippen). Nochmal antippen hebt die Markierung auf.</p>';return h+msgHTML(e,0);}
   if(t.kind==='heraus'&&e.zdone)h=e.zf?zerlTabF(e,false):zerlTab(e,false);
-  if(t.kind==='heraus'){const hs=e.hs||{};h+='<div class="tline"><span class="eqs">=</span>'+sIn('f',e,'5rem','z. B. 3x')+'<span class="par">&nbsp;· (</span>'+t.terms.map((m,k)=>'<span class="cbox">'+(k?'<span class="par">&nbsp;'+(m.c<0?'−':'+')+'&nbsp;</span>':(m.c<0?'<span class="par">−</span>':''))+sIn('b'+k,e,'4.8rem','z. B. 2x')+'</span>').join('')+'<span class="par">)</span>'+btn+'</div>';}
+  if(t.kind==='heraus'){const hs=e.hs||{};h+='<div class="tline"><span class="eqs">=</span>'+sIn('f',e,'5rem','z. B. 3x')+'<span class="par">&nbsp;· (</span>'+t.terms.map((m,k)=>'<span class="cbox">'+(k?'<span class="par">&nbsp;'+(m.c<0?'−':'+')+'&nbsp;</span>':(m.c<0?'<span class="par">−</span>':''))+sIn('b'+k,e,'4.8rem','z. B. 2x')+'</span>').join('')+'<span class="par">)</span>'+(e.fq?'':btn)+'</div>'+(e.fq&&e.step!==DONE?'<div class="fq"><b>Bin ich fertig?</b> Schau in die Klammer: Haben die Glieder noch einen gemeinsamen Faktor?<div class="actions"><button type="button" data-act="fqja">Ja, ich bin fertig</button><button type="button" class="ghost" data-act="fqnein">Nein, es geht noch weiter</button></div></div>':'');}
   if(t.kind==='heraus')h+='<p class="srule">Größten gemeinsamen Faktor (Zahl <b>und</b> Variable) vor die Klammer, in die Klammer kommt, was übrig bleibt. Probe: ausmultiplizieren.</p>';
   if(t.kind==='binf'){const bc=e.bc||{},sc=e.sc||{},C=x=>x==='a'?' ca':x==='b'?' cb':'',AH=monoH(t.A),BH=monoH(t.B),op=t.k===2?'−':'+';
     /* Schritt 0: in der Angabe a rot und b grün markieren */
@@ -870,6 +890,7 @@ function simpleCheck(e){const t=e.t,sv=e.sv||{},sub=e.sub||0;e.svm={};
       if(eqP(n,t.res)){if(r.ms.length===n.length&&n.length<t.nflat){return done('Super – gleich aufgelöst und zusammengefasst!');}e.sub=1;e.msg[0]={kind:'ok',text:'Richtig aufgelöst! Jetzt zusammenfassen.'};return;}
       const a=t.alts.find(x=>eqP(n,x.n));if(a){const nr=t.seq.slice(0,a.k+1).filter(x=>x.t).length;return bad('☹️ Minus vor der '+(t.nBr>1?nr+'. ':'')+'Klammer: <b>jedes</b> Vorzeichen in der Klammer dreht sich um!');}
       return bad('Löse die Klammern Glied für Glied auf – vergiss die Teile vor und nach der Klammer nicht.');}
+    if((e.zc||[]).some(Boolean)&&!res(zcCheck(e,k2flat(t))))return;
     const raw=String(sv.res||'').trim();if(!raw)return soft('Schreib das Ergebnis an.');const r=parseTerm(raw);if(r.err)return soft(r.err);const n=normalize(r.ms);
     if(eqP(n,t.res)){if(r.ms.length>n.length)return soft('Richtig – fasse aber noch ganz zusammen.');return done('Richtig!');}
     return bad('Fasse gleichartige Glieder zusammen: Glieder mit derselben Variable und die Zahlen.');}
@@ -930,8 +951,8 @@ function simpleCheck(e){const t=e.t,sv=e.sv||{},sub=e.sub||0;e.svm={};
     const b={ms:bl};
     const prod=normalize(b.ms.map(m=>mul(f.m,m))),want=normalize(t.terms),same=prod.length===want.length&&prod.every((m,i)=>sameM(m,want[i]));
     if(!same)return bad('Mach die Probe: '+monoH(f.m)+' mal jedes Glied in der Klammer muss wieder '+polyH(t.terms)+' ergeben.');
-    if(Math.abs(f.m.c)!==t.F.c||key(f.m.v)!==key(t.F.v))return bad('Die Probe stimmt – aber in der Klammer steckt noch ein gemeinsamer Faktor. Hebe den <b>größten</b> Faktor heraus.');
-    return done('Richtig herausgehoben!');}
+    if(Math.abs(f.m.c)!==t.F.c||key(f.m.v)!==key(t.F.v)){e.fq='partial';e.msg[0]={kind:'ok',text:'Richtig umgeformt!'};return;}
+    e.fq='full';e.msg[0]={kind:'ok',text:'Richtig umgeformt!'};return;}
   if(t.kind==='binf'){const SL=t.k===3?['a','b']:['a','a','b','b'];
     if(sub===0){const bc=e.bc||{};if(!bc.A||!bc.B)return soft('Markiere beide Glieder in der Klammer: a rot, b grün.');if(bc.A!=='a'||bc.B!=='b')return bad('a ist das erste Glied in der Klammer (rot), b das zweite (grün).');e.sub=1;e.sc={};e.msg[0]={kind:'ok',text:'Richtig markiert! Jetzt färbe die Kästchen der leeren Formel.'};return;}
     if(sub===1){const sc=e.sc||{};if(SL.some((_,i)=>!sc[i]))return soft('Färbe jedes Kästchen: rot für a, grün für b.');const w=SL.findIndex((r,i)=>sc[i]!==r);if(w>=0)return bad(t.k===3?'Zuerst kommt a², dann b².':'Die Formel heißt a² '+(t.k===2?'−':'+')+' 2 · a · b + b² – vorne a, hinten b, in der Mitte zuerst a, dann b.');e.sub=2;e.msg[0]={kind:'ok',text:'Richtig! Jetzt setz a und b ein.'};return;}
@@ -1155,7 +1176,60 @@ function tLoad(lvl){if(!PUPIL)return;try{const a=JSON.parse(localStorage.getItem
 const fmtT=ms=>{const s=Math.max(0,Math.round((ms||0)/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 setInterval(()=>{if(PUPIL&&!document.hidden){tTick();}},15000);
 function ruhigHalf(){if(!RUHIG)return;const g=curG(),n=g.ex.filter(e=>e.step===DONE).length;if(n>=Math.ceil(g.ex.length/2)&&!g.halfShown){g.halfShown=1;const m=$('halfMsg');m.hidden=false;setTimeout(()=>{m.hidden=true;},9000);}}
-function renderEx(focus){N_EX=curG().ex.length;tTick();ruhigHalf();if(curEx().t.kind)return renderSimple(focus);return renderArrow(focus);}
+/* ===== Erkennen: Was muss ich hier tun? ===== */
+const RC={Z:{l:'Zusammenfassen',h:'Keine Klammer und kein Malpunkt – nur + und −: gleichartige Glieder zusammenfassen.'},
+ K:{l:'Klammer auflösen 😊/☹️',h:'Vor der Klammer steht nur + oder − (kein Malpunkt) → Klammer auflösen: 😊 Plus – Vorzeichen bleiben, ☹️ Minus – jedes Vorzeichen dreht sich um.'},
+ MM:{l:'Monom mal/durch Monom',h:'Nur einzelne Glieder mit · oder : dazwischen, keine + oder − in einer Klammer → Zahl mal/durch Zahl, Hochzahlen addieren/subtrahieren.'},
+ P:{l:'Pfeile: Zahl/Monom · ( … )',h:'Vor der Klammer steht ein Malpunkt mit einer Zahl oder einem Monom → Pfeile vom Faktor zu jedem Glied in der Klammer.'},
+ BB:{l:'Binom mal Binom',h:'Zwei Klammern mit Malpunkt dazwischen: ( … ) · ( … ) → jedes Glied mal jedes Glied, 4 Pfeile.'},
+ H:{l:'Herausheben',h:'Da steht „Hebe heraus“ → den größten gemeinsamen Faktor vor die Klammer.'},
+ N:{l:'Verschachtelte Klammern [ ( ) ]',h:'Eine eckige Klammer [ ] mit runden Klammern drinnen → von innen nach außen: zuerst die runden, dann die eckige.'}};
+const RCQ={Z:'Schau: Gibt es überhaupt eine Klammer? Und steht ein Malpunkt zwischen den Gliedern?',
+ K:'Schau, was <b>direkt vor</b> der Klammer steht: nur ein + oder −, oder ein Malpunkt?',
+ MM:'Schau: Steht in einer Klammer ein + oder −? Oder sind es nur einzelne Glieder mit · oder : ?',
+ P:'Schau, was <b>direkt vor</b> der Klammer steht: Steht dort ein Malpunkt mit einer Zahl oder einem Monom?',
+ BB:'Schau: Wie viele Klammern mit + oder − drinnen werden miteinander multipliziert?',
+ H:'Lies genau, was vor dem Term steht!',
+ N:'Schau dir die Klammern an: Gibt es auch eine eckige Klammer [ ]?'};
+function rcType(t){return t.kind?({zus:'Z',klam:'K',klam2:'K',kombi:'K',mm:'MM',heraus:'H',nest:'N'}[t.kind]||'Z'):(t.bin?'BB':'P');}
+let RCAHS=true;try{RCAHS=localStorage.getItem('erkennenAHS')!=='0';}catch(x){}
+const rcActive=()=>level==='std'||RCAHS;
+function needsRecog(e){if(!rcActive()||e.recog||e.step===DONE||e.shown)return false;
+  if(e.t.kind)return !e.sub&&!Object.values(e.sv||{}).some(v=>String(v||'').trim())&&!e.face;return !(e.arr&&e.arr.length)&&e.step===0;}
+function recogHTML(e){const t=e.t,opts=['Z','K','MM','P','BB','H'].concat(level==='ahs'?['N']:[]);
+  const term=t.kind?(t.kind==='heraus'?'<b>Hebe heraus:</b> ':'')+t.qh:exprPlainH(t);
+  let h='<div class="rcard"><p class="rcq">🤔 <b>Was musst du hier tun?</b> Schau genau hin, bevor du rechnest.</p><div class="rcterm">'+term+'</div><div class="rcopts">'+
+    opts.map(k=>'<button type="button" class="rcopt'+((e.rwrong||[]).includes(k)?' wrong':'')+'" data-rc="'+k+'"'+((e.rwrong||[]).includes(k)?' disabled':'')+'>'+RC[k].l+'</button>').join('')+'</div>';
+  if(e.rmsg)h+='<p class="rcmsg">'+e.rmsg+'</p>';
+  h+='<details class="rctree"><summary>🧭 Hilfe: So erkennst du es</summary><ol>'+
+    '<li>Steht <b>„Hebe heraus“</b> da? → Herausheben</li><li><b>Keine Klammer?</b> Malpunkt oder : dazwischen → Monom mal/durch Monom, sonst → Zusammenfassen</li>'+
+    '<li>Vor der Klammer <b>nur + oder −</b>? → Klammer auflösen 😊/☹️</li><li>Vor der Klammer <b>Zahl/Monom mit Malpunkt</b>? → Pfeile</li><li><b>( … ) · ( … )</b>? → Binom mal Binom</li>'+
+    (level==='ahs'?'<li><b>Eckige Klammer [ ]</b>? → von innen nach außen</li>':'')+'</ol></details></div>';
+  return h;}
+function renderEx(focus){N_EX=curG().ex.length;tTick();ruhigHalf();const e=curEx();
+  if(e.t.kind)renderSimple(focus);else renderArrow(focus);
+  if(e.fq&&e.t.kind==='heraus')document.querySelectorAll('#exCard input').forEach(i=>i.readOnly=true);
+  const head=document.querySelector('#exCard .head');if(!head)return;
+  if(needsRecog(e)){const h2=head.querySelector('h2');if(h2)h2.textContent='Was ist zu tun?';while(head.nextSibling)head.nextSibling.remove();head.insertAdjacentHTML('afterend',recogHTML(e));}
+  else if(e.recog&&e.step!==DONE&&rcActive()){head.insertAdjacentHTML('afterend',(e.rerr?'<p class="rcok rcwarn">💡 Merke: Das ist <b>'+RC[rcType(e.t)].l+'</b> – '+RC[rcType(e.t)].h+'</p>':'<p class="rcok">✓ Erkannt: <b>'+RC[rcType(e.t)].l+'</b></p>'));}
+  /* Bin ich fertig? – nach jedem Ergebnis */
+  if(e._ps!==undefined&&e._ps!==DONE&&e.step===DONE&&!e.shown&&e.t.kind!=='heraus')e.fqAsk=1;
+  e._ps=e.step;
+  if(e.fqAsk){document.querySelectorAll('#exCard .donebox,#exCard .sumafter').forEach(x=>x.style.display='none');
+    const q=FQQ[rcType(e.t)]||'Kannst du noch etwas zusammenfassen oder ausrechnen?';
+    const box='<div class="fq fqall"><b>Bin ich fertig?</b> '+q+'<div class="actions"><button type="button" data-fq="ja">Ja, ich bin fertig</button><button type="button" class="ghost" data-fq="nein">Nein, es geht noch weiter</button></div>'+(e.fqMsg?'<p class="rcmsg">'+e.fqMsg+'</p>':'')+'</div>';
+    const card=document.querySelector('#exCard .heftcalc')||document.querySelector('#exCard .stepcard:last-of-type')||head;card.insertAdjacentHTML('afterend',box);}}
+const FQQ={Z:'Gibt es im Ergebnis noch gleichartige Glieder, die du zusammenfassen kannst?',K:'Steht noch eine Klammer da? Gibt es noch gleichartige Glieder zum Zusammenfassen?',
+ MM:'Stehen im Ergebnis nur noch eine Zahl und Variablen mit Hochzahlen – oder kannst du noch etwas ausrechnen?',P:'Hast du jedes Glied ausgerechnet und alle gleichartigen Glieder zusammengefasst?',
+ BB:'Hast du alle 4 Produkte ausgerechnet und gleichartige Glieder zusammengefasst?',N:'Stehen noch Klammern da? Gibt es noch gleichartige Glieder zum Zusammenfassen?'};
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-fq]');if(!b)return;ev.stopPropagation();ev.preventDefault();const e=curEx();
+  if(b.dataset.fq==='ja'){e.fqAsk=0;e.fqMsg='';renderEx();}
+  else{e.fqErr=(e.fqErr||0)+1;e.fqMsg='Schau nochmal genau: Dein Ergebnis ist schon ganz fertig – es gibt nichts mehr zusammenzufassen oder auszurechnen.';renderEx();}},true);
+
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-rc]');if(!b)return;ev.stopPropagation();ev.preventDefault();
+  const e=curEx(),want=rcType(e.t),k=b.dataset.rc;
+  if(k===want){e.recog=1;e.rmsg='';}else{e.rerr=(e.rerr||0)+1;e.rwrong=(e.rwrong||[]).concat(k);e.rmsg='Noch nicht. 💡 '+RCQ[want]+(e.rwrong.length>=2?'<br>➜ Es ist: <b>'+RC[want].l+'</b>.':'');if(e.rwrong.length>=2){e.recog=1;}}
+  renderEx(true);},true);
 function renderSimple(focus){
   const g=curG(),e=curEx(),t=e.t,cur=g.cur,allDone=g.ex.every(x=>x.step===DONE);
   let h='<div class="nav"><button type="button" class="ghost" data-act="prev" aria-label="Vorheriges Beispiel"'+(cur===0?' disabled':'')+'>◀</button>'+
@@ -1257,6 +1331,11 @@ window.addEventListener('load',()=>requestAnimationFrame(redrawAll));
 function updateSummary(){
   const g=curG(),sum=$('summary'),allDone=g.ex.every(e=>e.step===DONE);
   if(!summaryRequested){sum.hidden=true;return;}
+  if(tooMany(g)&&!allDone){const n=shownCount(g);sum.hidden=false;
+    $('sumTitle').textContent='Zuerst fertig rechnen'+(PUPIL?', '+PUPIL:'');$('sumWho').innerHTML='';
+    $('sumMsg').innerHTML='👁 Du hast dir schon bei <b>'+n+' von '+g.ex.length+'</b> Beispielen die Lösung angesehen.<br>Rechne zuerst <b>alle Beispiele</b> dieser Hausübung fertig. Erst dann kannst du von vorne beginnen und bekommst neue Aufgaben.';
+    $('sumBody').innerHTML='';$('sumFoot').innerHTML='';$('sumCode').innerHTML='';document.getElementById('sumTable').hidden=true;
+    if(!restoring)setTimeout(()=>sum.scrollIntoView({behavior:'smooth',block:'start'}),300);return;}
   if(tooMany(g)){const n=shownCount(g);sum.hidden=false;
     $('sumTitle').textContent='Bitte beginne von vorne'+(PUPIL?', '+PUPIL:'');$('sumWho').innerHTML='';
     $('sumMsg').innerHTML='👁 Du hast dir bei <b>'+n+' von '+g.ex.length+'</b> Beispielen die Lösung angesehen – das ist die Hälfte oder mehr. So übst du leider nicht wirklich.<br>Du bekommst jetzt <b>neue Aufgaben</b> und beginnst von vorne. Versuch es diesmal selbst – nutze die Hinweise, bevor du dir die Lösung ansiehst!';
@@ -1272,7 +1351,7 @@ function updateSummary(){
     T.err+=e.err;
     rows+='<tr'+(e.shown?' class="seenrow"':'')+'><td><b>'+(k+1)+')</b> '+(e.t.kind?e.t.qh:e.step===DONE?arrowExprH(e.t,'sumRow'+k):exprPlainH(e.t))+'</td><td>'+(e.step===DONE?(e.t.kind?simpleAnsH(e.t):polyH(e.t.res)):'–')+'</td><td>'+st+'</td><td class="c">'+e.err+'</td><td class="c">'+(e.tms?fmtT(e.tms)+(e.step===DONE&&!e.shown&&e.tms<20000?' ⚡':''):'–')+'</td></tr>';});
   $('sumBody').innerHTML=rows;
-  const TT=g.ex.reduce((a,e)=>a+(e.tms||0),0);
+  const TT=g.ex.reduce((a,e)=>a+(e.tms||0),0),RCok=g.ex.filter(e=>e.recog&&!e.rerr).length,RCn=g.ex.filter(e=>e.recog).length;
   $('sumFoot').innerHTML='<tr><td>Gesamt: '+T.done+' von '+N_EX+' fertig</td><td></td><td>'+T.first+' beim 1. Versuch, '+T.shown+' mit Lösung</td><td class="c">'+T.err+'</td><td class="c">'+fmtT(TT)+'</td></tr><tr><td colspan="5" class="tnote">Zeit = Arbeitszeit am Beispiel (Ø '+fmtT(TT/Math.max(1,N_EX))+' pro Beispiel). ⚡ = in unter 20 Sekunden gelöst.'+(T.done>=3&&g.ex.filter(e=>e.step===DONE&&!e.shown&&e.tms<20000).length/T.done>0.5?' <b>Auffällig: Mehr als die Hälfte sehr schnell gelöst.</b>':'')+'</td></tr>';
   const ok=T.done-T.shown;let msg;
   if(T.first===N_EX)msg='Perfekt! Alle Beispiele beim ersten Versuch richtig.';
@@ -1288,7 +1367,7 @@ function updateSummary(){
   $('sumMsg').textContent=msg;
   {const n=shownCount(g),nb=getNeu(level);who.insertAdjacentHTML('afterend','');
    $('sumMsg').insertAdjacentHTML('beforebegin','');
-   const badge='<div class="seenbadge '+(n===0?'ok':n>=g.ex.length/2?'bad':'mid')+'">👁 Lösungen angesehen: <b>'+n+' von '+g.ex.length+'</b>'+(nb?' · 🔄 neu begonnen: <b>'+nb+'×</b>':'')+'</div>';
+   const badge=(RCn?'<div class="seenbadge '+(RCok===RCn?'ok':'mid')+'">🤔 Sofort richtig erkannt: <b>'+RCok+' von '+RCn+'</b></div> ':'')+'<div class="seenbadge '+(n===0?'ok':n>=g.ex.length/2?'bad':'mid')+'">👁 Lösungen angesehen: <b>'+n+' von '+g.ex.length+'</b>'+(nb?' · 🔄 neu begonnen: <b>'+nb+'×</b>':'')+'</div>';
    $('sumMsg').innerHTML=badge+esc(msg);}
   $('sumCode').innerHTML='📋 <b>Abgabe-Code</b> für die Lehrkraft ('+TODAYH+'): <span class="code">'+abgabeCode()+'</span><br><span class="tnote">Schreib den Code ab oder mach ein Foto – er enthält deine Ergebnisse, Fehlversuche, Lösungen und die Zeit und lässt sich nicht verändern.</span>'+
     '<div class="actions"><a class="abtn" target="_blank" rel="noopener" href="'+formsLink()+'">📤 Ergebnis abgeben</a><span class="tnote">Öffnet das Abgabe-Formular – alles ist schon ausgefüllt, du tippst nur auf <b>Absenden</b>.'+(allDone?'':' (Noch nicht alles fertig – gib erst ab, wenn du fertig bist.)')+'</span></div>';
@@ -1390,6 +1469,12 @@ $('exCard').addEventListener('click',ev=>{
   if(b.dataset.msg!==undefined&&e.t.kind==='mm'){e.ms=e.ms==='+'?'−':'+';e.msg[0]=null;renderEx();return;}
   if(b.dataset.hs!==undefined&&e.t.kind==='heraus'){e.hs=e.hs||{};const k=b.dataset.hs;e.hs[k]=e.hs[k]==='+'?'−':'+';e.msg[0]=null;renderEx();return;}
   if(b.dataset.zf!==undefined&&e.t.kind==='heraus'&&e.mark===1){const [k,i]=b.dataset.zf.split(':').map(Number);e.zm=e.zm||{};const a=e.zm[k]=e.zm[k]||[];const j=a.indexOf(i);if(j>=0)a.splice(j,1);else a.push(i);e.msg[0]=null;renderEx();return;}
+  if((b.dataset.act==='fqja'||b.dataset.act==='fqnein')&&e.t.kind==='heraus'&&e.fq){const ja=b.dataset.act==='fqja',full=e.fq==='full';
+    if(ja&&full){e.fq=null;e.step=DONE;e.msg[0]={kind:'ok',text:'Richtig – du bist fertig! In der Klammer gibt es keinen gemeinsamen Faktor mehr. ✓'};}
+    else if(!ja&&!full){e.fq=null;e.msg[0]={kind:'bad',text:'Richtig erkannt! Hebe noch mehr heraus: Ändere den Faktor vor der Klammer und den Inhalt der Klammer.'};}
+    else if(ja){e.fq=null;e.err++;e.tries[0]++;e.msg[0]={kind:'bad',text:'Noch nicht fertig: In der Klammer haben die Glieder noch einen gemeinsamen Faktor – hebe den <b>größten</b> Faktor heraus.',offer:e.tries[0]>=2};}
+    else{e.err++;e.msg[0]={kind:'bad',text:'Schau nochmal in die Klammer: Die Glieder haben keinen gemeinsamen Faktor mehr – du bist fertig.'};}
+    renderEx('step');return;}
   if(b.dataset.act==='skipz'&&e.t.kind==='heraus'&&!(e.sub)){e.sub=1;e.msg[0]=null;renderEx('step');return;}
   if(b.dataset.rs!==undefined){e.rs=e.rs||{};const i=b.dataset.rs;e.rs[i]=e.rs[i]==='+'?'−':'+';const ms=e.t.kind==='zus'?e.t.terms:e.t.kind==='binf'?e.t.res:e.t.kind==='klam'?e.t.prods:e.t.res;e.rv=composeRv(e,ms);e.rm=null;e.msg[0]=null;e.msg[3]=null;renderEx();return;}
   if(b.dataset.ks!==undefined&&e.t.kind==='klam'&&e.sub===1){e.ks=e.ks||[];const k=+b.dataset.ks;e.ks[k]=e.ks[k]==='+'?'−':'+';e.msg[0]=null;renderEx();return;}
@@ -1431,7 +1516,7 @@ $('exCard').addEventListener('keydown',ev=>{
 });
 $('showSum').addEventListener('click',()=>{summaryRequested=true;updateSummary();$('summary').scrollIntoView({behavior:'smooth',block:'start'});});
 $('newRound2').addEventListener('click',newRound);
-function setLevel(l){
+function setLevel(l){setTimeout(()=>{try{rcBtnUpd();}catch(x){}},0);
   level=l;summaryRequested=curG().ex.every(e=>e.step===DONE);
   document.querySelectorAll('.levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.level===l?'true':'false'));
   try{history.replaceState(null,'',l==='ahs'?'#ahs':'#standard');}catch(x){}
@@ -1492,13 +1577,17 @@ function getNeu(lvl){try{return +(localStorage.getItem(neuKey(lvl))||0);}catch(x
 function setNeu(lvl,n){try{localStorage.setItem(neuKey(lvl),String(n));}catch(x){}}
 function daySeed(lvl,a){if(a===undefined)a=getNeu(lvl);return hashS(normName(PUPIL)+'|'+TODAY+'|'+lvl+(a?'|neu'+a:''))%65536;}
 /* jede Schülerin, jeder Schüler bekommt eigene Aufgaben – und jeden Tag neue */
+/* Eine angefangene, aber nicht abgeschlossene Hausübung bleibt – auch am nächsten Tag –, bis alle Beispiele fertig sind */
+const started=g=>g.ex.some(e=>e.step>0||e.shown),finished=g=>g.ex.every(e=>e.step===DONE);
+let CARRIED=false;
 function ensureToday(){let reset=false;['std','ahs'].forEach(l=>{const g=G[l];
   if(g.round===1){for(let a=0;a<30;a++)if(daySeed(l,a)===g.seed){if(a!==getNeu(l))setNeu(l,a);return;}}
+  if(started(g)&&!finished(g)){if(l===level||l===(loadSaved(PUPIL)||{}).last)CARRIED=true;return;}
   const sd=daySeed(l);if(g.seed!==sd||g.round!==1){g.seed=sd;g.round=1;makeRound(l);reset=true;}});return reset;}
 /* ===== Zu viele Lösungen angesehen (Hälfte oder mehr) → von vorne beginnen ===== */
 const shownCount=g=>g.ex.filter(e=>e.shown).length;
 const tooMany=g=>shownCount(g)>=g.ex.length/2;
-function restartRound(){const g=curG(),n=getNeu(level)+1;setNeu(level,n);g.seed=daySeed(level,n);g.round=1;makeRound(level);summaryRequested=false;$('summary').hidden=true;
+function restartRound(){const g=curG();if(!finished(g))return;const n=getNeu(level)+1;setNeu(level,n);g.seed=daySeed(level,n);g.round=1;makeRound(level);summaryRequested=false;$('summary').hidden=true;
   try{saveProgress();}catch(x){}goTo(0);window.scrollTo({top:0,behavior:'smooth'});}
 const ABSALT='hue-terme-4kl';
 /* ===== Abgabe über Microsoft Forms (vorausgefüllter Link) – Felder in der Reihenfolge der Fragen ===== */
@@ -1541,7 +1630,9 @@ function startWithName(){
       msg='Willkommen zurück! Du machst dort weiter, wo du auf diesem Gerät aufgehört hast.';}
     if(p){applyCode(p);msg='Dein Fortschritt vom anderen Gerät wurde übernommen.';}
   }finally{restoring=false;}
+  CARRIED=false;
   if(ensureToday()&&saved)msg='Neuer Tag – du bekommst neue Aufgaben für heute ('+TODAYH+').';
+  if(CARRIED)msg='Du hast deine letzte Hausübung noch nicht fertig. Rechne zuerst alle Beispiele fertig – erst dann bekommst du neue Aufgaben.';
   saveProgress('std');saveProgress('ahs');
   $('pnameShow').textContent=v;$('startMsg').textContent=msg;
   $('startAsk').hidden=true;$('startDone').hidden=false;
@@ -1551,6 +1642,9 @@ $('startBtn').addEventListener('click',startWithName);
 $('helpBtn').addEventListener('click',ev=>{const on=document.documentElement.classList.toggle('hilfe');ev.currentTarget.textContent=on?'❓ Hilfe ausblenden':'❓ Hilfe anzeigen';});
 if(RUHIG){const h=$('howto');if(h)h.open=false;$('ruhigBtn').setAttribute('aria-pressed','true');}
 $('ruhigBtn').addEventListener('click',()=>setRuhig(!RUHIG));
+function rcBtnUpd(){const b=$('rcBtn');b.hidden=level!=='ahs';b.setAttribute('aria-pressed',RCAHS?'true':'false');b.textContent='🤔 Erkennen: '+(RCAHS?'ein':'aus');}
+$('rcBtn').addEventListener('click',()=>{RCAHS=!RCAHS;try{localStorage.setItem('erkennenAHS',RCAHS?'1':'0');}catch(x){}rcBtnUpd();renderEx();});
+setTimeout(rcBtnUpd,0);
 $('ruhigOff').addEventListener('click',()=>setRuhig(false));
 $('tBtn').addEventListener('click',()=>{const r=readAbgabe($('tCode').value,$('tName').value);const o=$('tOut');
   if(r.bad){o.innerHTML='<p class="msg bad">'+r.bad+'</p>';return;}
