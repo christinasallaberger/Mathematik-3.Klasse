@@ -341,6 +341,7 @@ function genS2(){
 }
 function renderNaming(i){
   const isW=i===0, items=isW?genS1():genS2(), names=isW?NW:NS, keys=Object.keys(names);
+  i=state.cur;
   const col={spitz:"var(--spitz)",recht:"var(--recht)",stumpf:"var(--stumpf)",seitig:"var(--seitig)",schenkel:"var(--schenkel)",allg:"var(--allg)"};
   const st=state.st[i], wrap=document.createElement("div"); wrap.className="cards";
   items.forEach((it,n)=>{
@@ -400,7 +401,7 @@ const PROPS={
 };
 function genS3(){ rngFor(3); const out=[]; Object.keys(PROPS).forEach(k=>shuffleR(PROPS[k].map((p,j)=>j)).slice(0,4).forEach(j=>out.push({k,j,id:k+j,txt:PROPS[k][j][0],hint:PROPS[k][j][1]}))); return shuffleR(out); }
 function renderProps(){
-  const i=2, st=state.st[i], cards=genS3(), root=document.createElement("div");
+  const i=state.cur, st=state.st[i], cards=genS3(), root=document.createElement("div");
   root.innerHTML=`<p class="hint">Ziehe jedes Kärtchen in den richtigen Kasten – oder tippe ein Kärtchen an und dann den Kasten.</p>
     <div class="pool" id="pool3"></div><div class="fb" id="fb3" aria-live="polite"></div>
     <div class="boxes">${Object.keys(BOXN).map(k=>`<div class="box" data-drop="box" data-k="${k}"><h3>${ICON[k]}${BOXN[k]}</h3><div class="in"></div></div>`).join("")}</div>`;
@@ -450,7 +451,7 @@ function hintLabel(spotK,chip,kind){
   return "Schau dir die Zeichnung noch einmal genau an.";
 }
 function renderLabels(){
-  const i=3, st=state.st[i], g=genS4(), root=document.createElement("div"); root.className="labwrap";
+  const i=state.cur, st=state.st[i], g=genS4(), root=document.createElement("div"); root.className="labwrap";
   [["g","Das gleichschenkelige Dreieck",["Schenkel","Schenkel","Basis","Basiswinkel","Basiswinkel","Hypotenuse"]],
    ["r","Das rechtwinkelige Dreieck",["Hypotenuse","Kathete","Kathete","rechter Winkel","Basis"]]].forEach(([kind,title,chips])=>{
     const W=340,H=300, P=prep(g[kind].pts,g[kind].rot,W,H,52);
@@ -515,7 +516,7 @@ function genS5(){
 }
 let s5=null;
 function renderForms(){
-  const i=4, st=state.st[i], tasks=genS5(), root=document.createElement("div");
+  const i=state.cur, st=state.st[i], tasks=genS5(), root=document.createElement("div");
   let cur=tasks.findIndex((t,n)=>!st.done["f"+n]); if(cur<0) cur=tasks.length-1;
   root.innerHTML=`<div class="fsteps" id="fsteps"></div><p class="ftask" id="ftask"></p><div class="forms"><div class="board"><svg class="geo" id="geo" viewBox="0 0 ${GX*SC+2*M} ${GY*SC+2*M}" role="application" aria-label="Zeichenfläche: Punkt C mit der Maus, dem Finger oder den Pfeiltasten verschieben"></svg></div>
     <div><div class="meas" id="meas"></div>
@@ -590,7 +591,7 @@ function bindForms(){
       s5.cur=nx; s5.C=[...s5.tasks[nx].C0]; fb.className="fb"; fb.textContent=""; drawForms(); return;
     }
     const f=info(t.A,t.B,s5.C);
-    if(fits(t.k,f)){ fb.className="fb ok"; fb.innerHTML=`<span class="smile">🙂</span> Richtig! ${okText(t.k,f)}`; markDone(4,"f"+s5.cur); drawForms(); checkStationDone(4); return; }
+    if(fits(t.k,f)){ fb.className="fb ok"; fb.innerHTML=`<span class="smile">🙂</span> Richtig! ${okText(t.k,f)}`; markDone(state.cur,"f"+s5.cur); drawForms(); checkStationDone(state.cur); return; }
     fb.className="fb bad"; fb.innerHTML=`<span class="smile">😟</span> ${formHint(t.k,f)}`;
     addErr(4,`Formen: ${({spitz:"spitzwinkelig",recht:"rechtwinkelig",stumpf:"stumpfwinkelig",schenkel:"gleichschenkelig",rschenkel:"rechtwinkelig und gleichschenkelig"})[t.k]} gesucht – ${describe(f)} geformt`);
   });
@@ -618,7 +619,13 @@ function formHint(k,f){
 // ================= Ablauf =================
 const TOTAL=[6,6,12,9,5];
 const doneCount=i=>Object.keys(state.st[i].done).length;
+/* Wiederholung: Station mit 2+ Fehlversuchen → dieselbe Station (gleiche Dreiecke) kommt am Schluss einmal wieder */
+const N_ST=STATIONS.length;
+function stK(i){const x=state.st[i];return x&&x.rep!=null?x.rep:i;}
+function repSync(){STATIONS.length=N_ST;TOTAL.length=N_ST;state.st.forEach((x,i)=>{if(i>=N_ST){const k=x.rep;STATIONS.push({t:'🔁 '+STATIONS[k].t,title:'🔁 Noch einmal: '+STATIONS[k].title+' – diesmal mit höchstens 1 Fehler!'});TOTAL.push(TOTAL[k]);}});}
+function repStation(i){const x=state.st[i];if(!x||x.rep!=null||x.repQ||x.err<2)return;x.repQ=true;state.st.push({done:{},err:0,ms:0,rep:i});repSync();save();}
 function renderNav(){
+  repSync();
   const nav=$("#stnav");
   nav.innerHTML=STATIONS.map((s,i)=>`<button class="stbtn${doneCount(i)>=TOTAL[i]?" done":""}" data-i="${i}" ${i===state.cur?'aria-current="step"':""}><span class="no">${doneCount(i)>=TOTAL[i]?"✓":i+1}</span>${s.t}</button>`).join("")
     +`<span class="rnd">Runde ${state.round}</span><button class="btn" id="newRound">🔄 Neue Runde</button>`;
@@ -626,15 +633,15 @@ function renderNav(){
   $("#newRound").onclick=startNewRound;
 }
 function show(i){
-  tStop(); state.cur=i; tStart(); deselect();
-  const stg=$("#stage"), s=STATIONS[i];
+  repSync();tStop(); state.cur=i; tStart(); deselect();
+  const stg=$("#stage"), s=STATIONS[i], k=stK(i);
   const task=["Benenne jedes Dreieck nach seinen Winkeln: spitzwinkelig, rechtwinkelig oder stumpfwinkelig.",
     "Benenne jedes Dreieck nach seinen Seitenlängen: gleichseitig, gleichschenkelig oder allgemein.",
     "Ordne die Eigenschaften dem richtigen Dreieck zu.",
     "Ziehe die Kärtchen an die richtige Stelle. Ein Kärtchen passt jeweils nicht dazu.",
-    "Ziehe den roten Punkt C (oder tippe auf einen Gitterpunkt). A und B bleiben fest. Mit „Prüfen“ siehst du, ob es passt."][i];
+    "Ziehe den roten Punkt C (oder tippe auf einen Gitterpunkt). A und B bleiben fest. Mit „Prüfen“ siehst du, ob es passt."][k];
   stg.innerHTML=`<h2>Station ${i+1}: ${s.title}</h2><p class="task">${task}</p>`;
-  stg.appendChild([()=>renderNaming(0),()=>renderNaming(1),renderProps,renderLabels,renderForms][i]());
+  stg.appendChild([()=>renderNaming(0),()=>renderNaming(1),renderProps,renderLabels,renderForms][k]());
   const d=document.createElement("div"); d.id="stdone"; stg.appendChild(d);
   updateDoneBox(i); renderNav(); renderSummary(); save();
 }
@@ -646,7 +653,7 @@ function updateDoneBox(i){
   if(nx>=0) $("#toNext").onclick=()=>{ show(nx); window.scrollTo({top:0,behavior:"smooth"}); };
   else $("#toSum").onclick=()=>$("#summary").scrollIntoView({behavior:"smooth"});
 }
-function checkStationDone(i){ if(doneCount(i)>=TOTAL[i]){ updateDoneBox(i); renderNav(); } }
+function checkStationDone(i){ if(doneCount(i)>=TOTAL[i]){ repStation(i); updateDoneBox(i); renderNav(); } }
 
 function renderSummary(){
   const s=$("#summary"); if(!state.name){ s.hidden=true; return; }
@@ -670,7 +677,7 @@ function startNewRound(){
   if(!confirm(`Neue Runde mit neuen Dreiecken starten?${open?` ${open} Aufgaben sind noch offen.`:""} Die Ergebnisse dieser Runde bleiben in der Auswertung stehen.`)) return;
   tStop();
   state.hist.push({n:state.round,done:38-open,err:state.st.reduce((a,x)=>a+x.err,0),ms:state.st.reduce((a,x)=>a+x.ms,0)});
-  state.round++; state.seed=Math.floor(Math.random()*1e9)+1; state.st=freshSt(); state.miss=[];
+  state.round++; state.seed=Math.floor(Math.random()*1e9)+1; STATIONS.length=N_ST; TOTAL.length=N_ST; state.st=freshSt(); state.miss=[];
   show(0); window.scrollTo({top:0,behavior:"smooth"});
 }
 function lockName(){

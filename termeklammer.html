@@ -453,7 +453,7 @@ function startTask(){const t=task;t.items=t.items0;addWay(rItems(t.items));nextS
 function showTask(i){
   state.cur=i;task=state.tasks[i];const t=task;
   state.tasks.forEach(x=>{x.stepsEl.hidden=x!==t;x.wayEl.hidden=x!==t;});
-  $('#taskText').innerHTML=`<p class="tag">Aufgabe ${t.no+1} von ${ROUND} · ${state.level==='standard'?'Standard':'Standard AHS'}${t.status==='skipped'?' · <span class="skiptag">übersprungen</span>':''}</p><p class="task">${t.type==='N'?'Vereinfache den Term: Fasse gleichartige Glieder zusammen.':'Löse die Klammern auf und fasse den Term so weit wie möglich zusammen.'}</p>`;
+  $('#taskText').innerHTML=`<p class="tag">${t.rep?'🔁 Noch einmal: Aufgabe '+(t.of+1)+' – diesmal ohne Lösung!':'Aufgabe '+(t.no+1)+' von '+ROUND} · ${state.level==='standard'?'Standard':'Standard AHS'}${t.status==='skipped'?' · <span class="skiptag">übersprungen</span>':''}</p><p class="task">${t.type==='N'?'Vereinfache den Term: Fasse gleichartige Glieder zusammen.':'Löse die Klammern auf und fasse den Term so weit wie möglich zusammen.'}</p>`;
   $('#fig').innerHTML=`<div class="bigexpr">${rItems(t.items0)}</div>`;
   if(!state.nameLocked){t.waiting=true;t.stepsEl.innerHTML='<div class="step"><p>Wähle oben dein Niveau, gib deinen Namen ein und tippe auf „Los geht\'s“. Name und Niveau können danach nicht mehr geändert werden.</p></div>';}
   else if(!t.started){t.waiting=false;t.started=true;t.stepsEl.innerHTML='';startTask();}
@@ -468,18 +468,29 @@ function updateDone(){
 }
 function renderNav(){
   const nav=$('#tasknav');
-  nav.innerHTML=state.tasks.map((t,i)=>`<button class="tnav ${t.status}${i===state.cur?' cur':''}" data-i="${i}" aria-label="Aufgabe ${i+1}">${i+1}${t.status==='solved'?' ✓':t.status==='skipped'?' ⏭':''}</button>`).join('')
+  nav.innerHTML=state.tasks.map((t,i)=>`<button class="tnav ${t.status}${i===state.cur?' cur':''}" data-i="${i}" aria-label="Aufgabe ${i+1}">${t.rep?'🔁'+(t.of+1):i+1}${t.status==='solved'?' ✓':t.status==='skipped'?' ⏭':''}</button>`).join('')
     +(state.nameLocked?`<button class="tnav sum" id="navNew">🔄 Neue Beispiele</button>`:'');
   nav.querySelectorAll('.tnav[data-i]').forEach(b=>b.onclick=()=>{if(state.nameLocked)showTask(+b.dataset.i);});
   if($('#navNew'))$('#navNew').onclick=startNewRound;
 }
 function updateScore(){
-  const T=state.tasks,n=$('#name').value.trim();
+  const T=state.tasks.filter(t=>!t.rep),n=$('#name').value.trim();
   const solved=T.filter(t=>t.status==='solved').length,perfect=T.filter(t=>t.status==='solved'&&t.errors===0).length,sk=T.filter(t=>t.status==='skipped').length;
   $('#score').textContent=(n&&state.nameLocked?n+': ':'')+`Gelöst: ${solved} von ${ROUND}, davon ohne Fehler: ${perfect}`+(sk?`, übersprungen: ${sk}`:'');
 }
+/* Wiederholung: Lösung angesehen oder 2+ Fehlversuche → dieselbe Aufgabe (gleiche Zahlen) kommt am Schluss einmal wieder */
+function repClone(o,m){m=m||new WeakMap();if(o===null||typeof o!=='object')return o;if(typeof Node!=='undefined'&&o instanceof Node)return undefined;if(m.has(o))return m.get(o);
+  let c;if(o instanceof Set){c=new Set();m.set(o,c);o.forEach(v=>c.add(repClone(v,m)));return c;}
+  if(Array.isArray(o)){c=[];m.set(o,c);o.forEach((v,i)=>c[i]=repClone(v,m));return c;}
+  if(Object.getPrototypeOf(o)!==Object.prototype)return o;c={};m.set(o,c);
+  for(const k in o){if(k==='snap'||k==='stepsEl'||k==='wayEl'||k==='doneHTML'||k==='answerText')continue;const v=repClone(o[k],m);if(v!==undefined)c[k]=v;}return c;}
+const _makeTaskOrig=makeTask;makeTask=function(...a){const T=_makeTaskOrig(...a);try{if(T&&typeof T==='object')T.snap=repClone(T);}catch(x){}return T;};
+function addRepeat(t){if(!t||t.rep||t.repQ||!t.snap||!(t.shown>0||t.errors>=2))return;t.repQ=true;
+  const c=repClone(t.snap);Object.assign(c,{status:'open',errors:0,shown:0,errSteps:new Set(),started:false,waiting:false,wasSkipped:false,rep:true,of:state.tasks.indexOf(t)});
+  ['stepsEl','wayEl'].forEach(p=>{const o=t[p];const d=document.createElement('div');if(o){d.className=o.className;if(o.parentNode)o.parentNode.appendChild(d);}d.hidden=true;c[p]=d;});
+  state.tasks.push(c);}
 function finish(){
-  const t=task;t.status='solved';t.answerText=t.result;$('#skipBtn').hidden=true;
+  const t=task;t.status='solved';addRepeat(t);t.answerText=t.result;$('#skipBtn').hidden=true;
   addWay(`= ${t.result}`,'final');
   t.doneHTML=(t.errors===0?'Fehlerfrei gelöst – stark!':`Geschafft! (${t.errors} ${t.errors===1?'Fehlversuch':'Fehlversuche'})`)+'<br><strong>✏️ Übertrage jetzt den ganzen Rechenweg in dein Heft.</strong>';
   updateDone();renderNav();updateScore();
@@ -487,14 +498,14 @@ function finish(){
 }
 function setMain(show){document.querySelector('.grid').hidden=!show;document.querySelector('.controls').hidden=!show;$('#score').hidden=!show;$('#tasknav').hidden=!show;$('#summary').hidden=show;}
 function showSummary(){
-  const L=state.tasks,name=$('#name').value.trim()||'–';
-  const skL=L.filter(t=>t.status==='skipped');
+  const LA=state.tasks,L=LA.filter(t=>!t.rep),name=$('#name').value.trim()||'–';
+  const skL=LA.filter(t=>t.status==='skipped');
   const sum=f=>L.reduce((a,t)=>a+(f(t)||0),0);
   const perfect=L.filter(t=>t.status==='solved'&&t.errors===0).length;
   const now=new Date(),dt=now.toLocaleDateString('de-AT')+', '+now.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
-  const rows=L.map((t,i)=>t.status==='skipped'
-    ?`<tr class="skiprow"><td>${i+1}</td><td>${esc(t.exprPlain)}</td><td colspan="4"><span class="skiptag">⏭ übersprungen</span></td></tr>`
-    :`<tr class="${t.errors===0&&t.status==='solved'?'okrow':t.shown?'errrow':''}"><td>${i+1}</td><td>${esc(t.exprPlain)}</td><td>${t.status==='solved'?esc(t.answerText||''):'<span class="tnote">offen</span>'}${t.wasSkipped&&t.status==='solved'?'<br><span class="latetag">zuerst übersprungen, später gelöst</span>':''}</td><td>${t.errors}</td><td>${t.shown?'ja ('+t.shown+'×)':'nein'}</td><td>${t.errSteps.size?esc([...t.errSteps].join(', ')):'–'}</td></tr>`).join('');
+  const rows=LA.map((t,i)=>t.status==='skipped'
+    ?`<tr class="skiprow"><td>${t.rep?'🔁 '+(t.of+1):i+1}</td><td>${esc(t.exprPlain)}</td><td colspan="4"><span class="skiptag">⏭ übersprungen</span></td></tr>`
+    :`<tr class="${t.errors===0&&t.status==='solved'?'okrow':t.shown?'errrow':''}"><td>${t.rep?'🔁 '+(t.of+1):i+1}</td><td>${esc(t.exprPlain)}</td><td>${t.status==='solved'?esc(t.answerText||''):'<span class="tnote">offen</span>'}${t.wasSkipped&&t.status==='solved'?'<br><span class="latetag">zuerst übersprungen, später gelöst</span>':''}</td><td>${t.errors}</td><td>${t.shown?'ja ('+t.shown+'×)':'nein'}</td><td>${t.errSteps.size?esc([...t.errSteps].join(', ')):'–'}</td></tr>`).join('');
   const hist=state.history.length?`<h3 class="histh">Frühere Runden</h3><div class="tablewrap"><table><thead><tr><th>Runde</th><th>gelöst</th><th>ohne Fehler</th><th>Fehlversuche</th><th>Lösungen angezeigt</th><th>Zeit</th></tr></thead><tbody>${state.history.map(h=>`<tr><td>${h.n}</td><td>${h.solved} / ${ROUND}</td><td>${h.perfect}</td><td>${h.errs}</td><td>${h.shown}</td><td>${fmtT(h.ms)}</td></tr>`).join('')}</tbody></table></div>`:'';
   const s=$('#summary');
   s.innerHTML=`<h2>Zusammenfassung für die Lehrkraft${allDone()?'':' <span class="livetag">wird laufend aktualisiert</span>'}</h2>
@@ -554,9 +565,9 @@ const FS_ADAPTER={id:'klammern-terme',ver:1,
   codePlace:b=>document.getElementById('name').closest('.namerow').after(b),
   barPlace:b=>document.querySelector('header').after(b),
   shortWidths:()=>FS_LVL?[1,20,ROUND]:[20,ROUND],
-  short(){let m=0;state.tasks.forEach((t,k)=>{if(t.status==='solved')m+=2**k;});const f=[[FS_SEED,20],[m,ROUND]];if(FS_LVL)f.unshift([state.level==='ahs'?1:0,1]);return f;},
+  short(){let m=0;state.tasks.filter(t=>!t.rep).forEach((t,k)=>{if(t.status==='solved')m+=2**k;});const f=[[FS_SEED,20],[m,ROUND]];if(FS_LVL)f.unshift([state.level==='ahs'?1:0,1]);return f;},
   totals(){return {err:state.tasks.reduce((a,t)=>a+t.errors,0)+(FS_EXTRA.err||0),ms:state.tasks.reduce((a,t)=>a+(t.ms||0),0)+(FS_EXTRA.ms||0)};},
-  dump(){return {seed:FS_SEED,round:FS_ROUND,level:state.level||null,tasks:state.tasks.map(t=>({status:t.status,errors:t.errors,shown:t.shown,es:[...t.errSteps],ms:t.ms||0,ws:!!t.wasSkipped,ans:t.answerText||null})),extra:FS_EXTRA};},
+  dump(){return {seed:FS_SEED,round:FS_ROUND,level:state.level||null,tasks:state.tasks.filter(t=>!t.rep).map(t=>({status:t.status,errors:t.errors,shown:t.shown,es:[...t.errSteps],ms:t.ms||0,ws:!!t.wasSkipped,ans:t.answerText||null})),extra:FS_EXTRA};},
   pre(src){
     const full=src&&src.type==='full'?src.data:null;
     if(full){FS_SEED=full.seed;FS_ROUND=(full.round||1)-1;}

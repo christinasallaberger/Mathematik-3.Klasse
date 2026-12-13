@@ -385,7 +385,9 @@ let topic='tri',queue=[],cur=null,PUPIL='',restoring=false,summaryRequested=fals
 const topicCards=()=>CARDS.filter(c=>topic==='all'||c.topic===topic);
 const mastered=()=>topicCards().filter(c=>ST[c.id].streak>=MASTER).length;
 function buildQueue(){queue=shuffle(topicCards().filter(c=>ST[c.id].streak<MASTER).map(c=>c.id));if(queue.length>1&&queue[0]===lastId)queue.push(queue.shift());}
-function newCard(id){const c=CARDS.find(x=>x.id===id);return {c,shape:makeShape(c.shape),show:c.show(),sel:[],toks:[],step:0,errs:0,shown:false,msg:{},tries:[0,0]};}
+/* Wiederholung: Lösung angesehen oder 2+ Fehler → beim nächsten Mal kommt dieselbe Figur mit denselben Zahlen (einmal) */
+const REPS={};
+function newCard(id){const c=CARDS.find(x=>x.id===id),r=REPS[id];if(r){delete REPS[id];return {c,shape:r.shape,show:r.show,sel:[],toks:[],step:0,errs:0,shown:false,msg:{},tries:[0,0],rep:true};}return {c,shape:makeShape(c.shape),show:c.show(),sel:[],toks:[],step:0,errs:0,shown:false,msg:{},tries:[0,0]};}
 function nextCard(){
   if(!queue.length)buildQueue();
   if(!queue.length){cur=null;summaryRequested=true;render();return;}
@@ -442,6 +444,7 @@ function finishCard(){
   const perfect=!e.errs&&!e.shown;
   s.streak=perfect?Math.min(MASTER,s.streak+1):0;
   e.perfect=perfect;
+  if(!e.rep&&(e.errs>=2||e.shown))REPS[e.c.id]={shape:e.shape,show:e.show};
   if(s.streak<MASTER){const pos=Math.min(queue.length,perfect?4:2);queue.splice(pos,0,e.c.id);}
   saveProgress();
 }
@@ -462,7 +465,7 @@ function render(focus){
     $('exCard').innerHTML=h;updateSummary();return;
   }
   const e=cur,c=e.c;
-  h+='<div class="head"><h2>'+c.name+'</h2></div><p class="want">Gesucht: <b>'+(c.want==='u'?'Umfang <i>u</i>':'Flächeninhalt <i>A</i>')+'</b> '+GEN[c.shape]+'</p>';
+  h+='<div class="head"><h2>'+(e.rep?'🔁 Noch einmal (gleiche Zahlen): ':'')+c.name+'</h2></div><p class="want">Gesucht: <b>'+(c.want==='u'?'Umfang <i>u</i>':'Flächeninhalt <i>A</i>')+'</b> '+GEN[c.shape]+'</p>';
   h+='<div class="cardgrid"><div class="fig">'+sketch(e)+'</div><div>';
   h+='<div class="stepcard '+(e.step===0?'active':'done')+'"><h3>1. Welche Strecken brauchst du?</h3>';
   if(e.step===0)h+='<p>Tippe in der Skizze auf die Strecken, die du für '+(c.want==='u'?'den Umfang':'den Flächeninhalt')+' brauchst. Jede Strecke wird einzeln markiert – nochmal tippen hebt die Auswahl auf.</p><p class="hint">Ausgewählt: '+(e.sel.length?e.sel.map(id=>vH(segOf(id).l)).join(', '):'noch nichts')+'</p><div class="actions"><button type="button" data-act="check0">Auswahl prüfen</button></div>';
