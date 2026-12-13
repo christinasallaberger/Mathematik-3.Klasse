@@ -220,6 +220,7 @@ button.pc:not(.used){box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .kb.kbe{font-style:normal;color:var(--muted)}.kb.kbe b{color:var(--text);font-size:1.5rem;font-weight:700}
 #pad .padvars{grid-template-columns:repeat(8,1fr);margin-bottom:.3rem}#pad .kv{font:italic 1.25rem Georgia,serif;padding:.45rem 0;background:var(--info);border:2px solid var(--line);border-radius:.45rem;color:var(--text)}#pad .kv.kve{font-style:normal;color:var(--muted)}#pad .kv.kve b{color:var(--text);font-size:1.35rem}
 .pal.u1::after{background:#E0B400}.pal{cursor:pointer}
+.task.rep{border-color:#D99A00!important;background:#FFF8E6}.reph{color:#7A5400;font-weight:700;font-size:.9rem;margin-left:.5rem}
 </style></head>
 <body>
 <div class="wrap">
@@ -261,8 +262,8 @@ button.pc:not(.used){box-shadow:0 2px 0 rgba(0,0,0,.15)}
     <div class="finish" style="gap:.6rem;flex-wrap:wrap"><button class="ghost" id="showSum" type="button">Auswertung anzeigen</button><button class="ghost" id="newAll" type="button">Alle Übungen neu</button></div>
 
     <details class="info" id="howto" open>
-      <summary>Zusammenfassung – schreib sie in dein Heft!</summary>
-      <p class="copy">✏️ <b>Schreib diese Zusammenfassung mit den Beispielen ordentlich in dein Heft ab.</b></p>
+      <summary>Zusammenfassung</summary>
+      <p class="copy">✏️ <b>Schreib die Rechenwege der Beispiele ordentlich in dein Heft ab.</b></p>
       <p><b>Dividieren:</b> Zahl durch Zahl, gleiche Variablen: Hochzahlen <b>subtrahieren</b>. Kommt eine Variable oben und unten gleich oft vor, fällt sie weg (a : a = 1).</p>
       <p class="rule">12x : 4 = 3x  &nbsp;·&nbsp;  12ab : 4a = 3b  &nbsp;·&nbsp;  18xy : 6xy = 3</p>
       <p class="rule">15x³ : 5x = 3x²  &nbsp;·&nbsp;  24a³b² : 6ab = 4a²b</p>
@@ -546,11 +547,11 @@ const curG=()=>G[level];
 /* ================= Anzeige ================= */
 function taskInner(k,i){
   const S=SECS[level][k],t=curG().tasks[k][i],s=curG().st[k][i];
-  let h='<div class="trow"><span class="lbl">'+LBL[i]+')</span></div>'+S.type.render(t,s,k,i);
+  let h='<div class="trow"><span class="lbl">'+(s.rep?'↻'+LBL[s.orig]:LBL[i])+')</span>'+(s.rep?'<span class="reph">↻ Wiederholung von '+LBL[s.orig]+') – rechne sie noch einmal ganz allein.</span>':'')+'</div>'+S.type.render(t,s,k,i);
   if(s.msg)h+='<div class="sol '+s.msg.kind+'">'+s.msg.text+(s.msg.offer&&s.res!=='shown'&&s.res!==true?' <button type="button" class="mini" data-show="1">Lösung zeigen</button>':'')+'</div>';
   return h;
 }
-function taskCls(s){return 'task'+(s.res===true?' ok':s.res==='shown'?' shown':s.res===false?' bad':'');}
+function taskCls(s){return 'task'+(s.rep?' rep':'')+(s.res===true?' ok':s.res==='shown'?' shown':s.res===false?' bad':'');}
 function renderTask(k,i,focusSel){
   const el=document.querySelector('.task[data-k="'+k+'"][data-i="'+i+'"]');if(!el)return;
   const s=curG().st[k][i];el.className=taskCls(s);el.innerHTML=taskInner(k,i);
@@ -583,7 +584,7 @@ function checkTask(k,i,force){
   const complete=T.complete?T.complete(t,s):Object.keys(T.fields||{}).every(f=>(s.v[f]||'').toString().trim()!=='');
   if(!complete){if(force)s.msg={kind:'bad',text:T.incomplete||'Bitte zuerst alles ausfüllen.'};renderTask(k,i);return;}  /* immer neu zeichnen, damit die gewählte Antwort sofort markiert ist */
   const r=T.check(t,s);
-  if(r===true){s.res=true;s.msg={kind:'ok',text:'Richtig!'};}
+  if(r===true){s.res=true;s.msg={kind:'ok',text:'Richtig!'};if(addRepeat(k,i))s.msg.text='Richtig! Weil es nicht gleich geklappt hat, kommt diese Aufgabe am Schluss noch einmal (↻'+LBL[i]+').';}
   else if(r&&r.soft){s.res=null;s.msg={kind:'bad',text:r.soft};}
   else{s.res=false;s.tries++;s.errs++;const h=typeof r==='string'?r:null;
     s.msg={kind:'bad',text:(h||(s.tries===1?'Leider falsch – versuch es nochmal!':'Noch nicht richtig.'))+(h&&s.tries===1?' Versuch es nochmal!':''),offer:s.tries>=2};}
@@ -591,8 +592,15 @@ function checkTask(k,i,force){
 }
 function showSolution(k,i){
   const S=SECS[level][k],t=curG().tasks[k][i],s=curG().st[k][i];
-  S.type.solve(t,s);s.res='shown';s.msg={kind:'shown',text:'Lösung: '+S.type.solH(t)};renderTask(k,i);updateScores();
+  S.type.solve(t,s);s.res='shown';s.msg={kind:'shown',text:'Lösung: '+S.type.solH(t)};
+  if(addRepeat(k,i)){s.msg.text+='<br>Diese Aufgabe kommt am Schluss noch einmal (↻'+LBL[i]+').';renderAll();}else renderTask(k,i);updateScores();
 }
+/* ===== Wiederholen: 2 oder mehr Fehler oder Lösung angesehen → dieselbe Aufgabe am Schluss der Übung nochmal ===== */
+function addRepeat(k,i,force){const g=curG(),s=g.st[k][i];if(s.rep||g.st[k].some(x=>x.rep&&x.orig===i))return false;
+  if(!force&&!(s.res==='shown'||s.errs>=2))return false;
+  g.tasks[k].push(g.tasks[k][i]);g.st[k].push({v:{},res:null,tries:0,msg:null,errs:0,rep:true,orig:i});
+  const box=document.querySelector('#sec'+k+' .tasks');if(box){const n=g.st[k].length-1,d=document.createElement('div');d.className=taskCls(g.st[k][n]);d.dataset.k=k;d.dataset.i=n;box.appendChild(d);d.innerHTML=taskInner(k,n);if(window.padApply)window.padApply();}
+  return true;}
 
 /* ================= Bedienung ================= */
 function taskOf(el){const tk=el.closest('.task');return tk?[+tk.dataset.k,+tk.dataset.i]:null;}
@@ -677,7 +685,7 @@ const stCode=s=>s.res===true?(s.errs?2:1):s.res==='shown'?3:0;
 function makeCode(lvl){
   const g=G[lvl],F=[],f=(v,r)=>F.push([v,r]);
   f(lvl==='ahs'?1:0,2);f(g.seed,65536);
-  SECS[lvl].forEach((S,k)=>{f(g.rounds[k]-1,32);g.st[k].forEach(s=>f(stCode(s),4));});
+  SECS[lvl].forEach((S,k)=>{f(g.rounds[k]-1,32);g.st[k].slice(0,S.n).forEach(s=>f(stCode(s),4));});
   f(nameHash(PUPIL),1024);
   let N=0n;for(let k=F.length-1;k>=0;k--)N=N*B(F[k][1])+B(F[k][0]);
   let s='';do{s=ALPH[Number(N%AL)]+s;N/=AL;}while(N>0n);
@@ -701,11 +709,16 @@ function applyCode(p){
   p.secs.forEach((x,k)=>{g.rounds[k]=x.round;genSec(p.lvl,k);
     x.st.forEach((c,i)=>{if(!c)return;const s=g.st[k][i],t=g.tasks[k][i],T=SECS[p.lvl][k].type;T.solve(t,s);
       if(c===3){s.res='shown';s.msg={kind:'shown',text:'Lösung: '+T.solH(t)};}else{s.res=true;s.errs=c===2?1:0;s.msg={kind:'ok',text:'Richtig!'};}});});
+  /* Wiederholungen von diesem Gerät wiederherstellen */
+  try{const o=loadSaved(PUPIL)||{},W=o[p.lvl+'_wdh'];if(W&&W.seed===g.seed)W.secs.forEach((L,k)=>{if(W.rounds[k]!==g.rounds[k])return;L.forEach(r=>{
+    g.tasks[k].push(g.tasks[k][r.orig]);const s={v:{},res:null,tries:0,msg:null,errs:0,rep:true,orig:r.orig};g.st[k].push(s);
+    if(r.c){const T=SECS[p.lvl][k].type,t=g.tasks[k][r.orig];T.solve(t,s);if(r.c===3){s.res='shown';s.msg={kind:'shown',text:'Lösung: '+T.solH(t)};}else{s.res=true;s.errs=r.c===2?1:0;s.msg={kind:'ok',text:'Richtig!'};}}});});}catch(x){}
 }
 function saveProgress(lvl){
   lvl=lvl||level;if(!PUPIL||restoring)return;
-  const code=makeCode(lvl);
-  try{const k=STORE+normName(PUPIL),o=JSON.parse(localStorage.getItem(k)||'{}');o.last=level;o[lvl]=code;localStorage.setItem(k,JSON.stringify(o));}catch(x){}
+  const code=makeCode(lvl),g=G[lvl];
+  try{const k=STORE+normName(PUPIL),o=JSON.parse(localStorage.getItem(k)||'{}');o.last=level;o[lvl]=code;
+    o[lvl+'_wdh']={seed:g.seed,rounds:g.rounds.slice(),secs:g.st.map(L=>L.filter(x=>x.rep).map(x=>({orig:x.orig,c:stCode(x)})))};localStorage.setItem(k,JSON.stringify(o));}catch(x){}
   if(lvl===level)$('codeShow').textContent=code;
 }
 function loadSaved(name){try{return JSON.parse(localStorage.getItem(STORE+normName(name))||'null');}catch(x){return null;}}
