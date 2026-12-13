@@ -61,6 +61,7 @@ h2{font-size:1.15rem;margin:0}
 .task{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;padding:.4rem .5rem;border-radius:.5rem;border:2px solid transparent}
 .task.ok{background:var(--okbg);border-color:var(--ok)}
 .task.bad{background:var(--badbg);border-color:var(--bad)}
+.task.rep{border-color:#D99A00;background:#FFF8E6}.task.rep .lbl{color:#7A5400}.sol.reph{color:#7A5400;font-weight:700}
 .task.shown{border-color:var(--line);border-style:dashed}
 .lbl{font-weight:700;color:var(--ink);width:1.6em}
 .expr{font-size:1.2rem}
@@ -556,9 +557,18 @@ function build(id){
   const cfg=sections[id],box=document.querySelector('#'+id+' .tasks');
   ROUNDS[id]=state[id]?(ROUNDS[id]||1)+1:1;
   const tasks=cfg.gen();
-  state[id]={tasks,results:tasks.map(()=>null),tries:tasks.map(()=>0)};
+  state[id]={tasks,results:tasks.map(()=>null),tries:tasks.map(()=>0),rep:{}};
   box.innerHTML=tasks.map((t,i)=>'<div class="task" data-i="'+i+'"><span class="lbl">'+LBL[i]+')</span>'+cfg.row(t)+'</div>').join('');
-  box.querySelectorAll('.task').forEach(el=>{
+  box.querySelectorAll('.task').forEach(el=>bindTask(id,el));
+  updateSection(id);
+}
+/* ===== Wiederholen: 2 oder mehr Fehler oder Lösung angesehen → dieselbe Aufgabe am Schluss der Übung nochmal ===== */
+function addRepeat(id,i){const st=state[id];if(st.rep[i]!==undefined||Object.values(st.rep).includes(i))return;
+  const k=st.tasks.length;st.tasks.push(st.tasks[i]);st.results.push(null);st.tries.push(0);st.rep[k]=i;
+  const box=document.querySelector('#'+id+' .tasks'),d=document.createElement('div');d.className='task rep';d.dataset.i=k;
+  d.innerHTML='<span class="lbl" title="Wiederholung von '+LBL[i]+')">↻'+LBL[i]+')</span>'+sections[id].row(st.tasks[i])+'<div class="sol reph">↻ Wiederholung von '+LBL[i]+') – rechne sie noch einmal ganz allein.</div>';
+  box.appendChild(d);bindTask(id,d);}
+function bindTask(id,el){
     const i=+el.dataset.i;
     el.querySelectorAll('input:not([type=hidden])').forEach(inp=>inp.addEventListener('input',()=>clearMark(id,i)));
     el.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{
@@ -568,8 +578,6 @@ function build(id){
       else{const f=[...el.querySelectorAll('input:not([type=hidden])')].find(x=>!x.value.trim());if(f)f.focus();}
     }));
     el.addEventListener('focusout',()=>setTimeout(()=>{if(!el.contains(document.activeElement))checkTask(id,i,false);},0));
-  });
-  updateSection(id);
 }
 function clearMark(id,i){
   const el=taskEl(id,i);if(state[id].results[i]==='shown')return;
@@ -582,7 +590,7 @@ function checkTask(id,i,force){
   if(!isComplete(el)){if(force)setMsg(el,'bad','Bitte alles ausfüllen bzw. auswählen.');return;}
   const res=cfg.check(st.tasks[i],el),r=res===true,hint=typeof res==='string'?res:null;
   el.classList.remove('ok','bad');el.classList.add(r?'ok':'bad');
-  if(r){st.results[i]=true;setMsg(el,'ok','Richtig!');}
+  if(r){st.results[i]=true;setMsg(el,'ok','Richtig!');if(st.tries[i]>=2&&st.rep[i]===undefined){addRepeat(id,i);setMsg(el,'ok','Richtig! Weil es nicht gleich geklappt hat, kommt diese Aufgabe am Schluss noch einmal (↻'+LBL[i]+').');}}
   else{st.results[i]=false;st.tries[i]++;
     const base=st.tries[i]===1?'Leider falsch – versuch es nochmal!':'Noch nicht richtig. Versuch es nochmal oder sieh dir die Lösung an.';
     setMsg(el,'bad',hint?hint+(st.tries[i]===1?' Versuch es nochmal!':''):base,st.tries[i]>=2);}
@@ -595,7 +603,7 @@ function setMsg(el,kind,text,offer){
     b.addEventListener('click',()=>{const id=el.closest('section').id,i=+el.dataset.i,t=state[id].tasks[i];
       sections[id].solve(t,el);state[id].results[i]='shown';el.classList.remove('ok','bad');el.classList.add('shown');
       el.querySelectorAll('input').forEach(x=>x.readOnly=true);el.querySelectorAll('[data-set]').forEach(x=>x.disabled=true);
-      d.className='sol shown';d.innerHTML='Lösung: '+sections[id].solText(t);updateSection(id);});
+      d.className='sol shown';d.innerHTML='Lösung: '+sections[id].solText(t)+(state[id].rep[i]===undefined?'<br>Diese Aufgabe kommt am Schluss noch einmal (↻'+LBL[i]+').':'');if(state[id].rep[i]===undefined)addRepeat(id,i);updateSection(id);});
     d.appendChild(b);}
 }
 function updateSection(id){
