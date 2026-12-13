@@ -606,16 +606,18 @@ function inp(attr,val,cls,label,ph){return '<input class="pin'+(cls?' '+cls:'')+
 function exStatus(e){return e.step===DONE?(e.shown?'done shown':'done'):(e.step>0||e.decVals.some(Boolean)?'started':'');}
 
 function renderEx(focus){if(typeof tTick==='function')tTick();
+  syncRepeats(curG());
   const g=curG(),e=curEx(),d=e.data,cur=g.cur;
   const allDone=g.ex.every(x=>x.step===DONE);
   let h='<div class="nav">'+
     '<button type="button" class="ghost" data-act="prev" aria-label="Vorheriges Beispiel"'+(cur===0?' disabled':'')+'>◀</button>'+
-    '<div class="dots" role="group" aria-label="Beispiele">'+g.ex.map((x,k)=>'<button type="button" class="dot '+exStatus(x)+(k===cur?' cur':'')+'" data-go="'+k+'" aria-label="Beispiel '+(k+1)+'"'+(k===cur?' aria-current="true"':'')+'>'+(k+1)+'</button>').join('')+'</div>'+
+    '<div class="dots" role="group" aria-label="Beispiele">'+g.ex.map((x,k)=>'<button type="button" class="dot '+exStatus(x)+(k===cur?' cur':'')+'" data-go="'+k+'" aria-label="'+(x.rep?'Wiederholung von Beispiel '+(x.orig+1):'Beispiel '+(k+1))+'"'+(k===cur?' aria-current="true"':'')+'>'+exLabel(x,k)+'</button>').join('')+'</div>'+
     '<button type="button" class="ghost" data-act="next" aria-label="Nächstes Beispiel"'+(cur===g.ex.length-1?' disabled':'')+'>▶</button>'+
     '<span class="round">Runde '+g.round+'</span>'+
     '<button type="button" class="mini" data-act="newround">Neue Runde</button></div>';
 
-  h+='<div class="head"><span class="num">'+(cur+1)+'</span><h2>Hebe heraus: '+polyH(d.terms)+'</h2></div>';
+  h+='<div class="head"><span class="num">'+exLabel(e,cur)+'</span><h2>Hebe heraus: '+polyH(d.terms)+'</h2></div>';
+  if(e.rep)h+='<p class="hint" style="font-weight:700">↻ Wiederholung von Beispiel '+(e.orig+1)+' – rechne es noch einmal ganz allein.</p>';
 
 
   /* Schritt 1 */
@@ -699,14 +701,15 @@ function updateSummary(){
   let T={done:0,first:0,shown:0,open:0,err:0},rows='';
   g.ex.forEach((e,k)=>{
     let st;
-    if(e.step<DONE){st='offen';T.open++;}
+    if(e.rep){if(e.step<DONE){st='↻ Wiederholung offen';T.open++;}else st=e.shown?'↻ Wiederholung: Lösung angesehen':e.err>2?'↻ Wiederholung: noch unsicher':'↻ Wiederholung geschafft';}
+    else if(e.step<DONE){st='offen';T.open++;}
     else{T.done++;if(e.shown){st='Lösung angesehen';T.shown++;}else if(!e.err){st='✓ beim 1. Versuch';T.first++;}else st='✓ richtig';}
-    T.err+=e.err;
-    rows+='<tr><td>'+(k+1)+') '+polyH(e.data.terms)+(e.step===DONE?' = '+finH(e.data):'')+'</td><td>'+st+'</td><td class="c">'+e.err+'</td><td class="c">'+(e.tms?fmtT(e.tms)+(e.step===DONE&&!e.shown&&e.tms<20000?' ⚡':''):'–')+'</td></tr>';
+    if(!e.rep)T.err+=e.err;
+    rows+='<tr'+(e.rep?' style="background:var(--warnbg,#FFF4D6)"':'')+'><td>'+(e.rep?'↻'+(e.orig+1):(k+1))+') '+polyH(e.data.terms)+(e.step===DONE?' = '+finH(e.data):'')+'</td><td>'+st+'</td><td class="c">'+e.err+'</td><td class="c">'+(e.tms?fmtT(e.tms)+(e.step===DONE&&!e.shown&&e.tms<20000?' ⚡':''):'–')+'</td></tr>';
   });
   $('sumBody').innerHTML=rows;
-  $('sumFoot').innerHTML='<tr><td>Gesamt: '+T.done+' von '+g.ex.length+' fertig</td><td>'+T.first+' beim 1. Versuch, '+T.shown+' mit Lösung</td><td class="c">'+T.err+'</td><td class="c">'+fmtT(g.ex.reduce((a,e)=>a+(e.tms||0),0))+'</td></tr>';
-  const n=g.ex.length,ok=T.done-T.shown;let msg;
+  $('sumFoot').innerHTML='<tr><td>Gesamt: '+T.done+' von '+N_EX+' fertig'+(g.ex.length>N_EX?' · '+(g.ex.length-N_EX)+' Wiederholung'+(g.ex.length-N_EX>1?'en':''):'')+'</td><td>'+T.first+' beim 1. Versuch, '+T.shown+' mit Lösung</td><td class="c">'+T.err+'</td><td class="c">'+fmtT(g.ex.reduce((a,e)=>a+(e.tms||0),0))+'</td></tr>';
+  const n=N_EX,ok=T.done-T.shown;let msg;
   if(T.first===n)msg='Perfekt! Alle Beispiele beim ersten Versuch richtig.';
   else if(ok===n)msg='Super, alle Beispiele selbst gelöst!';
   else if(ok/n>=.75)msg='Sehr gut gemacht!';
@@ -831,8 +834,8 @@ function teacherCheck(){const r=readAbgabe($('tCode').value,$('tName').value),o=
 
 function makeCode(lvl){
   const g=G[lvl],F=[],f=(v,r)=>F.push([v,r]);
-  f(lvl==='ahs'?1:0,2);f(g.seed,65536);f(g.round-1,100);f(g.cur,N_EX);
-  g.ex.forEach(e=>f(e.step*8+Math.min(e.err,3)*2+(e.shown?1:0),48));
+  f(lvl==='ahs'?1:0,2);f(g.seed,65536);f(g.round-1,100);f(Math.min(g.cur,N_EX-1),N_EX);
+  g.ex.slice(0,N_EX).forEach(e=>f(e.step*8+Math.min(e.err,3)*2+(e.shown?1:0),48));
   f(nameHash(PUPIL),1024);
   let N=0n;for(let k=F.length-1;k>=0;k--)N=N*B(F[k][1])+B(F[k][0]);
   let s='';do{s=ALPH[Number(N%AL)]+s;N/=AL;}while(N>0n);
@@ -854,19 +857,27 @@ function readCode(str){
   ex.forEach(x=>{if(x.step>DONE)x.step=DONE;});
   return {lvl,seed,round,cur,ex,nh};
 }
-function applyCode(p){
-  const g=G[p.lvl];g.seed=p.seed;g.round=p.round;makeRound(p.lvl);g.cur=p.cur;
-  p.ex.forEach((s,k)=>{const e=g.ex[k],d=e.data;e.err=s.err;e.shown=s.shown;
+function restoreState(e,s){const d=e.data;e.err=s.err;e.shown=s.shown;
     if(s.step>=1){e.decs=canonDecs(d);e.common=commonToks(e.decs);e.decVals=e.decs.map(decPlain);e.decMarks=e.decs.map(()=>'ok');e.marks=e.decs.map(x=>x.toks.map(()=>false));}
     if(s.step>=2)e.marks=canonMarks(e);
     if(s.step>=DONE){e.preVal=polyPlain([d.g]);e.innerVal=polyPlain(d.qs);e.preMark=e.innerMark='ok';}
-    e.step=s.step;});
+    e.step=Math.max(e.step,s.step);}
+function applyCode(p){
+  const g=G[p.lvl];g.seed=p.seed;g.round=p.round;makeRound(p.lvl);g.cur=p.cur;
+  p.ex.forEach((s,k)=>restoreState(g.ex[k],s));
+  syncRepeats(g);
+  try{const o=loadSaved(PUPIL)||{},R=o[p.lvl+'_wdh'];if(R&&R.round===g.round&&R.seed===g.seed)R.ex.forEach(s=>{const r=g.ex.find(x=>x.rep&&x.orig===s.orig);if(r)restoreState(r,s);});}catch(x){}
 }
+/* ===== Wiederholen: mehr als 2 Fehler oder Lösung angesehen → dasselbe Beispiel am Schluss nochmal ===== */
+function needsRep(e){return !e.rep&&e.step===DONE&&(e.err>2||e.shown);}
+function syncRepeats(g){g.ex.slice(0,N_EX).forEach((e,k)=>{if(needsRep(e)&&!g.ex.some(x=>x.rep&&x.orig===k)){const r=newEx(e.data);r.rep=true;r.orig=k;g.ex.push(r);}});}
+const exLabel=(x,k)=>x.rep?'↻'+(x.orig+1):String(k+1);
 function saveProgress(lvl){
   lvl=lvl||level;
   if(!PUPIL||restoring)return;
-  const code=makeCode(lvl);
-  try{const k=STORE+normName(PUPIL),o=JSON.parse(localStorage.getItem(k)||'{}');o.last=level;o[lvl]=code;localStorage.setItem(k,JSON.stringify(o));}catch(x){}
+  const code=makeCode(lvl),g=G[lvl];
+  try{const k=STORE+normName(PUPIL),o=JSON.parse(localStorage.getItem(k)||'{}');o.last=level;o[lvl]=code;
+    o[lvl+'_wdh']={seed:g.seed,round:g.round,ex:g.ex.filter(x=>x.rep).map(x=>({orig:x.orig,step:x.step,err:x.err,shown:x.shown}))};localStorage.setItem(k,JSON.stringify(o));}catch(x){}
   if(lvl===level)$('codeShow').textContent=code;
 }
 function loadSaved(name){try{return JSON.parse(localStorage.getItem(STORE+normName(name))||'null');}catch(x){return null;}}
