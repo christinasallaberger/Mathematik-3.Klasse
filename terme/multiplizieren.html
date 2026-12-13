@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<script>/* Bestätigungsfenster: In manchen Apps (z. B. Vorschau am iPhone) werden sie blockiert und liefern sofort „Nein“ – dann trotzdem weitermachen */(function(){const n=window.confirm.bind(window);window.confirm=function(m){const t=Date.now();let r=false;try{r=n(m);}catch(x){return true;}return r||Date.now()-t<60;};})();</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Terme multiplizieren – markieren, ordnen, ausrechnen</title>
@@ -217,6 +219,8 @@ button.pc:not(.used){box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .keys2{display:flex;flex-wrap:wrap;gap:.35rem}.kb{font:italic 1.25rem Georgia,serif;min-width:2.6rem;padding:.25rem .5rem;border:2px solid var(--line);border-radius:.45rem;background:var(--field);color:var(--text)}
 .kb.kbe{font-style:normal;color:var(--muted)}.kb.kbe b{color:var(--text);font-size:1.5rem;font-weight:700}
 #pad .padvars{grid-template-columns:repeat(8,1fr);margin-bottom:.3rem}#pad .kv{font:italic 1.25rem Georgia,serif;padding:.45rem 0;background:var(--info);border:2px solid var(--line);border-radius:.45rem;color:var(--text)}#pad .kv.kve{font-style:normal;color:var(--muted)}#pad .kv.kve b{color:var(--text);font-size:1.35rem}
+.task.rep{border-color:#D99A00!important;background:#FFF8E6}.reph{color:#7A5400;font-weight:700;font-size:.9rem;margin-left:.5rem}
+.pal.u1::after{background:#E0B400}.pal{cursor:pointer}
 </style></head>
 <body>
 <div class="wrap">
@@ -258,8 +262,8 @@ button.pc:not(.used){box-shadow:0 2px 0 rgba(0,0,0,.15)}
     <div class="finish" style="gap:.6rem;flex-wrap:wrap"><button class="ghost" id="showSum" type="button">Auswertung anzeigen</button><button class="ghost" id="newAll" type="button">Alle Übungen neu</button></div>
 
     <details class="info" id="howto" open>
-      <summary>Zusammenfassung – schreib sie in dein Heft!</summary>
-      <p class="copy">✏️ <b>Schreib diese Zusammenfassung mit den Beispielen ordentlich in dein Heft ab.</b></p>
+      <summary>Zusammenfassung</summary>
+      <p class="copy">✏️ <b>Schreib die Rechenwege der Beispiele ordentlich in dein Heft ab.</b></p>
       <p><b>Multiplizieren:</b> Zerlege die Terme in einzelne Faktoren und ordne: zuerst das Vorzeichen, dann das Produkt der Zahlen, dann die Variablen in alphabetischer Reihenfolge.</p>
       <p class="rule">3 · a · 2 · b = 3 · 2 · a · b = 6ab</p>
       <p class="rule">4 · x · (−3 · y) = 4 · (−3) · x · y = −12xy</p>
@@ -357,7 +361,8 @@ const TM=kind=>({
   complete(t,s){return (s.v.stage||0)===2&&(s.v.rc||'').trim()!==''&&(s.v.rv||'').trim()!=='';},
   incomplete:'Fülle alle Kästchen aus.',
   render(t,s){const st=s.v.stage||0,done=s.res===true||s.res==='shown';let h='<div class="mrow">'+exprH(t,s,(st===0||(st===1&&!t.div))&&!done,st===1?'o':'c')+'</div>';
-    if(st===0&&!done)h+='<p class="small">① Markiere: alle <b>Zahlen</b> in einer Farbe, gleiche <b>Variablen</b> jeweils in einer anderen Farbe. Jedes Antippen wechselt die Farbe.</p><div class="trow"><button type="button" class="mini" data-act="mchk">Markierung prüfen</button></div>';
+    if(st===0&&!done){const pen=s.v.pen||0;h+='<div class="palette" role="group" aria-label="Farben">'+[1,2,3,4,5].map(c=>'<button type="button" class="pal u'+c+(pen===c?' sel':'')+'" data-act="p'+c+'" aria-label="Farbe '+COLN[c]+'"></button>').join('')+'<button type="button" class="mini'+(pen===-1?' ready':'')+'" data-act="p-1" aria-label="Radiergummi">⌫ löschen</button><span class="small">'+(pen?'Jetzt antippen':'Farbe wählen, dann antippen')+'</span></div>';}
+    if(st===0&&!done)h+='<p class="small">① Markiere: alle <b>Zahlen</b> in einer Farbe, gleiche <b>Variablen</b> jeweils in einer anderen Farbe. Wähle oben eine Farbe und tippe die Teile an.</p><div class="trow"><button type="button" class="mini" data-act="mchk">Markierung prüfen</button></div>';
     if((st>=1||done)&&!t.div){const ord=s.v.ord||[];
       h+='<div class="mrow">= '+(ord.length?ord.map(i=>'<span class="pc k'+((s.v.col||[])[i]||0)+'">'+partTxt(t.P[i])+'</span>').join('<span class="op">·</span>'):'<span class="ph">…</span>')+'</div>';
       if(st===1&&!done){h+='<p class="small">② Ordne: Tippe <b>oben in der Angabe</b> zuerst alle <b>Zahlen</b> an, dann die <b>Variablen</b> in alphabetischer Reihenfolge. Sie wandern in die Zeile darunter.</p>'+
@@ -370,7 +375,8 @@ const TM=kind=>({
       if(done)h+='<div class="mrow">= <b>'+resH(t.res)+'</b></div>';}
     return h;},
   onAct(t,s,a){const st=s.v.stage||0;s.v.col=s.v.col||t.P.map(()=>0);
-    if(st===0&&a[0]==='c'){const i=+a.slice(1);s.v.col[i]=(s.v.col[i]+1)%6;s.msg=null;return null;}
+    if(st===0&&a[0]==='p'){const c=+a.slice(1);s.v.pen=s.v.pen===c?0:c;return null;}
+    if(st===0&&a[0]==='c'){const i=+a.slice(1),pen=s.v.pen||0;s.v.col[i]=pen===-1?0:pen>0?(s.v.col[i]===pen?0:pen):(s.v.col[i]+1)%6;s.msg=null;return null;}
     if(a==='mchk'){const col=s.v.col,P=t.P;let m=null;
       if(col.some(c=>!c))m='Markiere zuerst jede Zahl und jede Variable mit einer Farbe.';
       else{const nc=new Set(P.filter(p=>p.k==='n').map((p,_)=>col[P.indexOf(p)]));
@@ -537,11 +543,11 @@ const curG=()=>G[level];
 /* ================= Anzeige ================= */
 function taskInner(k,i){
   const S=SECS[level][k],t=curG().tasks[k][i],s=curG().st[k][i];
-  let h='<div class="trow"><span class="lbl">'+LBL[i]+')</span></div>'+S.type.render(t,s,k,i);
+  let h='<div class="trow"><span class="lbl">'+(s.rep?'↻'+LBL[s.orig]:LBL[i])+')</span>'+(s.rep?'<span class="reph">↻ Wiederholung von '+LBL[s.orig]+') – rechne sie noch einmal ganz allein.</span>':'')+'</div>'+S.type.render(t,s,k,i);
   if(s.msg)h+='<div class="sol '+s.msg.kind+'">'+s.msg.text+(s.msg.offer&&s.res!=='shown'&&s.res!==true?' <button type="button" class="mini" data-show="1">Lösung zeigen</button>':'')+'</div>';
   return h;
 }
-function taskCls(s){return 'task'+(s.res===true?' ok':s.res==='shown'?' shown':s.res===false?' bad':'');}
+function taskCls(s){return 'task'+(s.rep?' rep':'')+(s.res===true?' ok':s.res==='shown'?' shown':s.res===false?' bad':'');}
 function renderTask(k,i,focusSel){
   const el=document.querySelector('.task[data-k="'+k+'"][data-i="'+i+'"]');if(!el)return;
   const s=curG().st[k][i];el.className=taskCls(s);el.innerHTML=taskInner(k,i);
@@ -574,7 +580,7 @@ function checkTask(k,i,force){
   const complete=T.complete?T.complete(t,s):Object.keys(T.fields||{}).every(f=>(s.v[f]||'').toString().trim()!=='');
   if(!complete){if(force)s.msg={kind:'bad',text:T.incomplete||'Bitte zuerst alles ausfüllen.'};renderTask(k,i);return;}  /* immer neu zeichnen, damit die gewählte Antwort sofort markiert ist */
   const r=T.check(t,s);
-  if(r===true){s.res=true;s.msg={kind:'ok',text:'Richtig!'};}
+  if(r===true){s.res=true;s.msg={kind:'ok',text:'Richtig!'};if(addRepeat(k,i))s.msg.text='Richtig! Weil es nicht gleich geklappt hat, kommt diese Aufgabe am Schluss noch einmal (↻'+LBL[i]+').';}
   else if(r&&r.soft){s.res=null;s.msg={kind:'bad',text:r.soft};}
   else{s.res=false;s.tries++;s.errs++;const h=typeof r==='string'?r:null;
     s.msg={kind:'bad',text:(h||(s.tries===1?'Leider falsch – versuch es nochmal!':'Noch nicht richtig.'))+(h&&s.tries===1?' Versuch es nochmal!':''),offer:s.tries>=2};}
@@ -582,8 +588,15 @@ function checkTask(k,i,force){
 }
 function showSolution(k,i){
   const S=SECS[level][k],t=curG().tasks[k][i],s=curG().st[k][i];
-  S.type.solve(t,s);s.res='shown';s.msg={kind:'shown',text:'Lösung: '+S.type.solH(t)};renderTask(k,i);updateScores();
+  S.type.solve(t,s);s.res='shown';s.msg={kind:'shown',text:'Lösung: '+S.type.solH(t)};
+  if(addRepeat(k,i)){s.msg.text+='<br>Diese Aufgabe kommt am Schluss noch einmal (↻'+LBL[i]+').';renderAll();}else renderTask(k,i);updateScores();
 }
+/* ===== Wiederholen: 2 oder mehr Fehler oder Lösung angesehen → dieselbe Aufgabe am Schluss der Übung nochmal ===== */
+function addRepeat(k,i,force){const g=curG(),s=g.st[k][i];if(s.rep||g.st[k].some(x=>x.rep&&x.orig===i))return false;
+  if(!force&&!(s.res==='shown'||s.errs>=2))return false;
+  g.tasks[k].push(g.tasks[k][i]);g.st[k].push({v:{},res:null,tries:0,msg:null,errs:0,rep:true,orig:i});
+  const box=document.querySelector('#sec'+k+' .tasks');if(box){const n=g.st[k].length-1,d=document.createElement('div');d.className=taskCls(g.st[k][n]);d.dataset.k=k;d.dataset.i=n;box.appendChild(d);d.innerHTML=taskInner(k,n);if(window.padApply)window.padApply();}
+  return true;}
 
 /* ================= Bedienung ================= */
 function taskOf(el){const tk=el.closest('.task');return tk?[+tk.dataset.k,+tk.dataset.i]:null;}
@@ -668,7 +681,7 @@ const stCode=s=>s.res===true?(s.errs?2:1):s.res==='shown'?3:0;
 function makeCode(lvl){
   const g=G[lvl],F=[],f=(v,r)=>F.push([v,r]);
   f(lvl==='ahs'?1:0,2);f(g.seed,65536);
-  SECS[lvl].forEach((S,k)=>{f(g.rounds[k]-1,32);g.st[k].forEach(s=>f(stCode(s),4));});
+  SECS[lvl].forEach((S,k)=>{f(g.rounds[k]-1,32);g.st[k].slice(0,S.n).forEach(s=>f(stCode(s),4));});
   f(nameHash(PUPIL),1024);
   let N=0n;for(let k=F.length-1;k>=0;k--)N=N*B(F[k][1])+B(F[k][0]);
   let s='';do{s=ALPH[Number(N%AL)]+s;N/=AL;}while(N>0n);
@@ -692,11 +705,16 @@ function applyCode(p){
   p.secs.forEach((x,k)=>{g.rounds[k]=x.round;genSec(p.lvl,k);
     x.st.forEach((c,i)=>{if(!c)return;const s=g.st[k][i],t=g.tasks[k][i],T=SECS[p.lvl][k].type;T.solve(t,s);
       if(c===3){s.res='shown';s.msg={kind:'shown',text:'Lösung: '+T.solH(t)};}else{s.res=true;s.errs=c===2?1:0;s.msg={kind:'ok',text:'Richtig!'};}});});
+  /* Wiederholungen von diesem Gerät wiederherstellen */
+  try{const o=loadSaved(PUPIL)||{},W=o[p.lvl+'_wdh'];if(W&&W.seed===g.seed)W.secs.forEach((L,k)=>{if(W.rounds[k]!==g.rounds[k])return;L.forEach(r=>{
+    g.tasks[k].push(g.tasks[k][r.orig]);const s={v:{},res:null,tries:0,msg:null,errs:0,rep:true,orig:r.orig};g.st[k].push(s);
+    if(r.c){const T=SECS[p.lvl][k].type,t=g.tasks[k][r.orig];T.solve(t,s);if(r.c===3){s.res='shown';s.msg={kind:'shown',text:'Lösung: '+T.solH(t)};}else{s.res=true;s.errs=r.c===2?1:0;s.msg={kind:'ok',text:'Richtig!'};}}});});}catch(x){}
 }
 function saveProgress(lvl){
   lvl=lvl||level;if(!PUPIL||restoring)return;
-  const code=makeCode(lvl);
-  try{const k=STORE+normName(PUPIL),o=JSON.parse(localStorage.getItem(k)||'{}');o.last=level;o[lvl]=code;localStorage.setItem(k,JSON.stringify(o));}catch(x){}
+  const code=makeCode(lvl),g=G[lvl];
+  try{const k=STORE+normName(PUPIL),o=JSON.parse(localStorage.getItem(k)||'{}');o.last=level;o[lvl]=code;
+    o[lvl+'_wdh']={seed:g.seed,rounds:g.rounds.slice(),secs:g.st.map(L=>L.filter(x=>x.rep).map(x=>({orig:x.orig,c:stCode(x)})))};localStorage.setItem(k,JSON.stringify(o));}catch(x){}
   if(lvl===level)$('codeShow').textContent=code;
 }
 function loadSaved(name){try{return JSON.parse(localStorage.getItem(STORE+normName(name))||'null');}catch(x){return null;}}
