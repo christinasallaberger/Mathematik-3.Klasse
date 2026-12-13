@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Streckenzüge und Umfang – Terme zusammenfassen</title>
+<meta name="uebersicht-kapitel" content="Terme">
+<meta name="uebersicht-thema" content="Streckenzüge und Umfang">
+<meta name="uebersicht-info" content="Streckenzüge, Dreiecke und Vierecke: alle Seiten antippen und den Term für Länge bzw. Umfang anschreiben, dann zusammenfassen. Standard: eine Variable; Standard AHS: zwei Variablen und mehr Seiten. 8 Beispiele pro Runde">
+<meta name="uebersicht-gruppe" content="alle">
+<style>
+:root{--paper:#F7F9FC;--card:#fff;--ink:#1B2F6B;--text:#1d2433;--muted:#5B6578;--line:#C9D5E6;--acc:#147D92;--ok:#2E7D32;--okbg:#E7F4EA;--bad:#B3261E;--badbg:#FDECEA;--or:#D9480F;--orbg:#FFF0E6;--bl:#1F4FBF;--field:#fff;--info:#EAF1FB;--warn:#7A5400;--warnbg:#FFF4D6}
+@media (prefers-color-scheme:dark){:root{--paper:#0f1522;--card:#182132;--ink:#AFC4FF;--text:#E6EAF2;--muted:#9AA6BC;--line:#33415C;--acc:#5CC6D8;--ok:#7BD08A;--okbg:#17301d;--bad:#FF8A80;--badbg:#3a1a1a;--or:#FF9A5C;--orbg:#3a2516;--bl:#8FB0FF;--field:#0f1522;--info:#1d2a44;--warn:#FFD27A;--warnbg:#3a3016}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed;color:var(--text);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:6rem}
+@media (prefers-color-scheme:dark){body{background-image:linear-gradient(#1b2436 1px,transparent 1px),linear-gradient(90deg,#1b2436 1px,transparent 1px)}}
+main{max-width:52rem;margin:0 auto;padding:1rem 1rem 2rem}
+h1{color:var(--ink);font-size:1.7rem;margin:.4rem 0 .2rem}
+.sub{color:var(--muted);margin:.2rem 0 1rem}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:1rem 1.1rem;margin:0 0 1rem}
+button{font:inherit;cursor:pointer;border-radius:.6rem;border:2px solid var(--ink);background:var(--ink);color:var(--card);padding:.5rem 1rem;font-weight:700;min-height:2.6rem}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button.mini{min-height:2rem;padding:.2rem .7rem;font-size:.9rem}
+input{font:inherit;color:var(--text);background:var(--field);border:2px solid var(--line);border-radius:.5rem;padding:.4rem .6rem}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.6rem 0}
+.hint{color:var(--muted);font-size:.92rem}
+.levels{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.levels button{border:0;border-radius:0;background:transparent;color:var(--ink);min-height:2.3rem}
+.levels button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.top{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+.code{font-family:ui-monospace,Consolas,monospace;font-weight:700;letter-spacing:.06em}
+#codeBox{flex-basis:100%;background:var(--info);border-left:6px solid var(--ink);border-radius:.5rem;padding:.6rem .9rem}#codeBox p{margin:.3rem 0}
+#welcome{flex-basis:100%;margin:.2rem 0}
+.nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.6rem}
+.dot{width:2.5rem;height:2.4rem;min-height:0;padding:0;border-radius:1.2rem;background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:.95rem}
+.dot.done{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.dot.err{border-style:dashed}
+.dot.seen{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.dot.rep{border-color:#D99A00}
+.dot.cur{outline:3px solid #F5C842;outline-offset:1px}
+.round{margin-left:auto;color:var(--muted);border:2px solid var(--line);border-radius:999px;padding:.15rem .7rem}
+.head{display:flex;gap:.8rem;align-items:baseline;margin:.4rem 0 .4rem}.head .num{font:700 2rem Georgia,serif;color:var(--ink)}.head h2{margin:0;font-size:1.2rem;color:var(--ink)}
+.reptag{display:inline-block;background:var(--warnbg);color:var(--warn);border:2px solid #D99A00;border-radius:999px;padding:.2rem .8rem;font-weight:700;margin:.2rem 0 .4rem}
+/* Rechenweg */
+.way{font:1.5rem Georgia,"Times New Roman",serif;margin:.6rem 0;padding:.4rem .2rem}
+.wl{display:flex;align-items:center;flex-wrap:wrap;gap:.1rem .15rem;min-height:3rem;padding:.15rem 0;border-bottom:1px dashed var(--line)}
+.wl .eq{width:1.4rem;color:var(--muted)}
+.wl i{font-style:italic}
+.wl.live{background:var(--info);border-radius:.5rem;padding:.3rem .4rem}
+.tk{padding:0 .08rem;white-space:nowrap}
+.br{color:var(--ink);font-weight:700}
+.br.hot{color:var(--or)}
+.face{min-height:0;height:2.3rem;width:2.5rem;padding:0;border:2px dashed var(--or);background:var(--field);color:var(--text);border-radius:.5rem;font-size:1.35rem;line-height:1}
+.face.set{border-style:solid}
+.face.bad{border-color:var(--bad);background:var(--badbg)}
+.facefix{font-size:1.3rem}
+.sg{min-height:0;height:2.2rem;min-width:2.2rem;padding:0 .2rem;border:2px dashed var(--ink);background:var(--field);color:var(--ink);border-radius:.4rem;font:700 1.35rem Georgia,serif;line-height:1}
+.sg.set{border-style:solid;border-color:var(--bl);color:var(--bl)}
+.sg.bad{border-color:var(--bad);background:var(--badbg)}
+.new{color:var(--bl)}
+.ok-line{color:var(--ok);font-size:1.1rem;margin-left:.4rem}
+.instr{margin:.5rem 0}.instr b.st{color:var(--acc)}
+.msg{font-weight:700;margin:.5rem 0}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.shown{color:var(--warn)}
+.build{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;font:1.5rem Georgia,serif}
+.buildbox{min-width:12rem;min-height:2.8rem;border:2px solid var(--bl);border-radius:.5rem;padding:.2rem .6rem;background:var(--field);color:var(--bl);display:inline-flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+.buildbox.bad{border-color:var(--bad);background:var(--badbg)}
+.buildbox:empty::before{content:'tippe unten die Kärtchen an';color:var(--muted);font:italic .95rem system-ui}
+.tiles{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0}
+.tile{background:var(--card);color:var(--bl);border:2px solid var(--bl);font:1.35rem Georgia,serif;min-width:3.2rem;padding:.25rem .7rem}
+.tile.op{color:var(--ink);border-color:var(--ink);font-weight:700}
+.donebox{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;background:var(--okbg);border:2px solid var(--ok);border-radius:.7rem;padding:.6rem .8rem;margin:.6rem 0}
+.donebox b{color:var(--ok)}
+.copy{background:var(--warnbg);color:var(--warn);border-radius:.5rem;padding:.5rem .7rem;font-weight:700}
+.prog{flex-basis:100%;font-size:.95rem;color:var(--muted)}
+details.info{background:var(--info);border-left:6px solid var(--ink);border-radius:.7rem;padding:.6rem 1rem;margin:1rem 0}
+details.info summary{font-weight:700;color:var(--ink);cursor:pointer;font-size:1.1rem}
+.ex{font:1.3rem Georgia,serif;background:var(--card);border-radius:.6rem;padding:.5rem .8rem;margin:.4rem 0;line-height:1.7}
+.start label{font-weight:700;color:var(--ink)}#pname{width:17rem;max-width:100%}
+body.locked #app{display:none}
+table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{border-bottom:1px solid var(--line);padding:.35rem .4rem;text-align:left;vertical-align:top}td.c,th.c{text-align:center}
+.tablewrap{overflow-x:auto}
+tr.seenrow td{background:var(--badbg)}tr.reprow td{background:var(--warnbg)}
+.badge{display:inline-block;font-size:1.05rem;padding:.35rem .7rem;border-radius:.5rem;margin:0 .4rem .5rem 0;border:2px solid}
+.badge.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.badge.mid{background:var(--warnbg);border-color:#D99A00;color:var(--warn)}
+@media (max-width:600px){.way{font-size:1.25rem}.build{font-size:1.25rem}.tile{font-size:1.15rem;min-width:2.7rem}}
+</style>
+</head>
+<body class="locked">
+<main>
+  <h1>Streckenzüge und Umfang</h1>
+  <p class="sub">Alle Seiten antippen – Term anschreiben – zusammenfassen.</p>
+
+  <section class="card start" id="startBox">
+    <label for="pname">Dein Name (Vor- und Nachname):</label>
+    <div class="actions"><input id="pname" autocomplete="off" placeholder="z. B. Anna Berger"><button type="button" id="startBtn">Start</button></div>
+    <details><summary class="hint">Ich habe schon auf einem anderen Gerät gearbeitet</summary>
+      <p class="hint">Gib deinen Namen <b>genau gleich</b> ein und hier deinen Speicher-Code:</p>
+      <input id="pcode" autocomplete="off" autocapitalize="characters" placeholder="z. B. 7K2M-Q8PA" style="width:14rem"></details>
+    <p id="startMsg" class="msg bad"></p>
+  </section>
+
+  <div id="app">
+    <section class="card top">
+      <div>👤 <b id="whoName"></b> <button type="button" class="ghost mini" id="codeBtn">Auf anderem Gerät weitermachen</button></div>
+      <div class="levels" role="group" aria-label="Niveau"><button type="button" data-level="std" aria-pressed="true">Standard</button><button type="button" data-level="ahs" aria-pressed="false">Standard AHS</button></div>
+      <div id="progLine" class="prog"></div>
+      <p id="welcome" class="msg ok" hidden></p>
+      <div id="codeBox" hidden>
+        <p>Dein Speicher-Code: <span class="code" id="codeShow"></span></p>
+        <p class="hint">Öffne die Übung auf dem anderen Gerät, gib <b>genau denselben Namen</b> ein und tippe diesen Code unter „Ich habe schon auf einem anderen Gerät gearbeitet“ ein. Der Code gilt für das gerade gewählte Niveau.</p>
+      </div>
+    </section>
+    <section class="card" id="exCard"></section>
+
+    <details class="info" id="howto" open>
+      <summary>Zusammenfassung</summary>
+      <p class="copy">✏️ Schreib bei jedem Beispiel den Rechenweg in dein Heft ab – beide Zeilen!</p>
+      <p><b>Länge eines Streckenzugs</b> bzw. <b>Umfang einer Figur</b>: alle Seiten zusammenzählen. Vergiss keine Seite – auch nicht die, die gleich lang sind!</p>
+      <p><b>① Anschreiben:</b> jede Seite einmal. <b>② Zusammenfassen:</b> nur gleichartige Glieder – <i>x</i> zu <i>x</i>, <i>y</i> zu <i>y</i>, Zahl zu Zahl.</p>
+      <div class="ex">Rechteck mit den Seiten 2<i>x</i> und 3:<br><i>u</i> = 2<i>x</i> + 3 + 2<i>x</i> + 3<br><i>u</i> = 4<i>x</i> + 6</div>
+      <div class="ex">Dreieck mit den Seiten <i>x</i>, 2<i>y</i> und 3<i>x</i>:<br><i>u</i> = <i>x</i> + 2<i>y</i> + 3<i>x</i><br><i>u</i> = 4<i>x</i> + 2<i>y</i></div>
+    </details>
+
+    <section class="card" id="summary" hidden>
+      <h2 id="sumTitle" style="color:var(--ink);margin:.2rem 0 .4rem">Auswertung</h2>
+      <p id="sumWho" class="hint"></p>
+      <div id="sumBadges"></div>
+      <div class="tablewrap"><table id="sumTable"><thead><tr><th>Beispiel</th><th>Bewertung</th><th class="c">Fehler</th><th class="c">Zeit</th></tr></thead><tbody id="sumBody"></tbody><tfoot id="sumFoot"></tfoot></table></div>
+      <p id="sumMsg"></p>
+      <div id="sumAct" class="actions"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let RNG=Math.random;const rnd=(a,b)=>a+Math.floor(RNG()*(b-a+1)),pick=a=>a[Math.floor(RNG()*a.length)],coin=(p=.5)=>RNG()<p;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
+const hashS=s=>{let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+const normName=n=>String(n).trim().toLowerCase().replace(/\s+/g,' ');
+
+/* ---------- Glieder ---------- */
+const VORD=['x','y',''];
+function parseL(l){const m=/^(\d*)([a-z]?)$/.exec(l);return {c:m[1]?+m[1]:1,v:m[2]};}
+const vH=v=>v?'<i>'+v+'</i>':'';
+const monH=(c,v)=>(c===1&&v?'':c)+vH(v),monP=(c,v)=>(c===1&&v?'':c)+v;
+const labH=l=>{const m=parseL(l);return monH(m.c,m.v);};
+function resList(t){const r={};t.labels.forEach(l=>{const m=parseL(l);r[m.v]=(r[m.v]||0)+m.c;});return Object.keys(r).sort((a,b)=>VORD.indexOf(a)-VORD.indexOf(b)).map(v=>({c:r[v],v}));}
+const resP=t=>resList(t).map((m,i)=>(i?' + ':'')+monP(m.c,m.v)).join('');
+const resH=t=>resList(t).map((m,i)=>(i?' + ':'')+monH(m.c,m.v)).join('');
+const sumP=t=>t.order.map(i=>t.labels[i]).join(' + ');
+
+/* ---------- Figuren ---------- */
+const N_EX=8;
+const FNAME={zug:'Streckenzug',tri:'Dreieck',rect:'Rechteck',sq:'Quadrat',trap:'gleichschenkliges Trapez',para:'Parallelogramm',vier:'Viereck',haus:'Fünfeck',L:'Sechseck'};
+function pts(kind){const r=(a,b)=>rnd(a,b);
+  switch(kind){
+    case 'tri':return [[r(30,60),200],[r(260,300),200],[r(110,210),r(30,60)]];
+    case 'rect':return [[40,50],[290,50],[290,190],[40,190]];
+    case 'sq':return [[95,40],[245,40],[245,190],[95,190]];
+    case 'trap':return [[30,190],[300,190],[230,55],[100,55]];
+    case 'para':return [[30,190],[230,190],[300,55],[100,55]];
+    case 'vier':return [[r(30,60),r(170,200)],[r(250,300),r(180,205)],[r(230,290),r(35,70)],[r(70,140),r(40,80)]];
+    case 'haus':return [[60,200],[270,200],[270,110],[165,30],[60,110]];
+    case 'L':return [[40,40],[150,40],[150,115],[290,115],[290,200],[40,200]];
+    default:{const n=rnd(4,6),P=[];for(let i=0;i<n;i++)P.push([20+Math.round(i*290/(n-1)),i%2?r(40,90):r(150,200)]);return P;}}}
+function genTask(lvl,kind){
+  const std=lvl==='std',X=std?['x','x','2x','3x','4x','5x']:['x','2x','3x','y','2y','3y','4x','5y'],N=std?['2','3','4','5','6','8']:['3','4','5','7','9'];
+  const lab=()=>coin(std?.7:.75)?pick(X):pick(N);
+  const P=pts(kind),closed=kind!=='zug',n=closed?P.length:P.length-1;let L=[];
+  const Y=['y','2y','3y','4y'];
+  if(kind==='rect'||kind==='para'){const a=std?pick(X):pick(['x','2x','3x','4x']),c=std?(coin()?pick(N):pick(X.filter(x=>x!==a))):pick(Y.concat(N));L=[a,c,a,c];}
+  else if(kind==='sq'){const a=pick(X);L=[a,a,a,a];}
+  else if(kind==='trap'){const a=pick(X),c=std?lab():pick(Y),d=lab();L=[a,c,d,c];}
+  else if(kind==='haus'){const w=lab(),r_=std?pick(X):pick(Y);L=[lab(),w,r_,r_,w];}
+  else{for(let i=0;i<n;i++)L.push(lab());if(new Set(L.map(l=>parseL(l).v)).size===1&&n>2)L[rnd(0,n-1)]=pick(N);}
+  if(!std&&!L.some(l=>parseL(l).v==='y')&&['tri','vier','zug','L'].includes(kind))L[rnd(0,n-1)]=pick(['y','2y','3y']);
+  return {kind,P,closed,labels:L,order:L.map((_,i)=>i),sym:kind==='zug'?'L':'u'};}
+function genRound(lvl,round){const old=RNG;RNG=mulberry(hashS(normName(PUPIL)+'|'+lvl+'|'+round+'|zug'));
+  try{const K=lvl==='std'?['zug','rect'].concat(shuffle(['tri','sq','trap','para','vier','zug'])):['zug','tri'].concat(shuffle(['rect','haus','L','para','vier','zug']));return K.map(k=>genTask(lvl,k));}finally{RNG=old;}}
+function figSVG(e,live){const t=e.t,P=t.P,n=t.closed?P.length:P.length-1;let cx=0,cy=0;P.forEach(p=>{cx+=p[0];cy+=p[1];});cx/=P.length;cy/=P.length;
+  let s='<svg viewBox="0 0 330 235" style="width:100%;max-width:26rem;display:block;margin:.3rem auto;touch-action:manipulation" role="img" aria-label="'+FNAME[t.kind]+'">';
+  s+='<'+(t.closed?'polygon':'polyline')+' points="'+P.map(p=>p.join(',')).join(' ')+'" fill="'+(t.closed?'rgba(31,79,191,.07)':'none')+'" stroke="currentColor" stroke-width="3" stroke-linejoin="round" style="color:var(--ink)"/>';
+  if(!t.closed)P.forEach(p=>{s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="var(--ink)"/>';});
+  for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%P.length],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;let nx=b[1]-a[1],ny=a[0]-b[0];const ln=Math.hypot(nx,ny)||1;nx/=ln;ny/=ln;
+    if(t.closed){if((mx-cx)*nx+(my-cy)*ny<0){nx=-nx;ny=-ny;}}else{if(ny>0){nx=-nx;ny=-ny;}}
+    const txt=t.labels[i],w=14+txt.length*11,lx=Math.max(w/2+2,Math.min(328-w/2,mx+nx*20)),ly=Math.max(17,Math.min(218,my+ny*20)),used=e.picked.includes(i);
+    s+='<g class="side'+(used?' used':'')+'"'+(live?' data-side="'+i+'" role="button" tabindex="0" style="cursor:pointer"':'')+'>'+
+      '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(used?'var(--ok)':'transparent')+'" stroke-width="7" stroke-linecap="round"/>'+
+      '<rect x="'+(lx-w/2)+'" y="'+(ly-15)+'" width="'+w+'" height="30" rx="8" fill="'+(used?'var(--okbg)':'var(--card)')+'" stroke="'+(used?'var(--ok)':'var(--or)')+'" stroke-width="2"/>'+
+      '<text x="'+lx+'" y="'+(ly+7)+'" text-anchor="middle" font-family="Georgia,serif" font-size="20" font-style="italic" fill="'+(used?'var(--ok)':'var(--text)')+'">'+esc(txt)+'</text></g>';}
+  return s+'</svg>';}
+
+/* ---------- Zustand ---------- */
+let PUPIL='',level='std',G={std:{round:1},ahs:{round:1}},STORE='streckenzuege1:',summaryOn=false,NRASK=false,restoring=false;
+function newEx(t,rep,orig){return {t,rep:!!rep,orig,err:0,shown:false,tries:{},tms:0,done:false,msg:null,phase:'pick',picked:[],build:[],bBad:false,tiles:null};}
+function makeRound(l){const g=G[l];g.ex=genRound(l,g.round).map(t=>newEx(t));g.cur=0;}
+const curG=()=>G[level],curEx=()=>{const g=curG();return g.ex[g.cur];};
+function syncRepeats(g){g.ex.slice(0,N_EX).forEach((e,k)=>{if(e.done&&!e.rep&&(e.err>2||e.shown)&&!g.ex.some(x=>x.rep&&x.orig===k))g.ex.push(newEx(e.t,true,k));});}
+const exLabel=(x,k)=>x.rep?'↻'+(x.orig+1):String(k+1);
+let TC=null;function tick(){const now=Date.now();if(TC&&TC.e&&!TC.e.done)TC.e.tms+=Math.min(now-TC.t0,300000);TC={e:PUPIL?curEx():null,t0:now};}
+setInterval(()=>{if(PUPIL&&!document.hidden){tick();save();}},15000);
+const fmtT=ms=>{const s=Math.max(0,Math.round((ms||0)/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+
+/* ---------- Anzeige ---------- */
+function render(){if(!PUPIL)return;tick();const g=curG();syncRepeats(g);const e=curEx(),t=e.t,cur=g.cur,S='<i>'+t.sym+'</i>';
+  let h='<div class="nav"><button type="button" class="ghost mini" data-act="prev"'+(cur===0?' disabled':'')+'>◀</button>'+
+    g.ex.map((x,k)=>'<button type="button" class="dot'+(x.done?(x.shown?' seen':' done'+(x.err?' err':'')):'')+(x.rep?' rep':'')+(k===cur?' cur':'')+'" data-go="'+k+'" aria-label="'+(x.rep?'Wiederholung von Beispiel '+(x.orig+1):'Beispiel '+(k+1))+'">'+exLabel(x,k)+'</button>').join('')+
+    '<button type="button" class="ghost mini" data-act="next"'+(cur===g.ex.length-1?' disabled':'')+'>▶</button><span class="round">Runde '+g.round+'</span></div>';
+  h+='<div class="head"><span class="num">'+exLabel(e,cur)+'</span><h2>'+(t.kind==='zug'?'Wie lang ist der Streckenzug? Gib einen Term für <i>L</i> an.':'Gib einen Term für den Umfang <i>u</i> des '+(t.kind==='tri'?'Dreiecks':t.kind==='rect'?'Rechtecks':t.kind==='sq'?'Quadrats':t.kind==='trap'?'Trapezes':t.kind==='para'?'Parallelogramms':t.kind==='haus'?'Fünfecks':t.kind==='L'?'Sechsecks':'Vierecks')+' an.')+'</h2></div>';
+  if(e.rep)h+='<div class="reptag">↻ Wiederholung von Beispiel '+(e.orig+1)+' – rechne es noch einmal ganz allein.</div>';
+  h+=figSVG(e,!e.done&&e.phase==='pick');
+  h+='<div class="way"><div class="wl'+(e.phase==='pick'&&!e.done?' live':'')+'"><span class="tk">'+S+' =&nbsp;</span>'+(e.picked.length?e.picked.map((i,k)=>'<span class="tk new">'+(k?' + ':'')+labH(t.labels[i])+'</span>').join(''):'<span class="hint">tippe die Seiten an</span>')+(e.phase!=='pick'||e.done?'<span class="ok-line">✓</span>':'')+'</div>';
+  if(e.phase==='res'||e.done)h+='<div class="wl'+(e.done?'':' live')+'"><span class="tk">'+S+' =&nbsp;</span>'+(e.done?'<span class="tk new" style="font-weight:700">'+resH(t)+'</span><span class="ok-line">✓</span>':'<span class="buildbox'+(e.bBad?' bad':'')+'">'+e.build.map(x=>'<span>'+x.replace(/([a-z])/g,'<i>$1</i>')+'</span>').join('')+'</span>')+'</div>';
+  h+='</div>';
+  if(!e.done){
+    if(e.phase==='pick')h+='<p class="instr"><b class="st">①</b> Tippe in der Figur <b>jede Seite einmal</b> an – so schreibst du den Term an.</p><div class="actions"><button type="button" data-act="check">Prüfen</button><button type="button" class="ghost" data-act="unpick">⌫ zurück</button></div>';
+    if(e.phase==='res'){if(!e.tiles)e.tiles=makeTiles(e);h+='<p class="instr"><b class="st">②</b> Fasse zusammen: <i>x</i> zu <i>x</i>'+(level==='ahs'?', <i>y</i> zu <i>y</i>':'')+', Zahl zu Zahl. Tippe die Kärtchen an.</p>'+
+      '<div class="tiles">'+e.tiles.map(x=>'<button type="button" class="tile'+(x==='+'?' op':'')+'" data-tile="'+esc(x)+'">'+x.replace(/([a-z])/g,'<i>$1</i>')+'</button>').join('')+'</div>'+
+      '<div class="actions"><button type="button" data-act="check">Prüfen</button><button type="button" class="ghost" data-act="bs">⌫</button><button type="button" class="ghost" data-act="clr">Löschen</button></div>';}
+    if(e.msg)h+='<p class="msg '+e.msg.kind+'">'+e.msg.text+'</p>';
+    if((e.tries[e.phase]||0)>=2)h+='<div class="actions"><button type="button" class="ghost" data-act="show">👁 Lösung zeigen</button></div>';
+  }else{
+    if(e.msg)h+='<p class="msg '+e.msg.kind+'">'+e.msg.text+'</p>';
+    h+='<p class="copy">✏️ Schreib jetzt den Rechenweg in dein Heft ab – beide Zeilen!</p>';
+    const nx=g.ex.findIndex((x,k)=>k>cur&&!x.done),any=g.ex.findIndex(x=>!x.done);
+    h+='<div class="donebox"><b>Geschafft!</b>'+(nx>=0?'<button type="button" data-go="'+nx+'">Weiter ▶</button>':any>=0?'<button type="button" data-go="'+any+'">Noch offen: '+exLabel(g.ex[any],any)+' ▶</button>':'<button type="button" data-act="sum">Zur Auswertung</button>')+'</div>';}
+  h+='<div class="actions" style="margin-top:1rem;border-top:1px solid var(--line);padding-top:.6rem">'+(NRASK?'<span>Wirklich eine neue Runde?</span><button type="button" data-act="nrja">Ja</button><button type="button" class="ghost" data-act="nrnein">Nein</button>':'<button type="button" class="ghost" data-act="newround">Neue Runde</button><button type="button" class="ghost" data-act="sum">Auswertung anzeigen</button>')+'<span class="hint">'+g.ex.filter(x=>x.done).length+' von '+g.ex.length+' fertig</span></div>';
+  $('exCard').innerHTML=h;
+  if(g.ex.every(x=>x.done)&&!restoring)summaryOn=true;
+  updateSummary();save();}
+function makeTiles(e){const L=resList(e.t),tl=new Set(['+']);L.forEach(m=>tl.add(monP(m.c,m.v)));
+  L.forEach(m=>{[m.c-1,m.c+1,m.c+2].forEach(c=>{if(c>0)tl.add(monP(c,m.v));});});
+  const ms=[...tl].filter(x=>x!=='+');const keep=L.map(m=>monP(m.c,m.v));const extra=ms.filter(x=>!keep.includes(x));
+  const o=RNG;RNG=mulberry(hashS(sumP(e.t)+e.t.kind));const r=shuffle(keep.concat(shuffle(extra).slice(0,Math.max(3,7-keep.length))));RNG=o;return ['+'].concat(r);}
+
+/* ---------- Prüfen ---------- */
+function fail(e,t){e.err++;e.tries[e.phase]=(e.tries[e.phase]||0)+1;e.msg={kind:'bad',text:t};}
+function nSides(t){return t.closed?t.P.length:t.P.length-1;}
+function checkPick(e){const n=nSides(e.t);if(e.picked.length<n){const miss=n-e.picked.length;return fail(e,'Es fehl'+(miss===1?'t noch eine Seite':'en noch '+miss+' Seiten')+'. Schau genau – auch gleich lange Seiten zählen!');}
+  e.phase='res';e.msg={kind:'ok',text:'Richtig angeschrieben – jetzt fasse zusammen.'};}
+function parseBuild(arr){const s=arr.join('');if(!s)return null;const parts=s.split('+');if(parts.some(p=>!/^\d*[a-z]?$/.test(p)||p===''))return null;return parts.map(parseL);}
+function checkRes(e){const want=resList(e.t),P=parseBuild(e.build);e.bBad=false;
+  if(!P){e.bBad=true;return fail(e,'Das kann ich nicht lesen. Baue das Ergebnis aus Gliedern und +, z. B. 5x + 3.');}
+  const vs=P.map(p=>p.v);if(new Set(vs).size<vs.length){e.bBad=true;return fail(e,'Da sind noch <b>gleichartige Glieder</b> – fasse sie zusammen.');}
+  const k=L=>L.map(m=>m.c+'|'+m.v).sort().join(';');
+  if(k(P)===k(want)){e.done=true;e.msg={kind:'ok',text:e.err?'Richtig! ✓':'Richtig – fehlerfrei! ✓'};return;}
+  e.bBad=true;const w=want.find(m=>!P.some(p=>p.v===m.v&&p.c===m.c));
+  fail(e,w?'Zähl die '+(w.v?'<i>'+w.v+'</i>-Glieder':'Zahlen')+' noch einmal zusammen.':'Im Ergebnis ist ein Glied zu viel.');}
+function showSolution(e,silent){e.picked=e.t.order.slice();e.done=true;e.phase='res';e.shown=true;if(!silent)e.msg={kind:'shown',text:'Die Lösung ist eingetragen – schau sie genau an und schreib den Rechenweg ab.'};}
+
+/* ---------- Klicks ---------- */
+$('exCard').addEventListener('click',ev=>{const sd=ev.target.closest('[data-side]');if(sd&&PUPIL){const e=curEx();if(e.done||e.phase!=='pick')return;const i=+sd.dataset.side;
+    if(e.picked.includes(i)){e.msg={kind:'bad',text:'Diese Seite hast du schon angeschrieben.'};}else{e.picked.push(i);e.msg=null;}render();return;}
+  const b=ev.target.closest('button');if(!b||!PUPIL)return;const g=curG(),e=curEx(),a=b.dataset.act;
+  if(b.dataset.go!==undefined){g.cur=+b.dataset.go;render();window.scrollTo({top:$('exCard').offsetTop-10,behavior:'smooth'});return;}
+  if(a==='prev'&&g.cur>0){g.cur--;render();return;}if(a==='next'&&g.cur<g.ex.length-1){g.cur++;render();return;}
+  if(a==='newround'){NRASK=true;render();return;}if(a==='nrnein'){NRASK=false;render();return;}
+  if(a==='nrja'){NRASK=false;g.round++;makeRound(level);summaryOn=false;render();return;}
+  if(a==='sum'){summaryOn=true;updateSummary();setTimeout(()=>$('summary').scrollIntoView({behavior:'smooth'}),50);return;}
+  if(e.done)return;
+  if(a==='show'){showSolution(e);render();return;}
+  if(a==='unpick'){e.picked.pop();e.msg=null;render();return;}
+  if(b.dataset.tile!==undefined){e.build.push(b.dataset.tile);e.bBad=false;e.msg=null;render();return;}
+  if(a==='bs'){e.build.pop();render();return;}if(a==='clr'){e.build=[];render();return;}
+  if(a==='check'){if(e.phase==='pick')checkPick(e);else checkRes(e);render();return;}
+});
+/* ---------- Speichern & Speicher-Code ---------- */
+const ALPH='23456789ABCDEFGHJKMNPQRSTUVWXYZ',AL=BigInt(ALPH.length);
+const status=e=>!e.done?0:e.shown?3:e.err?2:1;
+function makeCode(){const F=[],f=(v,r)=>F.push([v,r]);const g=G[level];f(level==='ahs'?1:0,2);f((g.round-1)%64,64);for(let i=0;i<N_EX;i++)f(status(g.ex[i]),4);
+  let N=0n;for(let k=F.length-1;k>=0;k--)N=N*BigInt(F[k][1])+BigInt(F[k][0]);N=N*961n+BigInt(hashS('SZ|'+normName(PUPIL)+'|'+N)%961);
+  let s='';do{s=ALPH[Number(N%AL)]+s;N/=AL;}while(N>0n);return s.match(/.{1,4}/g).join('-');}
+function readCode(code){const s=String(code||'').toUpperCase().replace(/[^0-9A-Z]/g,'');if(s.length<3||[...s].some(c=>!ALPH.includes(c)))return null;
+  let N=0n;for(const c of s)N=N*AL+BigInt(ALPH.indexOf(c));const chk=Number(N%961n);N/=961n;if(hashS('SZ|'+normName(PUPIL)+'|'+N)%961!==chk)return null;
+  const g=r=>{const v=Number(N%BigInt(r));N/=BigInt(r);return v;};const o={lvl:g(2)?'ahs':'std',round:g(64)+1,st:[]};for(let i=0;i<N_EX;i++)o.st.push(g(4));return o;}
+const SK=['done','shown','err','tms','rep','orig','phase','faces','signs','build'];
+function save(){if(!PUPIL||restoring)return;try{const d={level};['std','ahs'].forEach(l=>{const g=G[l];if(!g.ex)return;d[l]={round:g.round,cur:g.cur,ex:g.ex.map(e=>({done:e.done,shown:e.shown,err:e.err,tms:e.tms,rep:e.rep,orig:e.orig}))};});
+  localStorage.setItem(STORE+normName(PUPIL),JSON.stringify(d));}catch(x){}$('codeShow').textContent=makeCode();prog();}
+function load(){try{const d=JSON.parse(localStorage.getItem(STORE+normName(PUPIL))||'null');if(!d)return false;
+  ['std','ahs'].forEach(l=>{const s=d[l];G[l].round=s&&s.round||1;makeRound(l);if(!s)return;
+    s.ex.forEach((o,i)=>{let e=G[l].ex[i];if(o.rep){const src=G[l].ex[o.orig];if(!src)return;e=newEx(src.t,true,o.orig);G[l].ex.push(e);}if(!e)return;
+      if(o.done)showSolution(e,true);e.shown=!!o.shown;e.err=o.err||0;e.tms=o.tms||0;e.msg=null;});
+    G[l].cur=Math.min(s.cur||0,G[l].ex.length-1);});level=d.level==='ahs'?'ahs':'std';return true;}catch(x){return false;}}
+function prog(){const g=G[level];if(!g.ex)return;$('progLine').textContent='Fortschritt ('+(level==='ahs'?'Standard AHS':'Standard')+'): '+g.ex.filter(x=>x.done).length+' von '+g.ex.length+' fertig · Runde '+g.round;}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&PUPIL){tick();save();}});
+/* ---------- Start ---------- */
+function start(){const n=$('pname').value.trim();if(n.split(/\s+/).length<2||n.length<4){$('startMsg').textContent='Bitte Vor- und Nachnamen eingeben.';return;}
+  PUPIL=n;G={std:{round:1},ahs:{round:1}};let wel='';const code=$('pcode').value.trim();
+  if(code){const c=readCode(code);if(!c){$('startMsg').textContent='Der Speicher-Code passt nicht zu diesem Namen.';PUPIL='';return;}
+    makeRound('std');makeRound('ahs');level=c.lvl;G[level].round=c.round;makeRound(level);c.st.forEach((s,i)=>{if(s){const e=G[level].ex[i];showSolution(e,true);e.shown=s===3;e.err=s===2?1:0;e.msg=null;}});
+    const k=G[level].ex.findIndex(e=>!e.done);G[level].cur=k<0?0:k;wel='Dein Fortschritt vom anderen Gerät wurde übernommen.';}
+  else if(load())wel='Willkommen zurück! Du machst dort weiter, wo du aufgehört hast.';
+  else{makeRound('std');makeRound('ahs');}
+  $('pname').readOnly=true;$('startBox').hidden=true;document.body.classList.remove('locked');$('whoName').textContent=PUPIL;
+  if(wel){$('welcome').textContent=wel;$('welcome').hidden=false;}setLevel(level);}
+$('startBtn').addEventListener('click',start);$('pname').addEventListener('keydown',ev=>{if(ev.key==='Enter')start();});
+function setLevel(l){level=l;document.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.level===l?'true':'false'));summaryOn=false;NRASK=false;render();}
+document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>setLevel(b.dataset.level)));
+$('codeBtn').addEventListener('click',()=>{save();$('codeBox').hidden=!$('codeBox').hidden;});
+/* ---------- Auswertung ---------- */
+function updateSummary(){const sum=$('summary');if(!summaryOn||!PUPIL){sum.hidden=true;return;}sum.hidden=false;const g=curG(),orig=g.ex.slice(0,N_EX),seen=orig.filter(e=>e.shown).length,allDone=g.ex.every(e=>e.done);
+  if(seen>N_EX/2&&allDone){$('sumTitle').textContent='Bitte beginne von vorne, '+PUPIL;$('sumWho').textContent='';$('sumBadges').innerHTML='';$('sumTable').hidden=true;
+    $('sumMsg').innerHTML='👁 Du hast dir bei <b>'+seen+' von '+N_EX+'</b> Beispielen die Lösung angesehen – das ist mehr als die Hälfte. Du bekommst neue Aufgaben. Lies die Hinweise, bevor du dir die Lösung ansiehst!';
+    $('sumAct').innerHTML='<button type="button" id="restartBtn">🔄 Neu beginnen</button>';$('restartBtn').onclick=()=>{g.round++;makeRound(level);summaryOn=false;render();window.scrollTo({top:0,behavior:'smooth'});};return;}
+  $('sumTable').hidden=false;$('sumTitle').textContent='Auswertung';const now=new Date(),TT=g.ex.reduce((a,e)=>a+(e.tms||0),0);
+  $('sumWho').innerHTML='👤 <b>'+esc(PUPIL)+'</b> · '+now.toLocaleDateString('de-AT')+', '+now.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})+' Uhr · '+(level==='ahs'?'Standard AHS':'Standard')+' · Runde '+g.round+' · Zeit '+fmtT(TT)+' min';
+  const first=orig.filter(e=>e.done&&!e.shown&&!e.err).length,reps=g.ex.filter(e=>e.rep);
+  $('sumBadges').innerHTML='<span class="badge '+(seen?'mid':'ok')+'">👁 Lösungen angesehen: <b>'+seen+' von '+N_EX+'</b></span><span class="badge '+(first===N_EX?'ok':'mid')+'">Fehlerfrei: <b>'+first+' von '+N_EX+'</b></span>'+(reps.length?'<span class="badge mid">↻ Wiederholungen: <b>'+reps.filter(e=>e.done&&!e.shown&&e.err<=2).length+' von '+reps.length+' geschafft</b></span>':'');
+  $('sumBody').innerHTML=g.ex.map((e,k)=>{let st='offen';if(e.done)st=e.shown?'<b style="color:var(--bad)">👁 Lösung angesehen</b>':e.err?(e.rep&&e.err>2?'noch unsicher':'✓ mit Fehlern'):'✓ fehlerfrei';
+    return '<tr class="'+(e.rep?'reprow':e.shown?'seenrow':'')+'"><td><b>'+exLabel(e,k)+')</b> '+FNAME[e.t.kind]+': '+e.t.sym+' = '+esc(sumP(e.t))+' = '+esc(resP(e.t))+(e.rep?' <i>(Wiederholung)</i>':'')+'</td><td>'+st+'</td><td class="c">'+e.err+'</td><td class="c">'+(e.tms?fmtT(e.tms):'–')+'</td></tr>';}).join('');
+  $('sumFoot').innerHTML='';
+  $('sumMsg').textContent=!allDone?'Es sind noch Beispiele offen.':first>=7?'Großartig! 🎉':'Gut gemacht – schau dir die Beispiele mit Fehlern noch einmal an.';
+  $('sumAct').innerHTML='<button type="button" class="ghost" id="sumNew">Neue Runde</button>';$('sumNew').onclick=()=>{g.round++;makeRound(level);summaryOn=false;render();window.scrollTo({top:0,behavior:'smooth'});};}
+</script>
+</body>
+</html>
