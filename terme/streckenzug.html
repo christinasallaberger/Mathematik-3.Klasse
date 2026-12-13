@@ -199,7 +199,7 @@ let PUPIL='',level='std',G={std:{round:1},ahs:{round:1}},STORE='streckenzuege1:'
 function newEx(t,rep,orig){return {t,rep:!!rep,orig,err:0,shown:false,tries:{},tms:0,done:false,msg:null,phase:'pick',picked:[],build:[],bBad:false,tiles:null};}
 function makeRound(l){const g=G[l];g.ex=genRound(l,g.round).map(t=>newEx(t));g.cur=0;}
 const curG=()=>G[level],curEx=()=>{const g=curG();return g.ex[g.cur];};
-function syncRepeats(g){g.ex.slice(0,N_EX).forEach((e,k)=>{if(e.done&&!e.rep&&(e.err>2||e.shown)&&!g.ex.some(x=>x.rep&&x.orig===k))g.ex.push(newEx(e.t,true,k));});}
+function syncRepeats(g){g.ex.slice(0,N_EX).forEach((e,k)=>{if(e.done&&!e.rep&&(e.err>=2||e.shown)&&!g.ex.some(x=>x.rep&&x.orig===k))g.ex.push(newEx(e.t,true,k));});}
 const exLabel=(x,k)=>x.rep?'↻'+(x.orig+1):String(k+1);
 let TC=null;function tick(){const now=Date.now();if(TC&&TC.e&&!TC.e.done)TC.e.tms+=Math.min(now-TC.t0,300000);TC={e:PUPIL?curEx():null,t0:now};}
 setInterval(()=>{if(PUPIL&&!document.hidden){tick();save();}},15000);
@@ -303,14 +303,14 @@ document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',
 $('codeBtn').addEventListener('click',()=>{save();$('codeBox').hidden=!$('codeBox').hidden;});
 /* ---------- Auswertung ---------- */
 function updateSummary(){const sum=$('summary');if(!summaryOn||!PUPIL){sum.hidden=true;return;}sum.hidden=false;const g=curG(),orig=g.ex.slice(0,N_EX),seen=orig.filter(e=>e.shown).length,allDone=g.ex.every(e=>e.done);
-  if(seen>N_EX/2&&allDone){$('sumTitle').textContent='Bitte beginne von vorne, '+PUPIL;$('sumWho').textContent='';$('sumBadges').innerHTML='';$('sumTable').hidden=true;
+  if(false){$('sumTitle').textContent='Bitte beginne von vorne, '+PUPIL;$('sumWho').textContent='';$('sumBadges').innerHTML='';$('sumTable').hidden=true;
     $('sumMsg').innerHTML='👁 Du hast dir bei <b>'+seen+' von '+N_EX+'</b> Beispielen die Lösung angesehen – das ist mehr als die Hälfte. Du bekommst neue Aufgaben. Lies die Hinweise, bevor du dir die Lösung ansiehst!';
     $('sumAct').innerHTML='<button type="button" id="restartBtn">🔄 Neu beginnen</button>';$('restartBtn').onclick=()=>{g.round++;makeRound(level);summaryOn=false;render();window.scrollTo({top:0,behavior:'smooth'});};return;}
   $('sumTable').hidden=false;$('sumTitle').textContent='Auswertung';const now=new Date(),TT=g.ex.reduce((a,e)=>a+(e.tms||0),0);
   $('sumWho').innerHTML='👤 <b>'+esc(PUPIL)+'</b> · '+now.toLocaleDateString('de-AT')+', '+now.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})+' Uhr · '+(level==='ahs'?'Standard AHS':'Standard')+' · Runde '+g.round+' · Zeit '+fmtT(TT)+' min';
   const first=orig.filter(e=>e.done&&!e.shown&&!e.err).length,reps=g.ex.filter(e=>e.rep);
   $('sumBadges').innerHTML='<span class="badge '+(seen?'mid':'ok')+'">👁 Lösungen angesehen: <b>'+seen+' von '+N_EX+'</b></span><span class="badge '+(first===N_EX?'ok':'mid')+'">Fehlerfrei: <b>'+first+' von '+N_EX+'</b></span>'+(reps.length?'<span class="badge mid">↻ Wiederholungen: <b>'+reps.filter(e=>e.done&&!e.shown&&e.err<=2).length+' von '+reps.length+' geschafft</b></span>':'');
-  $('sumBody').innerHTML=g.ex.map((e,k)=>{let st='offen';if(e.done)st=e.shown?'<b style="color:var(--bad)">👁 Lösung angesehen</b>':e.err?(e.rep&&e.err>2?'noch unsicher':'✓ mit Fehlern'):'✓ fehlerfrei';
+  $('sumBody').innerHTML=g.ex.map((e,k)=>{let st='offen';if(e.done)st=e.shown?'<b style="color:var(--bad)">👁 Lösung angesehen</b>':e.err?(e.rep&&e.err>=2?'noch unsicher':'✓ mit Fehlern'):'✓ fehlerfrei';
     return '<tr class="'+(e.rep?'reprow':e.shown?'seenrow':'')+'"><td><b>'+exLabel(e,k)+')</b> '+FNAME[e.t.kind]+': '+e.t.sym+' = '+esc(sumP(e.t))+' = '+esc(resP(e.t))+(e.rep?' <i>(Wiederholung)</i>':'')+'</td><td>'+st+'</td><td class="c">'+e.err+'</td><td class="c">'+(e.tms?fmtT(e.tms):'–')+'</td></tr>';}).join('');
   $('sumFoot').innerHTML='';
   $('sumMsg').textContent=!allDone?'Es sind noch Beispiele offen.':first>=7?'Großartig! 🎉':'Gut gemacht – schau dir die Beispiele mit Fehlern noch einmal an.';

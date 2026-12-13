@@ -424,7 +424,7 @@ function updateSummary(){
   if(!summaryRequested){sum.hidden=true;return;}
   let T={done:0,first:0,shown:0,open:0,err:0},rows='';
   G.ex.forEach((e,k)=>{let st;
-    if(e.rep){if(e.step<DONE){st='↻ Wiederholung offen';T.open++;}else st=e.shown?'↻ Wiederholung: Lösung angesehen':e.err>2?'↻ Wiederholung: noch unsicher':'↻ Wiederholung geschafft';}
+    if(e.rep){if(e.step<DONE){st='↻ Wiederholung offen';T.open++;}else st=e.shown?'↻ Wiederholung: Lösung angesehen':e.err>=2?'↻ Wiederholung: noch unsicher':'↻ Wiederholung geschafft';}
     else if(e.step<DONE){st='offen';T.open++;}
     else{T.done++;if(e.shown){st='Lösung angesehen';T.shown++;}else if(!e.err){st='✓ beim 1. Versuch';T.first++;}else st='✓ richtig';}
     if(!e.rep)T.err+=e.err;
@@ -510,8 +510,8 @@ function applyCode(p){
   try{const R=JSON.parse(localStorage.getItem(STORE+normName(PUPIL)+'_wdh')||'null');if(R&&R.round===G.round&&R.seed===G.seed)R.ex.forEach(s=>{const r=G.ex.find(x=>x.rep&&x.orig===s.orig);if(r)restoreState(r,s);});}catch(x){}
 }
 function restoreState(e,s){if(s.step>=DONE){showSolution(e);e.msg=null;}e.err=s.err;e.shown=s.shown;e.step=s.step;}
-/* ===== Wiederholen: mehr als 2 Fehler oder Lösung angesehen → dasselbe Beispiel am Schluss nochmal ===== */
-function needsRep(e){return !e.rep&&e.step===DONE&&(e.err>2||e.shown);}
+/* ===== Wiederholen: 2 oder mehr Fehler oder Lösung angesehen → dasselbe Beispiel am Schluss nochmal ===== */
+function needsRep(e){return !e.rep&&e.step===DONE&&(e.err>=2||e.shown);}
 function syncRepeats(){G.ex.slice(0,N_EX).forEach((e,k)=>{if(needsRep(e)&&!G.ex.some(x=>x.rep&&x.orig===k)){const r=newEx(e.t);r.rep=true;r.orig=k;G.ex.push(r);}});}
 const exLabel=(x,k)=>x.rep?'↻'+(x.orig+1):String(k+1);
 function saveProgress(){

@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rechnen mit Potenzen üben</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F9FC; --grid:#DCE6F2; --ink:#1B2F6B; --text:#1E2533; --muted:#5B6578;
+  --card:#FFFFFF; --line:#C9D5E6; --ok:#217A4B; --okbg:#E3F4EA; --bad:#B3261E; --badbg:#FBE7E5;
+  --mark:#FFE873; --field:#FFFFFF; --info:#EAF1FB;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111827; --grid:#1C2638; --ink:#A9C1FF; --text:#E6EAF2; --muted:#9AA4B8;
+    --card:#172033; --line:#2C3A55; --ok:#5FD08E; --okbg:#173326; --bad:#FF8A80; --badbg:#3A1C1C;
+    --mark:#6B5A12; --field:#0F1726; --info:#1A2740; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111827; --grid:#1C2638; --ink:#A9C1FF; --text:#E6EAF2; --muted:#9AA4B8;
+  --card:#172033; --line:#2C3A55; --ok:#5FD08E; --okbg:#173326; --bad:#FF8A80; --badbg:#3A1C1C;
+  --mark:#6B5A12; --field:#0F1726; --info:#1A2740; color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; color:var(--text); font-family:"Atkinson Hyperlegible",system-ui,"Segoe UI",Arial,sans-serif;
+  font-size:1.0625rem; line-height:1.5;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.wrap{max-width:60rem;margin:0 auto;padding:1.5rem 1rem 4rem}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;margin:1rem 0 2rem}
+h1{font-family:Fraunces,Georgia,serif;font-weight:800;color:var(--ink);font-size:clamp(2.4rem,7vw,4rem);line-height:1;margin:0;letter-spacing:-.01em}
+h1 sup{font-size:.5em;display:inline-block;transform-origin:left bottom;animation:hop 1.2s ease-out .3s 1}
+@keyframes hop{0%{transform:translateY(0)}30%{transform:translateY(-.4em) rotate(-8deg)}60%{transform:translateY(0)}80%{transform:translateY(-.1em)}100%{transform:none}}
+@media (prefers-reduced-motion: reduce){h1 sup{animation:none}}
+.sub{color:var(--muted);margin:.5rem 0 0}
+.top{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.score{font-weight:700;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:.35rem .9rem}
+button{font:inherit;cursor:pointer;border-radius:.5rem;border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:.45rem .9rem;font-weight:700}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+section{background:var(--card);border:2px solid var(--line);border-radius:.75rem;padding:1.25rem 1.25rem 1rem;margin:0 0 1.5rem}
+.head{display:flex;gap:.8rem;align-items:baseline}
+.num{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:1.6rem;color:var(--ink);min-width:1.4em}
+h2{font-size:1.15rem;margin:0}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:.6rem 1.5rem;margin:1rem 0}
+.task{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;padding:.4rem .5rem;border-radius:.5rem;border:2px solid transparent}
+.task.ok{background:var(--okbg);border-color:var(--ok)}
+.task.bad{background:var(--badbg);border-color:var(--bad)}
+.lbl{font-weight:700;color:var(--ink);width:1.6em}
+.expr{font-size:1.2rem;white-space:nowrap}
+.pw sup{font-size:.68em;margin-left:.05em}
+input{font:inherit;font-size:1.1rem;color:var(--text);background:var(--field);border:2px solid var(--line);border-radius:.4rem;padding:.2rem .4rem}
+input.prod{width:12rem;max-width:100%}
+input.val{width:6.5rem}
+.pin{display:inline-flex;align-items:flex-start}
+.pin .b{width:3rem;text-align:center}
+.pin .e{width:2.4rem;font-size:.85rem;text-align:center;margin-top:-.6rem;margin-left:.1rem;padding:.1rem .2rem}
+.eq{color:var(--muted)}
+.sign{display:inline-flex;border:2px solid var(--line);border-radius:.4rem;overflow:hidden}
+.sign button{border:0;border-radius:0;background:var(--field);color:var(--text);padding:.2rem .65rem;font-size:1.1rem}
+.sign button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.sol{flex-basis:100%;font-size:.95rem;padding-left:2.1em;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.sol.ok{color:var(--ok);font-weight:700}.sol.bad{color:var(--bad)}.sol.shown{color:var(--muted)}
+.task.shown{border-color:var(--line);border-style:dashed}
+button.mini{font-size:.85rem;padding:.1rem .55rem;background:transparent;color:var(--ink);border-width:1.5px}
+.actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.res{color:var(--muted);font-weight:700}
+.hint{color:var(--muted);font-size:.95rem;margin:.4rem 0 0}
+.info{background:var(--info);border-left:6px solid var(--ink);border-radius:.5rem;padding:.8rem 1rem;margin:.9rem 0 0}
+.info p{margin:.2rem 0}
+.info .pos{color:var(--ok);font-weight:700}.info .neg{color:var(--bad);font-weight:700}
+.finish{display:flex;justify-content:center;margin:0 0 1.5rem}
+#summary{border-color:var(--ink);border-width:3px}
+.summsg{font-size:1.2rem;font-weight:700;color:var(--ink);margin:.6rem 0 1rem}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:30rem}
+th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--line)}
+td:not(:first-child),th:not(:first-child){text-align:center}
+tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--ink)}
+#sumShown{margin-top:1rem;color:var(--muted)}
+#sumShown ul{margin:.3rem 0 0;padding-left:1.2rem}
+.tasks.one{grid-template-columns:1fr}
+.pin10{display:inline-flex;align-items:flex-start;font-size:1.2rem}
+.pin10 .e{width:2.6rem;font-size:.85rem;text-align:center;margin-top:-.55rem;margin-left:.1rem;padding:.1rem .2rem}
+input.num{width:11rem;max-width:100%}
+input.v{width:2.8rem;text-align:center}
+input.m{width:4.5rem;text-align:center}
+.word{font-style:italic}
+.info .big{font-size:1.2rem}
+.vz{color:#B0367C;font-weight:700}
+.zp{color:var(--ink);font-weight:700}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vz{color:#F59AC9}}
+:root[data-theme="dark"] .vz{color:#F59AC9}
+.ordering{width:100%}
+.pool,.seq{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.3rem 0}
+.seq{min-height:2.8rem;border-top:2px dashed var(--line);padding-top:.6rem;margin-top:.6rem}
+.tile{background:var(--field);color:var(--text);border:2px solid var(--line);font-weight:400;font-size:1.15rem;padding:.25rem .7rem}
+.tile:disabled{opacity:.3;cursor:default}
+.tile.placed{border-color:var(--ink)}
+.slot{display:inline-block;width:3.2rem;height:2.2rem;border-bottom:2px solid var(--muted)}
+.lt{color:var(--muted);font-size:1.2rem}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.05;margin:0 .08em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .15em}
+.pin .b{width:4.6rem}
+input.prod{width:12rem}
+.rule{font-size:1.1rem}
+.rule sup{font-size:.7em}
+section[hidden]{display:none}
+button.more.ready{background:var(--ink);color:var(--paper)}
+.round{margin-left:auto;color:var(--muted);font-size:.9rem;border:1.5px solid var(--line);border-radius:999px;padding:.1rem .6rem}
+.rnote{color:var(--muted);font-weight:400;font-size:.9em}
+#start{border-color:var(--ink);border-width:3px}
+.startrow{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem}
+#nameIn{flex:1 1 14rem;max-width:24rem;font-size:1.2rem;padding:.4rem .6rem}
+body.notstarted .wrap>section:not(#start),body.notstarted #secs,body.notstarted .finish,body.notstarted #newAll{display:none}
+.who{font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:.4rem}
+.who[hidden]{display:none}
+#sumMeta{color:var(--muted);margin:.3rem 0 0}
+#kpad{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card);border-top:3px solid var(--ink);padding:.5rem .6rem calc(.6rem + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.18)}
+#kpad[hidden],#kpadToggle[hidden]{display:none}
+.kp-inner{max-width:34rem;margin:0 auto}
+.kp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;font-weight:700;color:var(--ink);font-size:.95rem}
+.kp-small{font-size:.95rem;padding:.2rem .7rem;background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.kp-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.35rem}
+.kp-grid.letters{grid-template-columns:repeat(7,1fr)}
+.kp-grid button{font:inherit;font-size:1.3rem;font-weight:700;padding:.5rem 0;background:var(--field);color:var(--text);border:2px solid var(--line);border-radius:.5rem;touch-action:manipulation}
+.kp-grid button.op{color:var(--ink);border-color:var(--ink)}
+.kp-grid button.act{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.kp-grid button:active{transform:translateY(1px)}
+#kpadToggle{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:49;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+body.kpad-on{padding-bottom:17rem}
+#sumTime h3{margin:1.2rem 0 .3rem;font-size:1.05rem}.tnote{font-size:.95rem;color:var(--muted)}.tnote b{color:var(--bad,var(--red,#c62828))}.task.rep{border-left:5px solid #D99A00}
+.reph{color:#7A5400;background:#FFF4D6;border:2px solid #D99A00;border-radius:999px;padding:.05rem .6rem;font-weight:700;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Rechnen mit Potenzen<sup>n</sup></h1>
+      <p class="sub">Jede Aufgabe wird sofort kontrolliert, sobald du sie fertig hast (Enter oder weiterklicken). Ist sie falsch, versuch es einfach nochmal.</p>
+    </div>
+    <div class="top">
+      <span class="score" id="score">0 von 0 richtig</span>
+      <button id="newAll">Neue Aufgaben</button>
+    </div>
+  </header>
+
+
+
+
+  <div id="secs"></div>
+
+  <div class="finish"><button class="ghost" id="showSum">Auswertung anzeigen</button></div>
+
+  <section id="summary" hidden>
+    <div class="head"><h2 id="sumTitle">Auswertung</h2></div>
+    <p id="sumMsg" class="summsg"></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Übung</th><th>richtig</th><th>beim 1. Versuch</th><th>Lösung angesehen</th><th>offen</th></tr></thead>
+      <tbody id="sumBody"></tbody>
+      <tfoot id="sumFoot"></tfoot>
+    </table></div>
+    <div id="sumShown"></div>
+    <div class="actions" style="margin-top:1rem"><button id="newAll2">Neue Aufgaben</button></div>
+  </section>
+</div>
+
+<script>
+/* ---------- Hilfsfunktionen ---------- */
+const LBL='abcdefghijkl',NN='\u202F';
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const group=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,NN);
+const B=x=>BigInt(x);
+function gcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b];}return a;}
+function rat(n,d=1n){if(d<0n){n=-n;d=-d;}const g=gcd(n,d)||1n;return {n:n/g,d:d/g};}
+const rpow=(r,e)=>rat(r.n**B(e),r.d**B(e));
+const req=(a,b)=>a.n*b.d===b.n*a.d;
+const fracH=(n,d)=>'<span class="fr"><span>'+n+'</span><span>'+d+'</span></span>';
+const pw10=e=>'<span class="pw">10<sup>'+e+'</sup></span>';
+const LET=['a','b','m','n','x','y','z','k'];
+
+/* Basen */
+function intB(k){return {s:String(k),plain:k<0?'('+k+')':String(k),html:k<0?'(−'+(-k)+')':String(k),val:rat(B(k))};}
+function varB(x){return {s:x,plain:x,html:'<i>'+x+'</i>',val:null};}
+const powH=(b,e)=>e===1?b.html:'<span class="pw">'+b.html+'<sup>'+e+'</sup></span>';
+const potH=(b,m,n)=>'<span class="pw">('+powH(b,m)+')<sup>'+n+'</sup></span>';
+
+/* Eingaben lesen */
+const val=(el,k)=>el.querySelector('[data-k='+k+']').value;
+const put=(el,k,v)=>{el.querySelector('[data-k='+k+']').value=v;};
+const normBase=u=>u.replace(/[−–—]/g,'-').replace(/\s/g,'').replace(/[()]/g,'').replace(/\./g,',').toLowerCase();
+function readExp(str){const s=str.replace(/\s/g,'');return /^\d+$/.test(s)?parseInt(s,10):null;}
+function readRat(str){
+  let s=str.replace(/[−–—]/g,'-').replace(/[\s\u202F\u00A0']/g,'');if(!s)return null;
+  let m=s.match(/^([+-]?)(\d+)\/(\d+)$/);
+  if(m){if(/^0+$/.test(m[3]))return null;return {r:rat(B(m[1]+m[2]),B(m[3])),frac:true,rn:B(m[2]),rd:B(m[3])};}
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+  else if(/^[+-]?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  m=s.match(/^([+-]?)(\d*)(?:\.(\d+))?$/);if(!m||(!m[2]&&!m[3]))return null;
+  const f=m[3]||'';return {r:rat(B(m[1]+(m[2]||'0')+f),10n**B(f.length)),frac:false};
+}
+function ratDec(r){let p=0;while(p<30&&(10n**B(p))%r.d!==0n)p++;const neg=r.n<0n;let s=((neg?-r.n:r.n)*(10n**B(p))/r.d).toString();
+  if(p>0){s=s.padStart(p+1,'0');s=s.slice(0,s.length-p)+','+s.slice(s.length-p);}return (neg?'-':'')+s;}
+function valHTML(t){const r=t.value;if(t.valKind==='dec')return ratDec(r).replace('-','−');
+  const neg=r.n<0n,n=neg?-r.n:r.n;if(r.d===1n)return (neg?'−':'')+group(String(n));return (neg?'−':'')+fracH(n,r.d);}
+function valPlain(t){const r=t.value;if(t.valKind==='dec')return ratDec(r);if(r.d===1n)return String(r.n);return r.n+'/'+r.d;}
+function many(count,fn){const out=[],seen=new Set();let g=0;while(out.length<count&&g++<1000){const t=fn(out.length);if(t&&!seen.has(t.html)){seen.add(t.html);out.push(t);}}return shuffle(out);}
+
+const H_ADD='Beim Multiplizieren werden die Hochzahlen addiert, nicht multipliziert.';
+const H_SUB='Beim Dividieren werden die Hochzahlen subtrahiert.';
+const H_MUL='Beim Potenzieren werden die Hochzahlen multipliziert, nicht addiert.';
+const H_BASE='Die Basis bleibt gleich – schreib sie unverändert ab.';
+
+/* ---------- Abschnitt-Typ „Potenz (+ Wert)“ ---------- */
+const powRow=t=>'<span class="expr">'+t.html+'</span><span class="eq">=</span>'+
+  '<span class="pin"><input class="b" data-k="b" aria-label="Basis" autocomplete="off" autocapitalize="off"><input class="e" data-k="e" inputmode="numeric" aria-label="Hochzahl" autocomplete="off"></span>'+
+  (t.value?'<span class="eq">=</span><input class="val" data-k="v" inputmode="decimal" aria-label="Wert" autocomplete="off">':'');
+function powCheck(t,el){
+  const bu=normBase(val(el,'b'));
+  const okB=t.accept?t.accept(bu):bu===normBase(t.base.s);
+  if(!okB)return t.baseHint||H_BASE;
+  const e=readExp(val(el,'e'));
+  if(e!==t.exp)return (e!==null&&t.alt&&t.alt[e])||false;
+  if(t.value){
+    const u=readRat(val(el,'v'));
+    if(!u)return t.valKind==='frac'?'Gib den Wert als Bruch ein, z. B. -1/8':'Gib den Wert als Zahl ein.';
+    if(!req(u.r,t.value)){
+      if(req(rat(-u.r.n,u.r.d),t.value))return 'Fast! Achte auf das Vorzeichen: gerade Hochzahl → positiv, ungerade → negativ.';
+      return 'Die Potenz stimmt – kontrolliere den Wert!';
+    }
+    if(u.frac&&gcd(u.rn,u.rd)>1n)return 'Richtig gerechnet – kürze den Bruch noch!';
+  }
+  return true;
+}
+function powSec(o){return Object.assign({row:powRow,check:powCheck,
+  solve:(t,el)=>{put(el,'b',t.base.plain);put(el,'e',t.exp);if(t.value)put(el,'v',valPlain(t));},
+  task:t=>t.html,
+  solText:t=>powH(t.base,t.exp)+(t.value?' = '+valHTML(t):'')},o);}
+
+/* ---------- Generatoren ---------- */
+function stdBase(i,noTen){const pat=['num','var','ten','num','var','num','var','num'];let k=pat[i%8];if(noTen&&k==='ten')k='num';
+  return k==='num'?intB(rnd(2,9)):k==='ten'?intB(10):varB(pick(LET));}
+function g_mul(i){const b=stdBase(i),m=rnd(2,9),n=rnd(2,9);return {html:powH(b,m)+' · '+powH(b,n),base:b,exp:m+n,alt:{[m*n]:H_ADD}};}
+function g_div(i){const b=stdBase(i);let m,n;if(i===1){m=n=rnd(2,6);}else{m=rnd(3,12);n=rnd(1,m-2);}
+  return {html:powH(b,m)+' : '+powH(b,n),base:b,exp:m-n,alt:{[m+n]:H_SUB}};}
+function g_pot(i){const b=stdBase(i),ten=b.s==='10',m=rnd(2,ten?5:6),n=rnd(2,5);return {html:potH(b,m,n),base:b,exp:m*n,alt:{[m+n]:H_MUL}};}
+function g_val(i){
+  const bb=pick([2,2,3,3,5,10]),max={2:10,3:6,5:5,10:6}[bb],b=intB(bb),kind=['mul','div','pot'][i%3];let t;
+  if(kind==='mul'){const m=rnd(1,max-1),n=rnd(1,max-m);t={html:powH(b,m)+' · '+powH(b,n),exp:m+n,alt:{[m*n]:H_ADD}};}
+  else if(kind==='div'){const n=rnd(1,6),e=rnd(2,max);t={html:powH(b,e+n)+' : '+powH(b,n),exp:e,alt:{[e+2*n]:H_SUB}};}
+  else{let m,n;do{m=rnd(2,5);n=rnd(2,5);}while(m*n>max);t={html:potH(b,m,n),exp:m*n,alt:{[m+n]:H_MUL}};}
+  t.base=b;t.value=rpow(b.val,t.exp);t.valKind='int';return t;
+}
+function g_mix(i){
+  const b=varB(pick(LET)),kind=['mul3','muldiv','pot','potmul'][i%4];
+  if(kind==='mul3'){const p=rnd(2,6),q=rnd(2,6),r=rnd(2,6);return {html:powH(b,p)+' · '+powH(b,q)+' · '+powH(b,r),base:b,exp:p+q+r};}
+  if(kind==='muldiv'){const p=rnd(2,7),q=rnd(2,7),r=rnd(1,p+q-2);return {html:powH(b,p)+' · '+powH(b,q)+' : '+powH(b,r),base:b,exp:p+q-r,alt:{[p+q+r]:H_SUB}};}
+  if(kind==='pot'){const m=rnd(2,6),n=rnd(2,6);return {html:potH(b,m,n),base:b,exp:m*n,alt:{[m+n]:H_MUL}};}
+  const m=rnd(2,4),n=rnd(2,4),p=rnd(2,6);return {html:potH(b,m,n)+' · '+powH(b,p),base:b,exp:m*n+p,alt:{[m+n+p]:'Zuerst potenzieren (Hochzahlen multiplizieren), dann multiplizieren (Hochzahlen addieren).'}};
+}
+
+/* ---------- Abschnitte ---------- */
+const R=(f,a,b)=>'<p class="rule">'+f+'</p><p>'+a+(b?'<br>'+b:'')+'</p>';
+const SECS=[
+ {id:'st1',level:'std',title:'Schreibe als Potenz mit einer Hochzahl!',name:'Multiplizieren',
+  info:R('a<sup>m</sup> · a<sup>n</sup> = a<sup>m+n</sup>','Potenzen mit gleicher Basis werden <b>multipliziert</b>, indem du die Hochzahlen <b>addierst</b>.','z. B. 2<sup>5</sup> · 2<sup>3</sup> = 2<sup>5+3</sup> = 2<sup>8</sup>'),
+  cfg:powSec({gen:()=>many(8,g_mul)})},
+ {id:'st2',level:'std',title:'Schreibe als Potenz mit einer Hochzahl!',name:'Dividieren',
+  info:R('a<sup>m</sup> : a<sup>n</sup> = a<sup>m−n</sup>','Potenzen mit gleicher Basis werden <b>dividiert</b>, indem du die Hochzahlen <b>subtrahierst</b>.','z. B. 3<sup>6</sup> : 3<sup>4</sup> = 3<sup>2</sup> &nbsp;&nbsp; 2<sup>3</sup> : 2<sup>3</sup> = 2<sup>0</sup> = 1'),
+  cfg:powSec({gen:()=>many(8,g_div)})},
+ {id:'st3',level:'std',title:'Schreibe als Potenz mit einer Hochzahl!',name:'Potenzieren',
+  info:R('(a<sup>m</sup>)<sup>n</sup> = a<sup>m·n</sup>','Potenzen werden <b>potenziert</b>, indem du die Hochzahlen <b>multiplizierst</b>.','z. B. (4<sup>2</sup>)<sup>3</sup> = 4<sup>2·3</sup> = 4<sup>6</sup>'),
+  cfg:powSec({gen:()=>many(8,g_pot)})},
+ {id:'st4',level:'std',title:'Schreibe als Potenz mit einer Hochzahl und berechne ihren Wert!',name:'Potenz und Wert',
+  hint:'Kontrolliere den Wert mit dem Taschenrechner.',cfg:powSec({gen:()=>many(8,g_val)})},
+ {id:'st5',level:'std',title:'Vermischt: Schreibe als Potenz mit einer Hochzahl!',name:'Vermischt',
+  hint:'Rechne Schritt für Schritt. Klammern zuerst!',cfg:powSec({gen:()=>many(8,g_mix)})}
+];
+const sections={};SECS.forEach(s=>{sections[s.id]=Object.assign({name:s.name,level:s.level},s.cfg);});
+
+/* DOM der Abschnitte erzeugen */
+(function(){
+  const box=document.getElementById('secs');let nr=0;
+  box.innerHTML=SECS.map(s=>{nr++;return '<section id="'+s.id+'" data-level="'+s.level+'"><div class="head"><span class="num">'+nr+'</span><h2>'+s.title+'</h2></div>'+
+    (s.info?'<div class="info">'+s.info+'</div>':'')+(s.hint?'<p class="hint">'+s.hint+'</p>':'')+
+    '<div class="tasks"></div><div class="actions"><button class="ghost" data-check>Alle überprüfen</button><span class="res"></span></div></section>';}).join('');
+  let n2=0;SECS.forEach(s=>{n2++;sections[s.id].name=n2+' '+s.name;});
+})();
+
+/* ---------- Ablauf ---------- */
+const state={};let summaryRequested=false;let level='std';
+const curIds=()=>SECS.map(s=>s.id);
+
+function build(id){
+  const cfg=sections[id],sec=document.getElementById(id),box=sec.querySelector('.tasks');
+  const tasks=cfg.gen();
+  state[id]={tasks,results:tasks.map(()=>null),tries:tasks.map(()=>0)};
+  box.innerHTML=tasks.map((t,i)=>'<div class="task" data-i="'+i+'"><span class="lbl">'+LBL[i]+')</span>'+cfg.row(t)+'</div>').join('');
+  box.querySelectorAll('.task').forEach(el=>{
+    const i=+el.dataset.i;
+    el.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>clearMark(id,i)));
+    el.addEventListener('focusout',()=>setTimeout(()=>{if(!el.contains(document.activeElement))checkTask(id,i,false);},0));
+  });
+  updateSection(id);
+}
+const _build0=build;let REPLOCK=0;
+/* ===== Wiederholen: 2 oder mehr Fehler oder Lösung angesehen → dieselbe Aufgabe am Schluss der Übung nochmal ===== */
+function repRebuild(id,list){
+  const st=state[id],cfg=sections[id],box=document.querySelector('#'+id+' .tasks');
+  const vals=[...box.querySelectorAll('.task')].map(el=>[...el.querySelectorAll('input')].map(x=>x.value));
+  const O=(st.orig||st.tasks.map(()=>-1)).concat(list),T=st.tasks.concat(list.map(i=>st.tasks[i])),
+        Rs=st.results.concat(list.map(()=>null)),Tr=st.tries.concat(list.map(()=>0));
+  const g=cfg.gen;cfg.gen=()=>T.slice();REPLOCK++;
+  try{_build0(id);}finally{cfg.gen=g;}
+  const s2=state[id];s2.orig=O;
+  try{T.forEach((t,i)=>{const el=taskEl(id,i);if(!el)return;
+    if(O[i]>=0){el.classList.add('rep');const l=el.querySelector('.lbl');if(l)l.textContent='↻'+LBL[O[i]]+')';
+      if(l)l.insertAdjacentHTML('afterend','<span class="reph">↻ Wiederholung – rechne sie noch einmal ganz allein.</span>');}
+    if(Rs[i]===true||Rs[i]==='shown'){cfg.solve(t,el);s2.results[i]=null;checkTask(id,i,true);
+      if(Rs[i]==='shown'){s2.results[i]='shown';el.classList.remove('ok','bad');el.classList.add('shown');const d=el.querySelector('.sol');if(d){d.className='sol shown';d.innerHTML='Lösung: '+cfg.solText(t);}}}
+    else if(vals[i])el.querySelectorAll('input').forEach((x,k)=>{if(vals[i][k]!=null)x.value=vals[i][k];});
+  });}finally{REPLOCK--;}
+  s2.tries=Tr;
+  if(typeof TIMES!=='undefined'&&TIMES[id])while(TIMES[id].length<T.length)TIMES[id].push({start:null,ms:null,end:null});
+  updateSection(id);
+}
+function repAfter(id,i){
+  const st=state[id],cfg=sections[id];if(REPLOCK||cfg.order)return;
+  const O=st.orig||[];if(O[i]>=0||O.includes(i))return;
+  if(!(st.results[i]==='shown'||(st.results[i]===true&&st.tries[i]>=2)))return;
+  repRebuild(id,[i]);
+  const el=taskEl(id,i),d=el&&el.querySelector('.sol');
+  if(d)d.insertAdjacentHTML('beforeend','<br>Diese Aufgabe kommt am Schluss noch einmal (↻'+LBL[i]+').');
+}
+const taskEl=(id,i)=>document.querySelector('#'+id+' .task[data-i="'+i+'"]');
+const isComplete=el=>![...el.querySelectorAll('input')].some(inp=>!inp.value.trim());
+function clearMark(id,i){
+  const el=taskEl(id,i);if(state[id].results[i]==='shown')return;
+  el.classList.remove('ok','bad');const s=el.querySelector('.sol');if(s)s.remove();
+  if(state[id].results[i]!==null){state[id].results[i]=null;updateSection(id);}
+}
+function checkTask(id,i,force){
+  const cfg=sections[id],el=taskEl(id,i),st=state[id];
+  if(st.results[i]==='shown'||st.results[i]===true)return;
+  if(!isComplete(el)){if(force)setMsg(el,'bad','Bitte alle Felder ausfüllen.');return;}
+  const res=cfg.check(st.tasks[i],el),r=res===true,hint=typeof res==='string'?res:null;
+  el.classList.remove('ok','bad');el.classList.add(r?'ok':'bad');
+  if(r){st.results[i]=true;setMsg(el,'ok','Richtig!');}
+  else{st.results[i]=false;st.tries[i]++;
+    const base=st.tries[i]===1?'Leider falsch – versuch es nochmal!':'Noch nicht richtig. Versuch es nochmal oder sieh dir die Lösung an.';
+    setMsg(el,'bad',hint?hint+(st.tries[i]===1?' Versuch es nochmal!':''):base,st.tries[i]>=2);}
+  updateSection(id);
+}
+function setMsg(el,kind,text,offer){
+  let d=el.querySelector('.sol');if(!d){d=document.createElement('div');el.appendChild(d);}
+  d.className='sol '+kind;d.textContent=text;
+  if(offer){const b=document.createElement('button');b.type='button';b.className='mini';b.textContent='Lösung zeigen';
+    b.addEventListener('click',()=>{const id=el.closest('section').id,i=+el.dataset.i,t=state[id].tasks[i];
+      sections[id].solve(t,el);state[id].results[i]='shown';el.classList.remove('ok','bad');el.classList.add('shown');
+      d.className='sol shown';d.innerHTML='Lösung: '+sections[id].solText(t);updateSection(id);});
+    d.appendChild(b);}
+}
+function updateSection(id){
+  const st=state[id],ok=st.results.filter(r=>r===true).length,n=st.tasks.length;
+  document.querySelector('#'+id+' .res').textContent=ok+' von '+n+' richtig'+(ok===n?' – super!':'');
+  updateScore();updateSummary();
+}
+function updateScore(){let ok=0,n=0;curIds().forEach(id=>{const s=state[id];if(!s)return;n+=s.results.length;ok+=s.results.filter(r=>r===true).length;});
+  document.getElementById('score').textContent=ok+' von '+n+' richtig';}
+function updateSummary(){
+  const ids=curIds();if(ids.some(id=>!state[id]))return;
+  const sum=document.getElementById('summary');
+  const allDone=ids.every(id=>state[id].results.every(r=>r===true||r==='shown'));
+  if(!allDone&&!summaryRequested){sum.hidden=true;return;}
+  let T={ok:0,first:0,shown:0,open:0,n:0},rows='',shownList=[];
+  ids.forEach(id=>{const st=state[id],cfg=sections[id];
+    const ok=st.results.filter(r=>r===true).length,first=st.results.filter((r,i)=>r===true&&st.tries[i]===0).length;
+    const shown=st.results.filter(r=>r==='shown').length,open=st.results.length-ok-shown;
+    st.results.forEach((r,i)=>{if(r==='shown')shownList.push('Übung '+cfg.name.split(' ')[0]+' '+LBL[i]+'): '+cfg.task(st.tasks[i])+' = '+cfg.solText(st.tasks[i]));});
+    T.ok+=ok;T.first+=first;T.shown+=shown;T.open+=open;T.n+=st.results.length;
+    rows+='<tr><td>'+cfg.name+'</td><td>'+ok+' von '+st.results.length+'</td><td>'+first+'</td><td>'+shown+'</td><td>'+open+'</td></tr>';});
+  document.getElementById('sumBody').innerHTML=rows;
+  document.getElementById('sumFoot').innerHTML='<tr><td>Gesamt</td><td>'+T.ok+' von '+T.n+'</td><td>'+T.first+'</td><td>'+T.shown+'</td><td>'+T.open+'</td></tr>';
+  const pct=T.ok/T.n;let msg;
+  if(T.first===T.n)msg='Perfekt! Alle Aufgaben beim ersten Versuch richtig.';
+  else if(pct===1)msg='Super, alle Aufgaben richtig gelöst!';
+  else if(pct>=.75)msg='Sehr gut gemacht!';
+  else if(pct>=.5)msg='Gut! Mit ein bisschen Übung klappt der Rest auch.';
+  else msg='Übe noch ein bisschen weiter – klick auf „Neue Aufgaben“ und probier es nochmal.';
+  if(!allDone)msg='Noch nicht alles erledigt: '+T.open+' Aufgabe'+(T.open===1?' ist':'n sind')+' noch offen. '+msg;
+  document.getElementById('sumTitle').textContent=allDone?'Geschafft! Deine Auswertung':'Zwischenstand';
+  document.getElementById('sumMsg').textContent=msg;
+  document.getElementById('sumShown').innerHTML=shownList.length?'Bei diesen Aufgaben hast du die Lösung angesehen – schau sie dir nochmal an:<ul>'+shownList.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'';
+  const wasHidden=sum.hidden;sum.hidden=false;
+  if(wasHidden)setTimeout(()=>sum.scrollIntoView({behavior:'smooth',block:'start'}),300);
+}
+/* Es gibt nur noch das Niveau Standard. Ein alter Speicherstand mit „ahs“ wird einfach als Standard geladen. */
+function setLevel(){
+  level='std';summaryRequested=false;
+  SECS.forEach(s=>{document.getElementById(s.id).hidden=false;});
+  document.getElementById('summary').hidden=true;updateScore();updateSummary();
+}
+
+const _chk0=checkTask;checkTask=function(id,i,force){const was=state[id].results[i];_chk0(id,i,force);if(!REPLOCK&&was!==true&&state[id].results[i]===true)repAfter(id,i);};
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button.mini');if(!b||b.textContent!=='Lösung zeigen')return;
+  const el=b.closest('.task[data-i]'),sec=el&&el.closest('section[id]');if(!sec||!state[sec.id])return;const id=sec.id,i=+el.dataset.i;
+  setTimeout(()=>{if(state[id].results[i]==='shown')repAfter(id,i);},0);},true);
+SECS.forEach(({id})=>{
+  build(id);const sec=document.getElementById(id);
+  sec.querySelector('[data-check]').addEventListener('click',()=>state[id].tasks.forEach((t,i)=>checkTask(id,i,true)));
+  sec.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();
+    const task=e.target.closest('.task'),i=+task.dataset.i,own=[...task.querySelectorAll('input')];
+    if(own.indexOf(e.target)<own.length-1){own[own.indexOf(e.target)+1].focus();return;}
+    checkTask(id,i,true);
+    if(state[id].results[i]===true){const nt=taskEl(id,i+1);if(nt){const f=nt.querySelector('input');if(f)f.focus();}}else e.target.select();
+  });
+});
+function newAll(){summaryRequested=false;curIds().forEach(id=>build(id));document.getElementById('summary').hidden=true;window.scrollTo({top:0,behavior:'smooth'});}
+document.getElementById('newAll').addEventListener('click',newAll);
+document.getElementById('newAll2').addEventListener('click',newAll);
+document.getElementById('showSum').addEventListener('click',()=>{summaryRequested=true;document.getElementById('summary').hidden=true;updateSummary();});
+setLevel();
+
+/* ---------- Weitere Runden pro Übung ---------- */
+const ROUNDS={};
+const roundIds=()=>typeof curIds==='function'?curIds():Object.keys(sections);
+const _build=build;
+build=function(id){if(ROUNDS[id])ROUNDS[id]++;_build(id);};
+const _updateSection=updateSection;
+updateSection=function(id){_updateSection(id);if(ROUNDS[id])refreshRound(id);};
+const _updateSummary=updateSummary;
+updateSummary=function(){
+  _updateSummary();
+  const rows=document.querySelectorAll('#sumBody tr');
+  roundIds().forEach((id,i)=>{const td=rows[i]&&rows[i].firstChild;if(td&&ROUNDS[id]>1)td.innerHTML+=' <span class="rnote">(Runde '+ROUNDS[id]+')</span>';});
+};
+function refreshRound(id){
+  const sec=document.getElementById(id),st=state[id];
+  const r=sec.querySelector('.round'),b=sec.querySelector('[data-more]');if(!r||!b)return;
+  r.textContent='Runde '+ROUNDS[id];
+  const done=st.results.every(x=>x===true||x==='shown');
+  b.classList.toggle('ready',done);
+  b.textContent=done?'Noch eine Runde üben':'Neue Runde';
+}
+Object.keys(sections).forEach(id=>{
+  ROUNDS[id]=1;
+  const act=document.querySelector('#'+id+' .actions');
+  const b=document.createElement('button');b.type='button';b.className='ghost more';b.dataset.more='';b.textContent='Neue Runde';
+  b.title='Diese Übung nochmal mit neuen Zahlen';
+  b.addEventListener('click',()=>{
+    build(id);
+    const sec=document.getElementById(id);
+    sec.scrollIntoView({behavior:'smooth',block:'start'});
+    const f=sec.querySelector('.task input');if(f)setTimeout(()=>f.focus({preventScroll:true}),450);
+  });
+  act.insertBefore(b,act.querySelector('.res'));
+  const r=document.createElement('span');r.className='round';act.appendChild(r);
+  refreshRound(id);
+});
+
+/* ---------- Namenseingabe zu Beginn ---------- */
+let studentName='';
+(function(){
+  const wrap=document.querySelector('.wrap'),header=wrap.querySelector('header');
+  const start=document.createElement('section');start.id='start';
+  start.innerHTML='<div class="head"><h2>Wie heißt du?</h2></div>'+
+    '<p class="hint">Gib deinen Namen ein. Er steht dann am Ende in deiner Auswertung und kann danach nicht mehr geändert werden.</p>'+
+    '<div class="startrow"><input id="nameIn" maxlength="40" autocomplete="off" aria-label="Dein Name" placeholder="Vor- und Nachname">'+
+    '<button type="button" id="startBtn">Los geht’s</button></div><p class="sol bad" id="nameErr" hidden>Bitte gib zuerst deinen Namen ein.</p>';
+  header.after(start);
+  const who=document.createElement('span');who.className='who';who.hidden=true;
+  who.innerHTML='👤 <span id="whoName"></span>';
+  document.querySelector('.top').prepend(who);
+  document.body.classList.add('notstarted');
+  const inp=document.getElementById('nameIn');
+  function go(){
+    const n=inp.value.trim().replace(/\s+/g,' ');
+    if(!n){document.getElementById('nameErr').hidden=false;inp.focus();return;}
+    if(studentName)return;studentName=n;inp.readOnly=true;document.getElementById('nameErr').hidden=true;
+    document.getElementById('whoName').textContent=n;who.hidden=false;
+    document.body.classList.remove('notstarted');start.hidden=true;
+    updateSummary();
+    const f=document.querySelector('.wrap section:not([hidden]) .task input');if(f)f.focus();
+  }
+  document.getElementById('startBtn').addEventListener('click',go);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}});
+  inp.focus();
+})();
+const _updateSummaryN=updateSummary;
+updateSummary=function(){
+  _updateSummaryN();
+  const sum=document.getElementById('summary');if(sum.hidden||!studentName)return;
+  const t=document.getElementById('sumTitle');
+  t.textContent=t.textContent.replace('Geschafft! Deine Auswertung','Geschafft, '+studentName+'! Deine Auswertung').replace('Zwischenstand','Zwischenstand von '+studentName);
+  let meta=document.getElementById('sumMeta');
+  if(!meta){meta=document.createElement('p');meta.id='sumMeta';t.closest('.head').after(meta);}
+  const now=new Date();
+  meta.textContent=studentName+' · '+document.title+' · '+now.toLocaleDateString('de-AT')+', '+now.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
+};
+
+
+
+/* ---------- Bearbeitungszeit ---------- */
+const TIMES={};let tStartAll=null;
+const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+function tInit(id){TIMES[id]=state[id].tasks.map(()=>({start:null,ms:null,end:null}));}
+const _buildT=build;build=function(id){_buildT(id);tInit(id);};
+Object.keys(sections).forEach(tInit);
+document.addEventListener('focusin',e=>{
+  const el=e.target.closest&&e.target.closest('.task[data-i]');if(!el)return;
+  const sec=el.closest('section[id]');if(!sec||!TIMES[sec.id])return;
+  const T=TIMES[sec.id][+el.dataset.i];if(!T)return;
+  if(T.start==null)T.start=Date.now();if(!tStartAll)tStartAll=Date.now();
+});
+const _updSecT=updateSection;
+updateSection=function(id){
+  if(TIMES[id]&&state[id])state[id].results.forEach((r,i)=>{const T=TIMES[id][i];
+    if(T&&(r===true||r==='shown')&&T.ms==null){const now=Date.now();if(T.start==null)T.start=now;T.ms=now-T.start;T.end=now;}});
+  _updSecT(id);
+};
+const _updSumT=updateSummary;
+updateSummary=function(){
+  _updSumT();
+  const sum=document.getElementById('summary');if(!sum||sum.hidden)return;
+  const ids=typeof curIds==='function'?curIds():Object.keys(sections);
+  let tot=0,cnt=0,fast=0,last=0,rows='';
+  ids.forEach(id=>{const arr=(TIMES[id]||[]).filter(x=>x.ms!=null);const s=arr.reduce((a,x)=>a+x.ms,0),fz=arr.filter(x=>x.ms<3000).length;
+    arr.forEach(x=>{if(x.end>last)last=x.end;});tot+=s;cnt+=arr.length;fast+=fz;
+    rows+='<tr><td>'+sections[id].name+'</td><td>'+fmtT(s)+'</td><td>'+(arr.length?fmtT(s/arr.length):'–')+'</td><td>'+fz+'</td></tr>';});
+  let box=document.getElementById('sumTime');
+  if(!box){box=document.createElement('div');box.id='sumTime';sum.querySelector('.tablewrap').after(box);}
+  const span=tStartAll&&last?last-tStartAll:0;
+  box.innerHTML='<h3>Bearbeitungszeit</h3><p>Von der ersten bis zur letzten erledigten Aufgabe: <b>'+fmtT(span)+' min</b></p>'+
+    '<div class="tablewrap"><table><thead><tr><th>Übung</th><th>Zeit</th><th>Ø pro Aufgabe</th><th>unter 3 Sek.</th></tr></thead><tbody>'+rows+
+    '</tbody><tfoot><tr><td>Gesamt</td><td>'+fmtT(tot)+'</td><td>'+(cnt?fmtT(tot/cnt):'–')+'</td><td>'+fast+'</td></tr></tfoot></table></div>'+
+    '<p class="tnote">Zeit pro Aufgabe = vom ersten Antippen der Aufgabe bis sie gelöst oder die Lösung angesehen wurde.'+(cnt>=4&&fast/cnt>0.5?' <b>Auffällig: Mehr als die Hälfte der Aufgaben wurde in unter 3 Sekunden gelöst.</b>':'')+'</p>';
+};
+updateSummary();
+
+
+/* ---------- Fortschritt: Hilfsfunktionen ---------- */
+let FS_EXTRA={};
+function fsHash(s){let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function fsSeeded(seed){let a=fsHash(seed);return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function fsNote(){return FS_EXTRA&&FS_EXTRA.short?'Enthält Aufgaben, die auf einem anderen Gerät gelöst wurden – dort insgesamt '+FS_EXTRA.err+' Fehlversuche und ca. '+Math.round(FS_EXTRA.ms/60000)+' min Bearbeitungszeit.':'';}
+
+/* ---------- Fortschritt: Anpassung für diese Übung ---------- */
+let FS_SEED='';const FSR={};
+const _buildFS=build;build=function(id){FSR[id]=(FSR[id]||0)+1;const o=Math.random;Math.random=fsSeeded(FS_SEED+'|'+id+'|'+FSR[id]);try{_buildFS(id);}finally{Math.random=o;}};
+function fsApply(id,res,tries){
+  const st=state[id];
+  res.forEach((r,i)=>{if(r!==true&&r!=='shown')return;const el=taskEl(id,i),t=st.tasks[i];if(!el||!t)return;
+    sections[id].solve(t,el);st.results[i]=null;checkTask(id,i,true);
+    if(r==='shown'){st.results[i]='shown';el.classList.remove('ok','bad');el.classList.add('shown');const d=el.querySelector('.sol');if(d){d.className='sol shown';d.innerHTML='Lösung: '+sections[id].solText(t);}}});
+  if(tries)st.tries=tries.slice();
+}
+/* Der Code-Aufbau bleibt wie in der Version mit Standard AHS (1 Bit Niveau + 11 Übungen),
+   damit bereits ausgegebene Fortschritts-Codes weiter funktionieren. */
+const FS_OLD_SECTIONS=11;
+const FS_ADAPTER={id:'rechnen-mit-potenzen-uebung',ver:3,
+  started:()=>!!studentName,
+  nameInput:()=>document.getElementById('nameIn'),startButton:()=>document.getElementById('startBtn'),
+  codePlace:b=>document.getElementById('start').appendChild(b),
+  barPlace:b=>document.querySelector('header').after(b),
+  shortWidths:()=>[1,FS_OLD_SECTIONS],
+  short(){const ids=Object.keys(sections);let m=0;ids.forEach((id,k)=>{if(state[id].results.length&&state[id].results.every(r=>r===true||r==='shown'))m+=2**k;});
+    return [[0,1],[m,FS_OLD_SECTIONS]];},
+  totals(){let err=0,ms=0;Object.keys(sections).forEach(id=>{err+=state[id].tries.reduce((a,b)=>a+b,0);(TIMES[id]||[]).forEach(x=>{if(x.ms)ms+=x.ms;});});
+    return {err:err+(FS_EXTRA.err||0),ms:ms+(FS_EXTRA.ms||0)};},
+  dump(){const sec={};Object.keys(sections).forEach(id=>{sec[id]={r:FSR[id],rounds:ROUNDS[id],res:state[id].results,tries:state[id].tries,times:TIMES[id],orig:state[id].orig};});
+    return {seed:FS_SEED,level:'std',tStartAll:tStartAll,sec,extra:FS_EXTRA};},
+  pre(src){
+    const full=src&&src.type==='full'?src.data:null;
+    FS_SEED=full?full.seed:Math.random().toString(36).slice(2,10);
+    setLevel();
+    Object.keys(sections).forEach((id,k)=>{
+      const s=full&&full.sec?full.sec[id]:null;
+      FSR[id]=s&&s.r?s.r-1:0;build(id);if(s&&s.orig){const L=s.orig.filter(x=>x>=0);if(L.length)repRebuild(id,L);}ROUNDS[id]=s&&s.rounds?s.rounds:1;
+      if(s)fsApply(id,s.res||[],s.tries);
+      else if(src&&src.type==='short'&&Math.floor(src.vals[1]/2**k)%2===1)fsApply(id,state[id].results.map(()=>true),null);
+      if(s&&s.times&&s.times.length===state[id].tasks.length)TIMES[id]=s.times;
+      refreshRound(id);updateSection(id);
+    });
+    if(full){if(full.tStartAll)tStartAll=full.tStartAll;FS_EXTRA=full.extra||{};}
+    else if(src&&src.type==='short')FS_EXTRA={err:src.err,ms:src.min*60000,short:true};
+    else FS_EXTRA={};
+  },
+  post(src){updateScore();updateSummary();}
+};
+const _updSumFS=updateSummary;updateSummary=function(){_updSumFS();const m=document.getElementById('sumMeta'),n=fsNote();if(m&&n&&!document.getElementById('summary').hidden)m.insertAdjacentHTML('beforeend','<br><span class="fs-note">'+n+'</span>');};
+
+/* ---------- Fortschritt speichern und mitnehmen ---------- */
+(function(){
+  const A=FS_ADAPTER,AL='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  const norm=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase();
+  const KEY=n=>'mathe-fortschritt:'+A.id+':'+norm(n);
+  let started=false,name='',pendingLink=null,busy=false;
+  const css=`.fs-start{margin-top:8px}
+.fs-link{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-size:.92em;opacity:.85}
+.fs-start input{font:inherit;font-size:1.05rem;padding:.35rem .6rem;border:2px solid var(--ink,#1b2a4a);border-radius:10px;background:var(--card,#fff);color:var(--ink,#1b2a4a);width:16rem;max-width:100%;margin-top:6px;letter-spacing:.06em;text-transform:uppercase}
+.fs-hint{display:block;font-size:.88em;opacity:.8;margin-top:4px}
+.fs-err{color:var(--red,var(--bad,#c62828));font-weight:700;margin:6px 0 0}
+.fs-info{font-weight:700;margin:6px 0 0}
+#fsBar{margin:0 0 14px}
+.fs-toast{display:inline-block;background:var(--green-soft,var(--okbg,#e6f4e7));border:2px solid var(--green,var(--ok,#2e7d32));border-radius:10px;padding:6px 12px;margin:0 10px 8px 0;font-weight:700}
+.fs-btn,.fs-btn2{font:inherit;font-size:15px;font-weight:700;padding:7px 14px;border-radius:999px;border:2px solid var(--ink,#1b2a4a);background:transparent;color:var(--ink,#1b2a4a);cursor:pointer}
+.fs-btn2{background:var(--ink,#1b2a4a);color:var(--paper,#fff);border-radius:10px}
+.fs-box{background:var(--card,#fff);border:2px solid var(--line,#c9d6e6);border-radius:14px;padding:12px 16px;margin-top:10px;max-width:640px}
+.fs-box p{margin:0 0 8px}
+.fs-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;font-weight:700;letter-spacing:.12em;background:var(--paper,#fdfdf9);border:2px dashed var(--ink,#1b2a4a);border-radius:10px;padding:8px 14px;display:inline-block;margin:0 0 10px}
+.fs-note{font-size:.95em;opacity:.85}`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+  /* kurzer Code: Werte -> Bits -> Zeichen (ohne 0/O/1/I/L) */
+  const toBits=f=>f.map(([v,w])=>Math.max(0,Math.min(2**w-1,Math.round(v||0))).toString(2).padStart(w,'0')).join('');
+  const chk=(nm,p)=>(fsHash(A.id+'|'+norm(nm)+'|'+p)%32768).toString(2).padStart(15,'0');
+  const widths=()=>[4].concat(A.shortWidths(),[6,8]);
+  const codeLen=()=>Math.ceil((widths().reduce((a,b)=>a+b,0)+15)*Math.log(2)/Math.log(31));
+  function shortCode(){
+    const tt=A.totals(),p=toBits([[A.ver,4]].concat(A.short(),[[Math.min(63,tt.err),6],[Math.min(255,Math.round(tt.ms/60000)),8]])),bits=p+chk(name,p);
+    let n=0n;for(const b of bits)n=n*2n+BigInt(b);let s='';for(let i=0,L=codeLen();i<L;i++){s=AL[Number(n%31n)]+s;n/=31n;}return s;
+  }
+  function readShort(code,nm){
+    const s=String(code).toUpperCase().replace(/[^0-9A-Z]/g,''),W=widths(),pl=W.reduce((a,b)=>a+b,0);
+    if(s.length!==codeLen())return null;
+    let n=0n;for(const ch of s){const i=AL.indexOf(ch);if(i<0)return null;n=n*31n+BigInt(i);}
+    let bits=n.toString(2);if(bits.length>pl+15)return null;bits=bits.padStart(pl+15,'0');
+    const p=bits.slice(0,pl);if(chk(nm,p)!==bits.slice(pl))return null;
+    const v=[];let k=0;W.forEach(w=>{v.push(parseInt(p.slice(k,k+w),2));k+=w;});
+    if(v[0]!==A.ver)return null;
+    return {type:'short',vals:v.slice(1,-2),err:v[v.length-2],min:v[v.length-1]};
+  }
+  const group=c=>c.match(/.{1,4}/g).join('-');
+  /* Link mit allen Einzelheiten */
+  const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+  function linkData(){const j=JSON.stringify(A.dump());return b64e(j)+'.'+(fsHash(A.id+'|'+norm(name)+'|'+j)%1679616).toString(36);}
+  function readLink(str,nm){try{const [b,c]=str.split('.'),j=b64d(b);if((fsHash(A.id+'|'+norm(nm)+'|'+j)%1679616).toString(36)!==c)return null;return {type:'full',data:JSON.parse(j)};}catch(e){return null;}}
+  /* Speicher am Gerät, pro Name */
+  function save(){if(!started)return;try{localStorage.setItem(KEY(name),JSON.stringify(A.dump()));}catch(e){}if(!box2.hidden)show();}
+  function loadLocal(nm){try{const s=localStorage.getItem(KEY(nm));return s?{type:'full',data:JSON.parse(s),local:true}:null;}catch(e){return null;}}
+
+  /* Oberfläche beim Namen */
+  const nameEl=A.nameInput(),startBtn=A.startButton();
+  const sb=document.createElement('div');sb.className='fs-start';
+  sb.innerHTML='<button type="button" class="fs-link" id="fsHave">Ich habe einen Fortschritts-Code</button><div id="fsCodeRow" hidden><input id="fsCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7M2-QX9P" aria-label="Fortschritts-Code"><span class="fs-hint">Gib oben deinen Namen <b>genau wie beim ersten Mal</b> ein.</span></div><p class="fs-info" id="fsInfo" hidden></p><p class="fs-err" id="fsErr" hidden></p>';
+  A.codePlace(sb);
+  document.getElementById('fsHave').onclick=()=>{document.getElementById('fsCodeRow').hidden=false;document.getElementById('fsHave').hidden=true;document.getElementById('fsCode').focus();};
+  const m=location.hash.match(/fortschritt=([^&]+)/);
+  if(m){pendingLink=m[1];const i=document.getElementById('fsInfo');i.textContent='Willkommen zurück! Gib deinen Namen ein, um mit deinem Fortschritt weiterzumachen.';i.hidden=false;document.getElementById('fsHave').hidden=true;}
+
+  /* Leiste nach dem Start */
+  const bar=document.createElement('div');bar.id='fsBar';bar.hidden=true;
+  bar.innerHTML='<span class="fs-toast" id="fsToast" hidden></span><button type="button" class="fs-btn" id="fsBtn">💾 Fortschritt mitnehmen</button><div class="fs-box" id="fsBox" hidden><p>Dein Fortschritt wird <b>auf diesem Gerät automatisch gespeichert</b>. Gib beim nächsten Mal einfach wieder deinen Namen ein.</p><p>Auf einem <b>anderen Gerät</b> weitermachen? Schreib dir diesen Code auf und gib ihn dort zusammen mit deinem Namen ein:</p><div class="fs-code" id="fsShow"></div><p>Oder kopiere diesen Link und schick ihn dir selbst (z. B. über EduPage). Mit dem Link bleiben auch alle Einzelheiten erhalten.</p><button type="button" class="fs-btn2" id="fsCopy" data-label="🔗 Link kopieren">🔗 Link kopieren</button></div>';
+  A.barPlace(bar);
+  const box2=document.getElementById('fsBox');
+  function show(){document.getElementById('fsShow').textContent=group(shortCode());}
+  document.getElementById('fsBtn').onclick=()=>{box2.hidden=!box2.hidden;if(!box2.hidden){save();show();}};
+  document.getElementById('fsCopy').onclick=()=>{const b=document.getElementById('fsCopy'),text=location.href.split('#')[0]+'#fortschritt='+linkData();
+    const done=()=>{b.textContent='✓ kopiert';setTimeout(()=>b.textContent=b.dataset.label,1600);};
+    const fb=()=>{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb();};
+  function toast(msg){const t=document.getElementById('fsToast');t.textContent=msg;t.hidden=false;setTimeout(()=>{t.hidden=true;},9000);}
+
+  /* Start abfangen: vorher den passenden Fortschritt bereitstellen */
+  function block(e,msg){e.preventDefault();e.stopImmediatePropagation();const er=document.getElementById('fsErr');er.textContent=msg;er.hidden=false;}
+  function attempt(e){
+    if(started||busy||A.started())return;
+    const nm=nameEl.value.trim().replace(/\s+/g,' ');if(!nm)return;
+    const row=document.getElementById('fsCodeRow'),code=row.hidden?'':document.getElementById('fsCode').value.trim();
+    let src=null;
+    if(code){src=readShort(code,nm);if(!src){block(e,'Der Code passt nicht zu diesem Namen. Schreib deinen Namen genau wie beim ersten Mal und prüfe den Code.');return;}}
+    else if(pendingLink){src=readLink(pendingLink,nm);if(!src){block(e,'Dieser Link gehört zu einem anderen Namen. Schreib deinen Namen genau wie beim ersten Mal.');return;}}
+    else src=loadLocal(nm);
+    busy=true;name=nm;
+    try{A.pre(src);}catch(err){console.error(err);}
+    setTimeout(()=>{busy=false;if(!A.started())return;started=true;
+      try{A.post(src);}catch(err){console.error(err);}
+      bar.hidden=false;sb.hidden=true;
+      if(src)toast(src.type==='short'?'✓ Fortschritt geladen – bereits gelöste Aufgaben sind abgehakt.':'✓ Willkommen zurück! Dein Fortschritt wurde geladen.');
+      save();try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(_){}
+    },0);
+  }
+  document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#'+startBtn.id))attempt(e);},true);
+  document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
+    if(e.target&&e.target.id==='fsCode'){e.preventDefault();startBtn.click();return;}
+    if(e.target===nameEl)attempt(e);},true);
+  setInterval(save,5000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+  window.addEventListener('pagehide',save);
+  window.FS_SAVE=save;
+})();
+
+/* ---------- Bildschirm-Tastatur (Zahlen, Vorzeichen, Rechenzeichen, Buchstaben) ---------- */
+(function(){
+  const NUM=[['7','8','9','·',':','⌫'],['4','5','6','+','−','('],['1','2','3','/','^',')'],['0',',','←','→','⇥','↵']];
+  const LET=[['a','b','c','k','m','n','p'],['r','s','t','x','y','z','⌫'],['←','→','⇥','↵']];
+  const INSERT={'−':'-'};
+  const TITLE={'⌫':'Löschen','←':'Cursor nach links','→':'Cursor nach rechts','⇥':'Nächstes Feld','↵':'Prüfen / Weiter','·':'mal',':':'geteilt','^':'hoch (für Hochzahlen)','/':'Bruchstrich','−':'minus','+':'plus',',':'Komma'};
+  const coarse=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+  let enabled=true,letters=false,target=null;
+
+  const pad=document.createElement('div');pad.id='kpad';pad.hidden=true;pad.setAttribute('role','group');pad.setAttribute('aria-label','Bildschirm-Tastatur');
+  pad.innerHTML='<div class="kp-inner"><div class="kp-head"><span>Tastatur</span><span><button type="button" class="kp-small" data-kp="mode">abc</button> <button type="button" class="kp-small" data-kp="close" title="Tastatur ausblenden">✕</button></span></div><div class="kp-grid"></div></div>';
+  const tog=document.createElement('button');tog.id='kpadToggle';tog.type='button';tog.textContent='⌨ Tastatur';tog.hidden=true;
+  document.body.append(pad,tog);
+  const grid=pad.querySelector('.kp-grid');
+
+  function draw(){
+    const rows=letters?LET:NUM;grid.className='kp-grid'+(letters?' letters':'');
+    grid.innerHTML=rows.flat().map(k=>{const cls=/[0-9a-z]/.test(k)?'':(k==='↵'?'act':'op');
+      return '<button type="button" class="'+cls+'" data-key="'+k+'"'+(TITLE[k]?' title="'+TITLE[k]+'" aria-label="'+TITLE[k]+'"':'')+'>'+k+'</button>';}).join('');
+    pad.querySelector('[data-kp="mode"]').textContent=letters?'123':'abc';
+  }
+  const eligible=el=>el&&el.tagName==='INPUT'&&el.id!=='nameIn'&&el.id!=='fsCode'&&!el.disabled;
+  function applyMode(el){
+    if(!('im' in el.dataset))el.dataset.im=el.getAttribute('inputmode')||'';
+    if(enabled&&coarse)el.setAttribute('inputmode','none');
+    else if(el.dataset.im)el.setAttribute('inputmode',el.dataset.im);else el.removeAttribute('inputmode');
+  }
+  const applyAll=()=>document.querySelectorAll('input').forEach(i=>{if(i.id!=='nameIn'&&i.id!=='fsCode')applyMode(i);});
+  let t0=null;new MutationObserver(()=>{clearTimeout(t0);t0=setTimeout(applyAll,30);}).observe(document.body,{childList:true,subtree:true});
+  function showPad(){pad.hidden=false;tog.hidden=true;document.body.classList.add('kpad-on');}
+  function hidePad(){pad.hidden=true;tog.hidden=false;document.body.classList.remove('kpad-on');}
+
+  document.addEventListener('focusin',e=>{if(eligible(e.target)){target=e.target;applyMode(target);if(enabled)showPad();else tog.hidden=false;}});
+  ['pointerdown','mousedown'].forEach(ev=>pad.addEventListener(ev,e=>e.preventDefault()));
+
+  const visibleInputs=()=>[...document.querySelectorAll('input')].filter(i=>eligible(i)&&i.offsetParent!==null);
+  function press(k){
+    if(!target||!document.body.contains(target)||target.disabled){const f=visibleInputs()[0];if(!f)return;target=f;}
+    target.focus({preventScroll:true});
+    const v=target.value;let s=target.selectionStart,e=target.selectionEnd;if(s==null){s=e=v.length;}
+    if(k==='↵'){target.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));return;}
+    if(k==='⇥'){const all=visibleInputs(),i=all.indexOf(target);const n=all[i+1]||all[0];if(n){n.focus();target=n;}return;}
+    if(k==='←'){const p=Math.max(0,s-1);target.setSelectionRange(p,p);return;}
+    if(k==='→'){const p=Math.min(v.length,e+1);target.setSelectionRange(p,p);return;}
+    let nv,pos;
+    if(k==='⌫'){if(s!==e){nv=v.slice(0,s)+v.slice(e);pos=s;}else if(s>0){nv=v.slice(0,s-1)+v.slice(s);pos=s-1;}else return;}
+    else{const ins=INSERT[k]||k;if(target.maxLength>0&&v.length>=target.maxLength)return;nv=v.slice(0,s)+ins+v.slice(e);pos=s+ins.length;}
+    target.value=nv;try{target.setSelectionRange(pos,pos);}catch(_){}
+    target.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  grid.addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(b)press(b.dataset.key);});
+  pad.querySelector('[data-kp="mode"]').addEventListener('click',()=>{letters=!letters;draw();});
+  pad.querySelector('[data-kp="close"]').addEventListener('click',()=>{enabled=false;applyAll();hidePad();});
+  tog.addEventListener('click',()=>{enabled=true;applyAll();showPad();const f=(target&&document.body.contains(target)&&!target.disabled)?target:visibleInputs()[0];if(f){f.focus();target=f;}});
+  draw();applyAll();
+})();
+</script>
+</body>
+</html>
