@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kongruente Figuren</title>
+<meta name="uebersicht-kapitel" content="Ähnlichkeit und Strahlensätze">
+<meta name="uebersicht-thema" content="Kongruenz – kongruente Dreiecke und Vierecke erkennen">
+<meta name="uebersicht-info" content="Dreiecke und Vierecke vergleichen (Seiten, Winkel), Quadrat/Raute, Rechteck/Parallelogramm, Figuren im Kästchenraster (verschoben, gedreht, gespiegelt), fehlende Seite und Winkel bei kongruenten Figuren – Standard AHS zusätzlich Winkel ausrechnen; Taschenrechner; 6 Beispiele pro Runde">
+<meta name="uebersicht-gruppe" content="3. Klasse">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fdfdf9; --grid:#d6e4f2; --ink:#1b2a4a; --pen:#1d4ed8; --muted:#5b6b85;
+  --red:#c62828; --red-soft:#fdecea; --green:#2e7d32; --green-soft:#e6f4e7;
+  --marker:#ffe36e; --tri:#eaf1fb; --card:#ffffff; --line:#c9d6e6; --btn:#1b2a4a; --btn-ink:#ffffff;
+  --par:#d9480f; --img:#0b7285; --img-soft:#e3f6f8;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#151b26; --grid:#222d3e; --ink:#e6ecf5; --pen:#8fb1ff; --muted:#9aa8bf;
+    --red:#ff7a7a; --red-soft:#3a1e22; --green:#6fd17a; --green-soft:#17301c;
+    --marker:#7a6516; --tri:#1e2a3e; --card:#1b2231; --line:#33415a; --btn:#e6ecf5; --btn-ink:#151b26;
+    --par:#ff9a5c; --img:#5fd3e0; --img-soft:#14303a; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 60px}
+header h1{font-family:"Patrick Hand","Comic Sans MS",cursive;font-weight:400;font-size:clamp(34px,6vw,50px);line-height:1.05;margin:0 0 6px;color:var(--pen)}
+header p{margin:0 0 20px;color:var(--muted);max-width:66ch}
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;margin-bottom:18px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{font:inherit;font-size:15px;border:0;background:transparent;color:var(--ink);padding:7px 14px;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.seg button:disabled{cursor:default;opacity:.5}.seg button[aria-pressed="true"]:disabled{opacity:1}
+.ctl-label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.namein{font:inherit;font-size:16px;padding:7px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);width:240px;max-width:100%}
+.namein.locked{border-color:var(--line);background:transparent;font-weight:700;cursor:default}
+.namerow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.sheet{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:10px}
+@media (max-width:860px){.sheet{position:static}}
+.ttitle{font-size:21px;margin:0 0 6px;font-weight:700}
+.story{margin:0 0 10px}
+.story .given{display:inline-block;background:var(--tri);border-radius:6px;padding:0 6px;margin:1px 0;font-weight:700}
+svg{width:100%;height:auto;display:block}
+#fig svg{max-height:400px}
+.tapping [data-hit]{cursor:pointer}
+.sg{text-decoration:overline;text-decoration-thickness:1.5px;text-underline-offset:2px}
+.way-title{margin:14px 0 4px;font-size:15px;color:var(--muted)}
+.way{display:grid;grid-template-columns:1fr;gap:4px 26px;font-family:"Patrick Hand",cursive;font-size:24px;line-height:1.5;color:var(--pen);min-height:44px;border-left:3px solid var(--red);padding-left:14px}
+.way.two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.way .col h4{margin:0;font-family:"Atkinson Hyperlegible",sans-serif;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.way .side{border-left:2px dashed var(--line);padding-left:12px}
+.way .empty{color:var(--muted);font-size:19px}
+.wline{animation:write .35s ease-out}
+.wline.final span.u{border-bottom:3px double var(--pen)}
+@keyframes write{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.step.cur{border-color:var(--pen)}
+.step.solved{border-color:var(--green);padding:8px 14px}
+.step.solved .sbody{font-size:15px;color:var(--muted)}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.num{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:15px}
+.step.solved .num{background:var(--green);border-color:var(--green);color:var(--card)}
+.step h3{margin:0;font-size:18px}
+.step.solved h3{font-size:16px}
+.step p{margin:0 0 8px}
+.eyetag{font-size:13px;background:var(--marker);color:var(--ink);padding:1px 7px;border-radius:4px;margin-left:auto;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;font-size:17px;min-width:56px;padding:6px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+.opt.big{font-family:"Patrick Hand",cursive;font-size:23px}
+.opt:hover:not(:disabled){background:var(--tri)}
+.opt.good{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.opt.wrongb{background:var(--red-soft);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:"Patrick Hand",cursive;font-size:25px;margin:4px 0}
+.eq .lab{font-family:"Atkinson Hyperlegible",sans-serif;font-size:15px;color:var(--muted);min-width:0}
+.n{font:inherit;font-family:"Patrick Hand",cursive;font-size:24px;width:96px;padding:2px 8px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--pen);text-align:center}
+.n.bad{border-color:var(--red);background:var(--red-soft)}
+.n:disabled{border-color:var(--green);color:var(--green)}
+.check,.next{font:inherit;font-size:16px;font-weight:700;padding:8px 16px;border-radius:10px;border:0;background:var(--btn);color:var(--btn-ink);cursor:pointer}
+.check{margin-top:8px}
+.next:disabled,.check:disabled{opacity:.35;cursor:default}
+.next.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.fb{font-size:15px;margin-top:8px}
+.fb:empty{display:none}
+.fb.bad{color:var(--red);background:var(--red-soft);padding:8px 10px;border-radius:8px}
+.fb.ok{color:var(--green)}
+.fb.info{color:var(--ink);background:var(--tri);padding:8px 10px;border-radius:8px}
+.link{font:inherit;font-size:14px;background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;margin-top:8px;display:inline-block}
+.tapnote{font-weight:700;color:var(--pen);margin:6px 0 0;font-size:15px}
+/* Kärtchen */
+.slots{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:"Patrick Hand",cursive;font-size:28px;margin:6px 0 10px}
+.slot{min-width:78px;height:46px;border:2px dashed var(--ink);border-radius:10px;display:inline-grid;place-items:center;padding:0 8px;cursor:pointer;background:var(--paper);font-size:24px;color:var(--pen)}
+.slot.filled{border-style:solid;border-color:var(--pen);background:var(--tri)}
+.slot.next{box-shadow:0 0 0 3px var(--marker)}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{font:inherit;font-family:"Patrick Hand",cursive;font-size:23px;min-width:60px;padding:4px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.card:hover{background:var(--tri)}
+.card.used{opacity:.4}
+.olist{margin:6px 0 8px 0;padding-left:24px}
+.olist li{margin:3px 0;color:var(--green);font-weight:700}
+.pool{display:flex;flex-direction:column;gap:6px}
+.pool .opt{width:100%}
+/* Navigation */
+.tasknav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tnav{font:inherit;font-size:15px;font-weight:700;min-width:44px;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.tnav.solved{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+.tnav.skipped{background:var(--marker)}
+.tnav.cur{outline:3px solid var(--pen);outline-offset:1px}
+.tnav.eye::after{content:" 👁";font-size:12px}
+.tnav:disabled{opacity:.4;cursor:default}
+.tnav.merk{font-weight:400}
+.score{font-size:15px;color:var(--muted);margin:0 0 12px}
+.done{background:var(--green-soft);border:2px solid var(--green);border-radius:14px;padding:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.done p{margin:0;font-size:18px}
+.skip{font:inherit;font-size:15px;margin-top:12px;background:none;border:2px dashed var(--line);color:var(--muted);border-radius:10px;padding:8px 14px;cursor:pointer}
+.wait{color:var(--muted);background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:16px}
+[hidden]{display:none!important}
+/* Hefteintrag */
+.merke{margin-top:22px;background:var(--card);border:3px solid var(--pen);border-radius:16px;padding:18px 20px}
+.merke.attn{box-shadow:0 0 0 6px var(--marker)}
+.merke h2{font-family:"Patrick Hand",cursive;font-weight:400;font-size:32px;color:var(--pen);margin:0 0 4px}
+.merke .copy{background:var(--marker);color:var(--ink);display:inline-block;padding:4px 10px;border-radius:6px;font-weight:700;margin:0 0 12px}
+.merke .heft{font-family:"Patrick Hand",cursive;font-size:22px;line-height:1.45;border-left:3px solid var(--red);padding-left:14px}
+.merke .heft h3{font-family:"Patrick Hand",cursive;font-weight:400;color:var(--red);font-size:26px;margin:10px 0 2px}
+.merke .heft .box{border:2px solid var(--pen);border-radius:8px;padding:6px 12px;margin:6px 0;color:var(--pen)}
+.merke .heft svg{max-width:440px;margin:6px 0}
+.merke .heft table{border-collapse:collapse;font-size:20px;margin:6px 0}
+.merke .heft td,.merke .heft th{border:1px solid var(--line);padding:2px 10px}
+.merke .mbtn{margin-top:12px}
+/* Auswertung */
+.summary{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:20px;margin-top:18px}
+.summary h2{font-family:"Patrick Hand",cursive;font-weight:400;font-size:32px;line-height:1.1;color:var(--pen);margin:0 0 14px}
+.sumhead,.sumstats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:16px}
+.sumhead span,.sumstats span{display:block;font-size:13px;color:var(--muted)}
+.sumhead b{font-size:18px}
+.sumstats{gap:10px}
+.sumstats div{border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
+.sumstats div.warn{border-color:var(--red)}
+.sumstats b{font-size:26px}
+.tablewrap{overflow-x:auto;margin-bottom:14px}
+table.sum{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+table.sum th,table.sum td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.sum th{font-size:13px;color:var(--muted)}
+tr.okrow td:first-child{box-shadow:inset 4px 0 var(--green)}
+tr.errrow td:first-child{box-shadow:inset 4px 0 var(--red)}
+tr.eyerow td{background:var(--red-soft)}
+.eyecell{color:var(--red);font-weight:700}
+.restart{background:var(--red-soft);border:2px solid var(--red);border-radius:14px;padding:18px}
+.restart h2{color:var(--red)}
+.sumbtns{display:flex;flex-wrap:wrap;gap:10px}
+/* Figuren */
+.ray{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;fill:none}
+.rayx{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 5}
+.par{stroke:var(--par);stroke-width:3.4;stroke-linecap:round}
+.dimL{stroke:var(--muted);stroke-width:1.3}
+.dimL.unk{stroke:var(--pen);stroke-width:2}
+.dimT{font-family:"Patrick Hand",cursive;font-size:20px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.dimT.unk,.dimT.calc{fill:var(--pen)}
+.dimT.parT{fill:var(--par)}
+.dimT.parT.unk,.dimT.parT.calc{fill:var(--pen)}
+.ptd{fill:var(--ink)}
+.ptn{font-family:"Atkinson Hyperlegible",sans-serif;font-weight:700;font-size:17px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.pts{fill:var(--marker);stroke:var(--pen);stroke-width:2.5}
+.hitp{fill:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hitl{stroke:transparent;stroke-width:26;stroke-linecap:round;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.flash{animation:flash .6s}
+@keyframes flash{0%,100%{opacity:1}50%{opacity:.2}}
+.tri1{fill:var(--tri);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.tri2{fill:var(--img-soft);stroke:var(--img);stroke-width:2.5;stroke-linejoin:round}
+.side-hl{stroke:var(--pen);stroke-width:5;stroke-linecap:round}
+.arc{fill:none;stroke:var(--red);stroke-width:2}
+.arcf{fill:var(--red);opacity:.15}
+.lbl{font-family:"Patrick Hand",cursive;font-size:20px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.lbl.r{fill:var(--red)}.lbl.b{fill:var(--pen)}.lbl.i{fill:var(--img)}.lbl.m{fill:var(--muted);font-size:16px}
+.gridl{stroke:var(--grid);stroke-width:1}
+.gridL{stroke:var(--line);stroke-width:1}
+.gpt{fill:transparent;cursor:pointer}
+.gdot{fill:var(--muted);opacity:.25}
+.zdot{fill:var(--red)}
+.beam{stroke:var(--muted);stroke-width:1.4;stroke-dasharray:6 5}
+.cmark{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.help{stroke:var(--pen);stroke-width:2;stroke-dasharray:7 5}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.wline,.flash{animation:none}}
+@media print{.controls,.tasknav,.steps,#fsBar,#kpadToggle,#kpad{display:none!important}body{background:none}}
+.merke .heft .calc{color:var(--pen);font-size:24px}
+.merke .heft .ahs{background:var(--tri);border-radius:6px;padding:4px 10px;font-size:19px}
+.merke .heft p{margin:4px 0}
+
+.way .sg,.merke .heft .sg,.slots .sg,.card .sg,.eq .sg{text-decoration:none;position:relative;display:inline-block;line-height:1}
+.way .sg::before,.merke .heft .sg::before,.slots .sg::before,.card .sg::before,.eq .sg::before{content:'';position:absolute;left:0;right:0;top:0.02em;border-top:1.5px solid currentColor}
+
+.tri3{fill:#fde7d9;stroke:var(--par);stroke-width:2.5;stroke-linejoin:round}
+.merke .heft table{font-size:17px}
+
+.merke .heft svg.wide{max-width:560px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Kongruente Figuren</h1>
+    <p>Passen zwei Dreiecke oder Vierecke genau aufeinander? Vergleiche Seiten und Winkel.</p>
+  </header>
+  <div class="controls">
+    <div>
+      <span class="ctl-label">Niveau</span>
+      <div class="seg" id="level">
+        <button data-v="standard" aria-pressed="true">Standard</button>
+        <button data-v="ahs" aria-pressed="false">Standard AHS</button>
+      </div>
+    </div>
+    <div>
+      <label class="ctl-label" for="name">Dein Name</label>
+      <div class="namerow"><input id="name" class="namein" autocomplete="off" placeholder="Vor- und Nachname"><button class="next" id="nameOk">Los geht's</button></div>
+    </div>
+  </div>
+  <div class="tasknav" id="tasknav"></div>
+  <p class="score" id="score"></p>
+  <div id="main">
+    <div class="grid">
+      <div class="sheet">
+        <div id="taskText"></div>
+        <div id="fig"></div>
+        <p class="tapnote" id="tapnote" hidden></p>
+        <p class="way-title" id="wayTitle">✏️ Rechenweg – schreib ihn ins Heft</p>
+        <div class="way" id="way"></div>
+      </div>
+      <div>
+        <div class="steps" id="steps"></div>
+        <button class="skip" id="skipBtn" hidden>⏭ Aufgabe überspringen</button>
+        <div class="done" id="done" hidden><p id="doneText"></p><button class="next" id="nextBtn">Nächste Aufgabe →</button></div>
+      </div>
+    </div>
+  </div>
+  <section class="merke" id="merke" hidden>
+    <h2>📒 Merkhilfe</h2>
+    <div class="heft"><h3>Ähnlichkeit und Kongruenz</h3>
+<div class="box"><b>Ähnliche Figuren</b> (Zeichen ~) haben die <b>gleiche Form</b>. Sie können aber verschieden groß sein.<br>
+<b>Kongruente Figuren</b> (Zeichen ≅) haben die <b>gleiche Form und die gleiche Größe</b>. Sie passen genau aufeinander.<br>
+Kongruent ist also ein Sonderfall von ähnlich.</div>
+<h3>Einführungsbeispiel</h3>
+<p>Ein rechtwinkeliges Dreieck hat die Seiten a₁ = 2 cm und b₁ = 3 cm.<br>
+Wir vergrößern alle Seiten auf das <b>Doppelte</b> und auf das <b>Dreifache</b>.</p>
+<svg class="wide" viewBox="0 0 540 190" xmlns="http://www.w3.org/2000/svg" style="max-width:580px"><polygon points="99.0,160.0 36.0,118.0 36.0,160.0" class="tri1"/><path d="M45.0,160.0 L45.0,151.0 L36.0,151.0" class="ray" style="stroke-width:1.4"/><path d="M99.0,160.0 L84.0,150.0 A18 18 0 0 0 81.0,160.0 Z" class="arcf"/><path d="M84.0,150.0 A18 18 0 0 0 81.0,160.0" class="arc"/><path d="M36.0,118.0 L36.0,134.0 A16 16 0 0 0 49.3,126.9 Z" class="arcf"/><path d="M36.0,134.0 A16 16 0 0 0 49.3,126.9" class="arc"/><text x="28.0" y="172.0" text-anchor="middle" dominant-baseline="central" class="ptn">C₁</text><text x="105.0" y="172.0" text-anchor="middle" dominant-baseline="central" class="ptn">A₁</text><text x="32.0" y="106.0" text-anchor="middle" dominant-baseline="central" class="ptn">B₁</text><text x="20.0" y="139.0" text-anchor="middle" dominant-baseline="central" class="lbl b">a₁</text><text x="67.5" y="175.0" text-anchor="middle" dominant-baseline="central" class="lbl b">b₁</text><polygon points="270.0,160.0 144.0,76.0 144.0,160.0" class="tri2"/><path d="M153.0,160.0 L153.0,151.0 L144.0,151.0" class="ray" style="stroke-width:1.4"/><path d="M270.0,160.0 L255.0,150.0 A18 18 0 0 0 252.0,160.0 Z" class="arcf"/><path d="M255.0,150.0 A18 18 0 0 0 252.0,160.0" class="arc"/><path d="M144.0,76.0 L144.0,92.0 A16 16 0 0 0 157.3,84.9 Z" class="arcf"/><path d="M144.0,92.0 A16 16 0 0 0 157.3,84.9" class="arc"/><text x="136.0" y="172.0" text-anchor="middle" dominant-baseline="central" class="ptn">C₂</text><text x="276.0" y="172.0" text-anchor="middle" dominant-baseline="central" class="ptn">A₂</text><text x="140.0" y="64.0" text-anchor="middle" dominant-baseline="central" class="ptn">B₂</text><text x="128.0" y="118.0" text-anchor="middle" dominant-baseline="central" class="lbl b">a₂</text><text x="207.0" y="175.0" text-anchor="middle" dominant-baseline="central" class="lbl b">b₂</text><text x="196.9" y="133.1" text-anchor="middle" dominant-baseline="central" class="lbl m">k = 2</text><polygon points="504.0,160.0 315.0,34.0 315.0,160.0" class="tri3"/><path d="M324.0,160.0 L324.0,151.0 L315.0,151.0" class="ray" style="stroke-width:1.4"/><path d="M504.0,160.0 L489.0,150.0 A18 18 0 0 0 486.0,160.0 Z" class="arcf"/><path d="M489.0,150.0 A18 18 0 0 0 486.0,160.0" class="arc"/><path d="M315.0,34.0 L315.0,50.0 A16 16 0 0 0 328.3,42.9 Z" class="arcf"/><path d="M315.0,50.0 A16 16 0 0 0 328.3,42.9" class="arc"/><text x="307.0" y="172.0" text-anchor="middle" dominant-baseline="central" class="ptn">C₃</text><text x="510.0" y="172.0" text-anchor="middle" dominant-baseline="central" class="ptn">A₃</text><text x="311.0" y="22.0" text-anchor="middle" dominant-baseline="central" class="ptn">B₃</text><text x="299.0" y="97.0" text-anchor="middle" dominant-baseline="central" class="lbl b">a₃</text><text x="409.5" y="175.0" text-anchor="middle" dominant-baseline="central" class="lbl b">b₃</text><text x="394.4" y="119.7" text-anchor="middle" dominant-baseline="central" class="lbl m">k = 3</text></svg>
+<p>Legt man die drei Dreiecke übereinander, sieht man: Die Form bleibt gleich.</p>
+<svg viewBox="0 0 260 168" xmlns="http://www.w3.org/2000/svg" style="max-width:210px"><polygon points="211.0,145.0 40.0,31.0 40.0,145.0" class="tri3"/><text x="215.0" y="158.0" text-anchor="middle" dominant-baseline="central" class="ptn">A₃</text><text x="24.0" y="35.0" text-anchor="middle" dominant-baseline="central" class="ptn">B₃</text><polygon points="154.0,145.0 40.0,69.0 40.0,145.0" class="tri2"/><text x="158.0" y="158.0" text-anchor="middle" dominant-baseline="central" class="ptn">A₂</text><text x="24.0" y="73.0" text-anchor="middle" dominant-baseline="central" class="ptn">B₂</text><polygon points="97.0,145.0 40.0,107.0 40.0,145.0" class="tri1"/><text x="101.0" y="158.0" text-anchor="middle" dominant-baseline="central" class="ptn">A₁</text><text x="24.0" y="111.0" text-anchor="middle" dominant-baseline="central" class="ptn">B₁</text><text x="30.0" y="158.0" text-anchor="middle" dominant-baseline="central" class="ptn">C</text></svg>
+<table><tr><th></th><th>Dreieck 1 (Original)</th><th>Dreieck 2</th><th>Dreieck 3</th></tr>
+<tr><td><b>Streckungsfaktor k</b></td><td>–</td><td>k = 2</td><td>k = 3</td></tr>
+<tr><td>Winkel</td><td>α₁ = 34°, β₁ = 56°, γ₁ = 90°</td><td>α₂ = 34°, β₂ = 56°, γ₂ = 90°</td><td>α₃ = 34°, β₃ = 56°, γ₃ = 90°</td></tr>
+<tr><td>Seite a</td><td>a₁ = 2 cm</td><td>a₂ = 2 · 2 = 4 cm</td><td>a₃ = 3 · 2 = 6 cm</td></tr>
+<tr><td>Seite b</td><td>b₁ = 3 cm</td><td>b₂ = 2 · 3 = 6 cm</td><td>b₃ = 3 · 3 = 9 cm</td></tr>
+<tr><td>Seite c</td><td>c₁ = 3,6 cm</td><td>c₂ = 2 · 3,6 = 7,2 cm</td><td>c₃ = 3 · 3,6 = 10,8 cm</td></tr>
+<tr><td>Fläche A = a · b : 2</td><td>A₁ = 2 · 3 : 2 = 3 cm²</td><td>A₂ = 4 · 6 : 2 = 12 cm²</td><td>A₃ = 6 · 9 : 2 = 27 cm²</td></tr></table>
+<h3>Das merke ich mir</h3>
+<p><b>1. Winkel:</b> Ähnliche Figuren haben gleich große Winkel.</p>
+<p><b>2. Seiten:</b> Alle Seiten werden mit derselben Zahl multipliziert. Diese Zahl heißt <b>Streckungsfaktor k</b>.</p>
+<div class="box">Bildseite = k · Originalseite &nbsp;&nbsp;&nbsp; k = Bildseite : Originalseite<br>
+Beispiel: k = a₂ : a₁ = 4 : 2 = 2</div>
+<p>k größer als 1 → die Figur wird <b>größer</b> · k kleiner als 1 → die Figur wird <b>kleiner</b> · k = 1 → gleich groß, also <b>kongruent</b></p>
+<p><b>3. Fläche:</b> Die Fläche wird mit k · k multipliziert.<br>k = 2 → 2 · 2 = 4-mal so groß (12 = 4 · 3) · k = 3 → 3 · 3 = 9-mal so groß (27 = 9 · 3)</p>
+<h3>Sind zwei Figuren kongruent?</h3>
+<p>Vergleiche alle Seiten <b>und</b> alle Winkel. Stimmt alles überein, sind die Figuren kongruent – auch wenn eine Figur gedreht oder umgeklappt ist.</p>
+<div class="box">⚠️ Ein Quadrat und eine Raute mit gleicher Seitenlänge sind <b>nicht</b> kongruent: Die Seiten sind gleich, aber die Winkel nicht.</div></div>
+  </section>
+  <section class="summary" id="summary" hidden></section>
+</div>
+<script>
+/* ---------- Zeichenhilfen ---------- */
+const V={add:(a,b)=>[a[0]+b[0],a[1]+b[1]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1]],mul:(a,k)=>[a[0]*k,a[1]*k],
+  len:a=>Math.hypot(a[0],a[1]),norm:a=>{const l=Math.hypot(a[0],a[1])||1;return[a[0]/l,a[1]/l];},perp:a=>[-a[1],a[0]],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1],mid:(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],
+  dir:deg=>[Math.cos(deg*Math.PI/180),-Math.sin(deg*Math.PI/180)],
+  rot:(a,deg)=>{const r=-deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return[a[0]*c-a[1]*s,a[0]*s+a[1]*c];},
+  lerp:(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]};
+const P2=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
+const G={
+  svg:(inner,w=520,h=340,label='Zeichnung')=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inner}</svg>`,
+  line:(p,q,cls='ray',extra='')=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" class="${cls}" ${extra}/>`,
+  text:(p,s,cls='lbl',anchor='middle')=>`<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" text-anchor="${anchor}" dominant-baseline="central" class="${cls}">${s}</text>`,
+  dot:(p,r=4,cls='ptd')=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" class="${cls}"/>`,
+  poly:(pts,cls)=>`<polygon points="${pts.map(P2).join(' ')}" class="${cls}"/>`,
+  hitPt:(p,id,r=19)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" class="hitp" data-hit="${id}"/>`,
+  hitLine:(p,q,id)=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" class="hitl" data-hit="${id}"/>`,
+  /* Maßlinie neben der Strecke pq, um off Pixel in Richtung n verschoben */
+  dim(p,q,n,off,txt,cls=''){
+    const a=V.add(p,V.mul(n,off)),b=V.add(q,V.mul(n,off)),t1=V.mul(n,5);
+    const tp=V.add(V.mid(a,b),V.mul(n,15));
+    return G.line(a,b,'dimL '+cls)+G.line(V.sub(a,t1),V.add(a,t1),'dimL '+cls)+G.line(V.sub(b,t1),V.add(b,t1),'dimL '+cls)+G.text(tp,txt,'dimT '+cls);
+  },
+  /* Winkelbogen bei C zwischen CA und CB */
+  arc(C,A,B,r=26,cls='arc',label='',lcls='lbl r'){
+    const u1=V.norm(V.sub(A,C)),u2=V.norm(V.sub(B,C)),p1=V.add(C,V.mul(u1,r)),p2=V.add(C,V.mul(u2,r));
+    const cr=u1[0]*u2[1]-u1[1]*u2[0],sw=cr>0?1:0,bis=V.norm(V.add(u1,u2));
+    const path=`<path d="M${P2(C)} L${P2(p1)} A${r} ${r} 0 0 ${sw} ${P2(p2)} Z" class="arcf"/><path d="M${P2(p1)} A${r} ${r} 0 0 ${sw} ${P2(p2)}" class="${cls}"/>`;
+    return path+(label?G.text(V.add(C,V.mul(bis,r+10+label.length*4.2)),label,lcls):'');
+  },
+  /* Punkte in den Rahmen einpassen */
+  fit(pts,W=520,H=340,pad=44){
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const s=Math.min((W-2*pad)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1)),ox=(W-(x1-x0)*s)/2-x0*s,oy=(H-(y1-y0)*s)/2-y0*s;
+    const m=p=>[p[0]*s+ox,p[1]*s+oy];m.s=s;return m;
+  }
+};
+
+/* ---------- Dreiecke zeichnen ---------- */
+const deg=r=>r*180/Math.PI,rad=d=>d*Math.PI/180;
+function triFromSides(a,b,c){const x=(b*b+c*c-a*a)/(2*c),y=Math.sqrt(Math.max(0,b*b-x*x));
+  const al=deg(Math.acos((b*b+c*c-a*a)/(2*b*c))),be=deg(Math.acos((a*a+c*c-b*b)/(2*a*c)));
+  return {a,b,c,al,be,ga:180-al-be,P:{A:[0,0],B:[c,0],C:[x,y]}};}
+const triOk=(a,b,c)=>a+b>c+0.3&&a+c>b+0.3&&b+c>a+0.3;
+/* Punkte (math. Koordinaten) drehen/spiegeln und in ein Kästchen [x0,y0,w,h] des Bildschirms einpassen */
+function placeTri(P,rot,mirror,box){
+  const pts={};for(const k in P){let [x,y]=P[k];if(mirror)x=-x;const r=rad(rot);pts[k]=[x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r)];}
+  const xs=Object.values(pts).map(p=>p[0]),ys=Object.values(pts).map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const s=box.s||Math.min(box[2]/(x1-x0),box[3]/(y1-y0));
+  const ox=box[0]+(box[2]-(x1-x0)*s)/2,oy=box[1]+(box[3]-(y1-y0)*s)/2;
+  const out={};for(const k in pts)out[k]=[ox+(pts[k][0]-x0)*s,oy+(y1-pts[k][1])*s];out._s=s;return out;}
+/* Dreieck mit Beschriftung: names {A:'A',B:'B',C:'C'}, sides {AB:'5 cm'}, angles {A:'40°'}, hl:[…] */
+function drawTri(S,o={}){
+  const K=['A','B','C'],cen=V.mul(V.add(V.add(S.A,S.B),S.C),1/3);let s=G.poly(K.map(k=>S[k]),o.cls||'tri1');
+  (o.hl||[]).forEach(e=>{s+=G.line(S[e[0]],S[e[1]],'side-hl');});
+  for(const e in (o.sides||{})){const p=S[e[0]],q=S[e[1]],m=V.mid(p,q);let n=V.norm(V.perp(V.sub(q,p)));if(V.dot(n,V.sub(m,cen))<0)n=V.mul(n,-1);
+    s+=G.text(V.add(m,V.mul(n,o.sideOff||16)),o.sides[e],'lbl '+(o.scls||'b'));}
+  for(const k in (o.angles||{})){const others=K.filter(x=>x!==k);s+=G.arc(S[k],S[others[0]],S[others[1]],o.r||24,'arc',o.angles[k],'lbl r');}
+  const nm=o.names||{A:'A',B:'B',C:'C'};
+  K.forEach(k=>{const d=V.norm(V.sub(S[k],cen));s+=G.dot(S[k],3.5)+G.text(V.add(S[k],V.mul(d,17)),nm[k],'ptn');});
+  return s;}
+
+/* ================= Kongruente Figuren erkennen ================= */
+function retryK(fn){for(let i=0;i<3000;i++){const r=fn();if(r)return r;}return null;}
+const JN=['Ja, kongruent','Nein, nicht kongruent'];
+/* Vieleck zeichnen: S = {A:[x,y],…}, keys in Reihenfolge */
+function drawPoly(S,keys,o={}){
+  const cen=V.mul(keys.reduce((a,k)=>V.add(a,S[k]),[0,0]),1/keys.length);let s=G.poly(keys.map(k=>S[k]),o.cls||'tri1');
+  for(const e in (o.sides||{})){const [p0,p1]=e.split('-');const p=S[p0],q=S[p1],m=V.mid(p,q);let n=V.norm(V.perp(V.sub(q,p)));if(V.dot(n,V.sub(m,cen))<0)n=V.mul(n,-1);
+    s+=G.text(V.add(m,V.mul(n,15)),o.sides[e],'lbl '+(o.scls||'b'));}
+  for(const k in (o.angles||{})){const i=keys.indexOf(k),a=keys[(i+keys.length-1)%keys.length],b=keys[(i+1)%keys.length];s+=G.arc(S[k],S[a],S[b],o.r||22,'arc',o.angles[k],'lbl r');}
+  const nm=o.names||{};keys.forEach(k=>{const d=V.norm(V.sub(S[k],cen));s+=G.dot(S[k],3.5)+G.text(V.add(S[k],V.mul(d,16)),nm[k]||k,'ptn');});
+  return s;}
+const ang=(S,k,keys)=>{const i=keys.indexOf(k),a=S[keys[(i+keys.length-1)%keys.length]],b=S[keys[(i+1)%keys.length]],u=V.norm(V.sub(a,S[k])),v=V.norm(V.sub(b,S[k]));return Math.round(Math.acos(Math.max(-1,Math.min(1,V.dot(u,v))))*180/Math.PI);};
+const cm=x=>f(x)+' cm';
+function niceTri(){return retryK(()=>{const a=3+rnd(6),b=3+rnd(6),c=4+rnd(5);if(!triOk(a,b,c)||a===b||b===c||a===c)return null;const T=triFromSides(a,b,c);
+  if(Math.min(T.al,T.be,T.ga)<28||Math.max(T.al,T.be,T.ga)>115)return null;return T;});}
+const B1=[36,50,190,210],B2=[306,50,180,210];
+
+/* 1: Zwei Dreiecke mit Seitenlängen */
+function triPair(){
+  const T=niceTri(),same=Math.random()<.55;let T2=T,chg=null;
+  if(!same){T2=retryK(()=>{const k=pick(['a','b','c']),d=pick([-1,1]);const s={a:T.a,b:T.b,c:T.c};s[k]+=d;if(!triOk(s.a,s.b,s.c))return null;if(new Set([s.a,s.b,s.c]).size<3)return null;chg=k;return triFromSides(s.a,s.b,s.c);});}
+  const nm2=shuffle(['D','E','F']),map={A:nm2[0],B:nm2[1],C:nm2[2]};
+  const S1=placeTri(T.P,rnd(30)-15,false,B1),S2=placeTri(T2.P,40+rnd(280),Math.random()<.5,B2);
+  const side2={BC:T2.a,CA:T2.b,AB:T2.c},odd={a:'BC',b:'CA',c:'AB'}[chg];
+  const sname=e=>map[e[0]]+map[e[1]];
+  const steps=[{type:'choice',title:'Kongruent?',prompt:'Passen die Dreiecke genau aufeinander?',options:JN,correct:same?0:1,wrongMsg:'Vergleiche die Seitenlängen genau.'}];
+  if(same)steps.push({type:'choice',title:'Welcher Punkt passt?',prompt:'Welcher Punkt von Dreieck 2 liegt auf A, wenn man die Dreiecke aufeinanderlegt?',options:['D','E','F'],correct:['D','E','F'].indexOf(map.A),big:true});
+  else steps.push({type:'choice',title:'Was passt nicht?',prompt:'Welche Seite von Dreieck 2 hat kein Gegenstück in Dreieck 1?',options:['BC','CA','AB'].map(e=>sg(sname(e))),correct:['BC','CA','AB'].indexOf(odd)});
+  return {title:'Zwei Dreiecke',icon:'🔺',noWay:true,text:'Vergleiche die beiden Dreiecke.',
+    fig:()=>G.svg(drawTri(S1,{sides:{BC:cm(T.a),CA:cm(T.b),AB:cm(T.c)}})+drawTri(S2,{cls:'tri2',names:map,scls:'i',sides:{BC:cm(side2.BC),CA:cm(side2.CA),AB:cm(side2.AB)}}),520,320,'Zwei Dreiecke'),
+    steps,answer:()=>same?'kongruent':'nicht kongruent'};}
+
+/* 2: Vierecke mit Seiten und Winkeln */
+function para(a,b,al){const r=al*Math.PI/180,D=[b*Math.cos(r),b*Math.sin(r)];return {A:[0,0],B:[a,0],C:[a+D[0],D[1]],D};}
+function quadPair(){
+  const kind=pick(['rectSame','squareRhombus','rectPara','rectDiff','paraSame','paraAngle']);
+  const a=3+rnd(4),b=kind==='squareRhombus'?a:retryK(()=>{const x=2+rnd(4);return x!==a?x:null;});
+  const al=pick([60,65,70,75,110,115]);let P1,P2,same,why;
+  switch(kind){
+    case 'rectSame':P1=para(a,b,90);P2=para(a,b,90);same=true;break;
+    case 'squareRhombus':P1=para(a,a,90);P2=para(a,a,al);same=false;why=1;break;
+    case 'rectPara':P1=para(a,b,90);P2=para(a,b,al);same=false;why=1;break;
+    case 'rectDiff':P1=para(a,b,90);P2=para(a,b+1,90);same=false;why=0;break;
+    case 'paraSame':P1=para(a,b,al);P2=para(a,b,al);same=true;break;
+    case 'paraAngle':P1=para(a,b,al);P2=para(a,b,al+pick([-10,10]));same=false;why=1;break;}
+  if(Math.random()<.5){const t=P1;P1=P2;P2=t;}
+  const K=['A','B','C','D'],nm2={A:'E',B:'F',C:'G',D:'H'};
+  const rot2=pick([90,180,270,135,45]),mir=Math.random()<.4;
+  const S1=placeTri(P1,rnd(20)-10,false,B1),S2=placeTri(P2,rot2,mir,B2);
+  const lab=(P,S,names)=>{const L={};K.forEach((k,i)=>{const n=K[(i+1)%4];L[k+'-'+n]=cm(R(V.len(V.sub(P[n],P[k])),1));});return L;};
+  const angs=(S)=>({A:ang(S,'A',K)+'°',B:ang(S,'B',K)+'°'});
+  const steps=[{type:'choice',title:'Kongruent?',prompt:'Passen die Vierecke genau aufeinander?',options:JN,correct:same?0:1,wrongMsg:'Vergleiche Seiten <b>und</b> Winkel.'}];
+  if(!same)steps.push({type:'choice',title:'Was ist verschieden?',prompt:'Woran erkennst du es?',options:['an den Seitenlängen','an den Winkeln'],correct:why});
+  return {title:'Zwei Vierecke',icon:'⬛',noWay:true,text:'Vergleiche die beiden Vierecke.',
+    fig:()=>G.svg(drawPoly(S1,K,{sides:lab(P1),angles:angs(S1)})+drawPoly(S2,K,{cls:'tri2',scls:'i',names:nm2,sides:lab(P2),angles:angs(S2)}),520,320,'Zwei Vierecke'),
+    steps,answer:()=>same?'kongruent':'nicht kongruent'};}
+
+/* 3: Figuren im Kästchenraster */
+const KG=20,KO=14;const kp=(x,y)=>[KO+x*KG,KO+(12-y)*KG];
+function gridShape(){return retryK(()=>{const n=pick([3,4]),pts=[];
+  if(n===3){for(let i=0;i<3;i++)pts.push([rnd(6),rnd(6)]);}
+  else{const w=2+rnd(4),h=2+rnd(3),s=rnd(3)-1;pts.push([0,0],[w,0],[w+s+rnd(2),h],[s,h]);}
+  const ar=Math.abs(pts.reduce((a,p,i)=>{const q=pts[(i+1)%pts.length];return a+p[0]*q[1]-q[0]*p[1];},0))/2;if(ar<3)return null;
+  const L=pts.map((p,i)=>{const q=pts[(i+1)%pts.length];return Math.hypot(q[0]-p[0],q[1]-p[1]);});if(new Set(L.map(x=>R(x,3))).size<pts.length&&n===3)return null;
+  return pts;});}
+const normG=a=>{const mx=Math.min(...a.map(p=>p[0])),my=Math.min(...a.map(p=>p[1]));return a.map(([x,y])=>[x-mx,y-my]);};
+const keyG=a=>normG(a).map(p=>p.join(',')).sort().join(';');
+const rotG=(a,k)=>{let q=a.map(p=>[...p]);for(let i=0;i<k;i++)q=q.map(([x,y])=>[y,-x]);return q;};
+const mirG=a=>a.map(([x,y])=>[-x,y]);
+function sig(a){const L=a.map((p,i)=>{const q=a[(i+1)%a.length];return R(Math.hypot(q[0]-p[0],q[1]-p[1]),3);});return [...L].sort().join(',')+'|'+L.length;}
+function gridPair(){
+  const same=Math.random()<.55;let pts,tf,q;
+  for(let g=0;g<500;g++){pts=gridShape();tf=pick(['schieben','drehen','spiegeln']);
+    q=tf==='drehen'?rotG(pts,1):tf==='spiegeln'?mirG(pts):pts.map(p=>[...p]);
+    const rots=[0,1,2,3].map(k=>keyG(rotG(pts,k))),mirs=[0,1,2,3].map(k=>keyG(rotG(mirG(pts),k)));
+    if(tf==='spiegeln'&&rots.includes(keyG(q)))continue;      /* symmetrisch: Spiegeln = Drehen/Schieben */
+    if(tf==='drehen'&&(keyG(q)===rots[0]||mirs.includes(keyG(q))))continue;
+    if(!same){const i=rnd(q.length);q[i]=[q[i][0]+pick([-1,1]),q[i][1]+pick([0,1])];
+      const ar=Math.abs(q.reduce((a,p,i)=>{const r=q[(i+1)%q.length];return a+p[0]*r[1]-r[0]*p[1];},0))/2;if(ar<2||sig(q)===sig(pts))continue;}
+    break;}
+  const norm=normG;
+  const A=norm(pts),dyB=1+rnd(3),dyA=2+rnd(3),Bq=norm(q).map(([x,y])=>[x+12,y+dyB]),A2=A.map(([x,y])=>[x+1,y+dyA]);
+  const nm1=A.length===3?['A','B','C']:['A','B','C','D'],nm2=A.length===3?['D','E','F']:['E','F','G','H'];
+  let s='';for(let x=0;x<=24;x++)s+=G.line(kp(x,0),kp(x,12),'gridL');for(let y=0;y<=12;y++)s+=G.line(kp(0,y),kp(24,y),'gridL');
+  s+=G.poly(A2.map(p=>kp(...p)),'tri1')+G.poly(Bq.map(p=>kp(...p)),'tri2');
+  const lab=(P,nm,cls)=>{const c=V.mul(P.reduce((a,p)=>V.add(a,kp(...p)),[0,0]),1/P.length);return P.map((p,i)=>G.text(V.add(kp(...p),V.mul(V.norm(V.sub(kp(...p),c)),13)),nm[i],cls)).join('');};
+  s+=lab(A2,nm1,'ptn')+lab(Bq,nm2,'ptn');
+  const steps=[{type:'choice',title:'Kongruent?',prompt:'Zähle die Kästchen. Passen die Figuren genau aufeinander?',options:JN,correct:same?0:1}];
+  if(same)steps.push({type:'choice',title:'Wie wurde bewegt?',prompt:'Wie kommt Figur 1 auf Figur 2? (Am besten Transparentpapier!)',options:['nur verschoben','gedreht','umgeklappt (gespiegelt)'],correct:['schieben','drehen','spiegeln'].indexOf(tf),
+    hints:{}});
+  return {title:'Figuren im Kästchenraster',icon:'🔲',noWay:true,text:'Vergleiche die beiden Figuren.',fig:()=>G.svg(s,KO*2+24*KG,KO*2+12*KG,'Kästchenraster'),
+    steps,answer:()=>same?'kongruent ('+({schieben:'verschoben',drehen:'gedreht',spiegeln:'gespiegelt'})[tf]+')':'nicht kongruent'};}
+
+/* 4: Kongruente Figuren – fehlende Seite und fehlenden Winkel ablesen */
+function missingTask(){
+  const tri=Math.random()<.55;let P,K,nm;
+  if(tri){const T=niceTri();P=T.P;K=['A','B','C'];}else{const a=3+rnd(4),b=2+rnd(3),al=pick([60,70,75,110,120]);P=para(a,b,al);K=['A','B','C','D'];}
+  nm=tri?{A:'D',B:'E',C:'F'}:{A:'E',B:'F',C:'G',D:'H'};
+  const S1=placeTri(P,rnd(20)-10,false,B1),S2=placeTri(P,60+rnd(240),Math.random()<.5,B2);
+  const sideL=(i)=>R(V.len(V.sub(P[K[(i+1)%K.length]],P[K[i]])),1);
+  const L={};K.forEach((k,i)=>{L[k+'-'+K[(i+1)%K.length]]=cm(sideL(i));});
+  const angA={};K.forEach(k=>{angA[k]=ang(S1,k,K);});
+  let si=rnd(K.length),ai=K[rnd(K.length)];
+  if(!tri){while(si>=2)si=rnd(2);} /* Parallelogramm: Seiten paarweise gleich */
+  const se=K[si]+'-'+K[(si+1)%K.length];
+  const L2={[se]:'x'},A2={[ai]:'y'};
+  return {title:'Kongruente Figuren',icon:'🔁',noWay:true,text:'Die beiden Figuren sind kongruent. Bestimme x und y.',
+    fig:()=>G.svg(drawPoly(S1,K,{sides:L,angles:Object.fromEntries(K.slice(0,tri?3:2).map(k=>[k,angA[k]+'°']))})+drawPoly(S2,K,{cls:'tri2',scls:'i',names:nm,sides:L2,angles:A2}),520,320,'Zwei kongruente Figuren'),
+    steps:[{type:'num',title:'x und y',prompt:'Lege die Figuren in Gedanken aufeinander.',rows:[['x =',{ans:sideL(si),tol:0.051},'cm'],['y =',{ans:tri||!['C','D'].includes(ai)?angA[ai]:angA[ai],tol:1.01},'°']]}],
+    answer:()=>`x = ${f(sideL(si))} cm, y = ${angA[ai]}°`};}
+
+/* 5 (AHS): Winkel ausrechnen, dann vergleichen */
+function angleTask(){
+  const T=niceTri(),A=Math.round(T.al),B=Math.round(T.be),C=180-A-B,same=Math.random()<.55;
+  const C2=same?C:C+pick([-8,8]);const Bb=180-A-C2;
+  const S1=placeTri(T.P,rnd(20)-10,false,B1);const T2=(()=>{const c=T.c,a2=A*Math.PI/180,b2=Bb*Math.PI/180,g2=C2*Math.PI/180;return triFromSides(c*Math.sin(a2)/Math.sin(g2),c*Math.sin(b2)/Math.sin(g2),c);})();
+  const S2=placeTri(T2.P,90+rnd(180),Math.random()<.5,[290,40,210,230]);
+  return {title:'Erst rechnen, dann vergleichen',icon:'📐',
+    text:'Vergleiche die beiden Dreiecke. Rechne zuerst den fehlenden Winkel aus.',
+    fig:()=>G.svg(drawTri(S1,{sides:{AB:cm(T.c)},angles:{A:A+'°',B:B+'°'}})+drawTri(S2,{cls:'tri2',scls:'i',names:{A:'D',B:'E',C:'F'},sides:{AB:cm(T.c)},angles:{A:A+'°',C:C2+'°'}}),520,320,'Zwei Dreiecke'),
+    steps:[calcStep('Fehlender Winkel','Winkel bei E',[180,A,C2],['−','−'],Bb,'°',{prompt:'Winkelsumme im Dreieck: 180°'}),
+      {type:'choice',title:'Kongruent?',prompt:'Vergleiche jetzt beide Dreiecke.',options:JN,correct:same?0:1}],
+    answer:()=>same?'kongruent':'nicht kongruent'};}
+const TOPIC={id:'kongruenz',ver:2,short:'Kongruente Figuren',round:6,
+  gens:{standard:[triPair,quadPair,gridPair,missingTask],ahs:[triPair,quadPair,gridPair,missingTask,angleTask]}};
+
+/* ================= Geometrie-Übungen: gemeinsame Grundlage =================
+   Jede Übung definiert vorher ein Objekt TOPIC = {id, ver, round, merke, gens:{standard:[...], ahs:[...]}}
+   Jeder Generator liefert eine Aufgabe {title, text, fig(t), steps:[...], answer(t)}            */
+const $=s=>document.querySelector(s);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const R=(x,d=2)=>Math.round((x+(x>=0?1:-1)*1e-9)*10**d)/10**d;
+const f=(x,d=2)=>String(R(x,d)).replace('.',',').replace('-','−');
+const isNice=(x,d=2)=>Math.abs(R(x,d)-x)<1e-7;
+const rr=(a,b,st)=>R(a+rnd(Math.round((b-a)/st)+1)*st,3);
+function parseNum(s){s=String(s).trim().replace(/\s/g,'').replace(/,/g,'.').replace(/−/g,'-');if(s==='')return NaN;
+  const m=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(m)return +m[1]/+m[2];return /^-?\d*\.?\d+$/.test(s)?Number(s):NaN;}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+const sg=n=>`<span class="sg">${n}</span>`;           /* Streckenname mit Strich darüber */
+function near(v,ans,tol){if(tol==null)tol=isNice(ans,3)?1e-6:0.0051;return Math.abs(v-ans)<=tol+1e-9;}
+function fsHash(s){let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function fsSeeded(seed){let a=fsHash(seed);return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+const ROUND=TOPIC.round||6;
+const state={level:'standard',nameLocked:false,cur:0,tasks:[],merkeShown:false,merkeOk:false};
+let task=null;
+
+/* ---------- Runde ---------- */
+function newRound(){
+  const gens=TOPIC.gens[state.level];let list=[];
+  while(list.length<ROUND)list.push(...shuffle(gens));
+  list=list.slice(0,ROUND);
+  for(let i=1;i<list.length;i++)if(list[i]===list[i-1]){const j=list.findIndex((g,k)=>k>i&&g!==list[i]&&g!==list[i-1]);if(j>0)[list[i],list[j]]=[list[j],list[i]];}
+  state.tasks=list.map((g,i)=>initTask(g,Math.floor(Math.random()*1e9),i));
+  state.cur=0;$('#summary').hidden=true;$('#summary').innerHTML='';$('#main').hidden=false;
+  showTask(0);
+}
+function genTask(g,seed,i){const o=Math.random;Math.random=fsSeeded('task'+seed);try{return g(state.level,i);}finally{Math.random=o;}}
+function initTask(g,seed,i){const t=genTask(g,seed,i);t._gen=g;t._seed=seed;return Object.assign(t,{status:'open',errors:0,shown:0,shownSteps:[],errSteps:new Set(),ms:0,
+    stepIdx:0,flags:t.flags||{},sel:[],way:[],wasSkipped:false,answerText:''});}
+
+/* ---------- Navigation ---------- */
+function renderNav(){
+  const nav=$('#tasknav');
+  nav.innerHTML=state.tasks.map((t,i)=>`<button class="tnav ${t.status==='solved'?'solved':''} ${t.status==='skipped'?'skipped':''} ${i===state.cur?'cur':''} ${t.shown?'eye':''}" data-i="${i}" ${state.nameLocked?'':'disabled'}>${i+1}</button>`).join('')+
+    (state.nameLocked?'<button class="tnav merk" id="navMerke">📒 Merkhilfe</button>':'');
+  nav.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>showTask(+b.dataset.i));
+  const m=$('#navMerke');if(m)m.onclick=()=>{const mm=$('#merke');mm.hidden=!mm.hidden;if(!mm.hidden)mm.scrollIntoView({behavior:'smooth'});};
+  const solved=state.tasks.filter(t=>t.status==='solved').length;
+  $('#score').textContent=state.nameLocked?`Aufgabe ${state.cur+1} von ${state.tasks.length} · gelöst: ${solved}`:'';
+}
+function showTask(i){
+  state.cur=i;task=state.tasks[i];renderNav();
+  $('#taskText').innerHTML=`<p class="ttitle">${task.icon?task.icon+' ':''}Beispiel ${i+1}: ${task.title}</p><div class="story">${task.text}</div>`;
+  renderFig();renderWay();renderSteps();
+  $('#skipBtn').hidden=!state.nameLocked||task.status==='solved';
+  const d=$('#done');
+  if(task.status==='solved'){d.hidden=false;$('#doneText').innerHTML='✓ '+(task.answerText||'Gelöst!');setNext();}else d.hidden=true;
+}
+function nextOpen(){const L=state.tasks;for(let k=1;k<=L.length;k++){const j=(state.cur+k)%L.length;if(L[j].status!=='solved')return j;}return -1;}
+function setNext(){const j=nextOpen(),b=$('#nextBtn');b.textContent=j>=0?'Nächste Aufgabe →':'Zur Auswertung →';
+  b.disabled=false;}
+
+/* ---------- Figur ---------- */
+function renderFig(){
+  const el=$('#fig');el.innerHTML=task.fig?task.fig(task):'';
+  const st=task.steps[task.stepIdx];
+  el.classList.toggle('tapping',!!(state.nameLocked&&st&&st.type==='tap'&&task.status!=='solved'));
+  const n=$('#tapnote');n.hidden=!el.classList.contains('tapping');if(!n.hidden)n.textContent=st.tapnote||'👆 Tippe in der Zeichnung.';
+}
+$('#fig').addEventListener('click',e=>{
+  const h=e.target.closest('[data-hit]');if(!h||!state.nameLocked||!task||task.status==='solved')return;
+  const st=task.steps[task.stepIdx];if(!st||st.type!=='tap')return;
+  const id=h.dataset.hit,card=document.querySelector('.step.cur');
+  if(st.targets.includes(id)&&!task.sel.includes(id)){
+    if(st.ordered&&st.targets[task.sel.length]!==id){fail(st,card,st.orderMsg||'Die Reihenfolge stimmt nicht.');return;}
+    task.sel.push(id);renderFig();
+    if(st.targets.every(x=>task.sel.includes(x)))complete(st,false);
+    else{const fb=card.querySelector('.fb');fb.className='fb ok';fb.textContent=st.partMsg?st.partMsg(task.sel):'✓ Richtig! Weiter so.';}
+  }else if(task.sel.includes(id)){return;}
+  else{h.classList.add('flash');setTimeout(()=>h.classList.remove('flash'),700);fail(st,card,st.wrongMsg?st.wrongMsg(id):'Das passt nicht. Schau genau hin!');}
+});
+
+/* ---------- Rechenweg wie im Heft ---------- */
+function addWay(lines){if(!lines)return;(Array.isArray(lines)?lines:[lines]).forEach(l=>{if(typeof l==='string')l={html:l};task.way.push(Object.assign({col:'main'},l));});}
+function renderWay(){
+  const w=$('#way'),W=task.way;
+  if(task.noWay){$('#wayTitle').hidden=true;w.hidden=true;return;}$('#wayTitle').hidden=false;w.hidden=false;
+  const side=W.filter(l=>l.col==='side');w.classList.toggle('two',side.length>0);
+  const line=l=>`<div class="wline ${l.final?'final':''}">${l.final?'<span class="u">'+l.html+'</span>':l.html}</div>`;
+  const main=W.filter(l=>l.col==='main').map(line).join('');
+  if(!W.length){w.innerHTML='<div class="empty">Hier entsteht dein Rechenweg – schreib ihn ins Heft mit.</div>';return;}
+  w.innerHTML=side.length?`<div class="col"><h4>Hauptrechnung</h4>${main}</div><div class="col side"><h4>Nebenrechnung</h4>${side.map(line).join('')}</div>`:`<div class="col">${main}</div>`;
+}
+
+/* ---------- Schritte ---------- */
+function renderSteps(){
+  const box=$('#steps');box.innerHTML='';
+  if(!state.nameLocked){box.innerHTML='<div class="wait">✏️ Gib oben deinen Namen ein und tippe auf „Los geht\'s“.</div>';return;}
+  task.steps.forEach((st,j)=>{
+    if(j>task.stepIdx)return;
+    const card=document.createElement('div');
+    if(j<task.stepIdx||task.status==='solved'&&st.done){
+      card.className='step solved';
+      card.innerHTML=`<div class="step-head"><span class="num">${j+1}</span><h3>${st.title}</h3>${st.viaSol?'<span class="eyetag">Lösung angesehen</span>':''}</div><div class="sbody">${st.sum||''}</div>`;
+      box.appendChild(card);return;}
+    if(task.status==='solved')return;
+    card.className='step cur';
+    card.innerHTML=`<div class="step-head"><span class="num">${j+1}</span><h3>${st.title}</h3></div>${st.prompt?'<p>'+st.prompt+'</p>':''}<div class="body"></div><div class="fb"></div><button class="link solbtn" hidden>Lösung anzeigen</button>`;
+    box.appendChild(card);
+    if(st.prep&&!st._prepped){st.prep(task);st._prepped=true;}
+    TYPES[st.type].render(st,card.querySelector('.body'),card);
+    card.querySelector('.solbtn').onclick=()=>{TYPES[st.type].solve(st,card);complete(st,true);};
+    if(st.wrong>=2)card.querySelector('.solbtn').hidden=false;
+  });
+  const inp=box.querySelector('.step.cur input:not(:disabled)');if(inp&&task.stepIdx>0)setTimeout(()=>inp.focus({preventScroll:true}),30);
+}
+function fail(st,card,msg){
+  task.errors++;task.errSteps.add(task.stepIdx+1);st.wrong=(st.wrong||0)+1;
+  const fb=card.querySelector('.fb');fb.className='fb bad';fb.innerHTML=msg||'Leider nicht richtig. Versuch es noch einmal!';
+  if(st.wrong>=2)card.querySelector('.solbtn').hidden=false;
+  if(window.FS_SAVE)FS_SAVE();
+}
+function hint(card,msg){const fb=card.querySelector('.fb');fb.className='fb info';fb.innerHTML=msg;}
+function complete(st,viaSol){
+  st.done=true;st.viaSol=viaSol;
+  if(viaSol){task.shown++;task.shownSteps.push(task.stepIdx+1);}
+  if(!st.sum)st.sum=TYPES[st.type].sum(st);
+  const ins=st.after?st.after(task):null;
+  if(st.way)addWay(typeof st.way==='function'?st.way(task):st.way);
+  if(Array.isArray(ins)&&ins.length)task.steps.splice(task.stepIdx+1,0,...ins);
+  task.sel=[];task.stepIdx++;
+  if(task.stepIdx>=task.steps.length)finishTask();
+  renderFig();renderWay();renderSteps();renderNav();
+  if(window.FS_SAVE)FS_SAVE();
+}
+/* 2 oder mehr Fehler oder Lösung angesehen → genau dieselbe Aufgabe am Schluss noch einmal */
+function makeRepeat(i){const o=state.tasks[i];const t=initTask(o._gen,o._seed,i);t.repOf=i;t.title='🔁 Wiederholung: '+o.title;state.tasks.push(t);return t;}
+function finishTask(){
+  if((task.errors>=2||task.shown>0)&&task.repOf==null&&!state.tasks.some(x=>x.repOf===state.cur)){makeRepeat(state.cur);task.repAdded=true;}
+  task.status='solved';task.answerText=task.answer?task.answer(task):'Gelöst!';
+  $('#done').hidden=false;$('#skipBtn').hidden=true;
+  let msg='✓ '+task.answerText+(task.repAdded?'<br><b>🔁 Diese Aufgabe kommt am Schluss noch einmal.</b>':'');
+$('#doneText').innerHTML=msg;setNext();renderNav();
+}
+
+/* ---------- Schritt-Arten ---------- */
+const TYPES={
+  choice:{
+    render(st,body,card){body.innerHTML=`<div class="opts">${st.options.map((o,i)=>`<button class="opt ${st.big?'big':''}" data-i="${i}">${o}</button>`).join('')}</div>`;
+      body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+        if(i===st.correct){b.classList.add('good');body.querySelectorAll('.opt').forEach(x=>x.disabled=true);setTimeout(()=>complete(st,false),350);}
+        else{b.classList.add('wrongb');b.disabled=true;fail(st,card,(st.hints&&st.hints[i])||st.wrongMsg||'Leider nicht richtig – überlege noch einmal.');}});},
+    solve(st,card){},
+    sum:st=>'✓ '+st.options[st.correct]
+  },
+  confirm:{
+    render(st,body){body.innerHTML=`<button class="check">${st.button||'Weiter'}</button>`;body.querySelector('button').onclick=()=>complete(st,false);},
+    solve(){},sum:st=>'✓ '+(st.button||'erledigt')
+  },
+  num:{
+    render(st,body,card){
+      st._inp=[];
+      const nf=st.rows.flat().filter(x=>typeof x!=='string'),vals=(st.solution||nf.map(x=>x.ans)).filter(v=>v!=null);
+      const needR=vals.some(v=>!isNice(v,3))&&!/[Rr]unde/.test(st.prompt||'');
+      body.innerHTML=(needR?'<p class="tapnote">✏️ Runde das Ergebnis auf 2 Dezimalstellen.</p>':'')+st.rows.map(r=>`<div class="eq">${r.map((x,k)=>typeof x==='string'?`<span>${x}</span>`:`<input class="n" inputmode="decimal" autocomplete="off" style="${x.w?'width:'+x.w+'px':''}" aria-label="${esc(x.aria||'Zahl')}">`).join('')}</div>`).join('')+`<button class="check">Prüfen</button>`;
+      st._inp=[...body.querySelectorAll('input')];
+      const go=()=>this.check(st,card);
+      body.querySelector('.check').onclick=go;
+      st._inp.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}}));
+      if(st.prefill)st._inp.forEach((i,k)=>{if(st.prefill[k]!=null)i.value=st.prefill[k];});
+    },
+    fields:st=>st.rows.flat().filter(x=>typeof x!=='string'),
+    check(st,card){
+      const F=this.fields(st),vals=st._inp.map(i=>parseNum(i.value));
+      if(vals.some(v=>isNaN(v))){hint(card,'Bitte fülle alle Felder mit einer Zahl aus (Komma statt Punkt ist erlaubt).');return;}
+      st._inp.forEach(i=>i.classList.remove('bad'));
+      if(st.validate){const r=st.validate(vals,task);if(r===true){st._vals=vals;st._inp.forEach(i=>i.disabled=true);complete(st,false);}else{st._inp.forEach(i=>i.classList.add('bad'));fail(st,card,typeof r==='string'?r:'Das stimmt noch nicht.');}return;}
+      let ok=true,msg='';
+      F.forEach((x,k)=>{if(!near(vals[k],x.ans,x.tol)){ok=false;st._inp[k].classList.add('bad');if(!msg&&x.hint)msg=x.hint(vals[k]);}});
+      if(ok){st._vals=vals;st._inp.forEach(i=>i.disabled=true);complete(st,false);}
+      else fail(st,card,msg||(F.length>1?'Die rot markierten Felder stimmen noch nicht.':'Das stimmt noch nicht. Rechne noch einmal nach!'));
+    },
+    solve(st){const F=this.fields(st);st._vals=st.solution||F.map(x=>x.ans);},
+    sum(st){const F=this.fields(st),V=st._vals||F.map(x=>x.ans);let k=0;
+      return st.rows.map(r=>r.map(x=>typeof x==='string'?x:'<b>'+f(V[k++],3)+'</b>').join(' ')).join('<br>');}
+  },
+  tap:{
+    render(st,body){body.innerHTML='';},
+    solve(st){task.sel=[...st.targets];},
+    sum:st=>'✓ '+(st.sumText||'angetippt')
+  },
+  cards:{
+    render(st,body,card){
+      st._sl=st._sl||Array(st.slots||4).fill(null);
+      const sep=st.seps||['',' : ',' = ',' : ',''];
+      const draw=()=>{
+        const nx=st._sl.indexOf(null);
+        body.innerHTML=`<div class="slots">${st._sl.map((c,k)=>`${sep[k]?'<span>'+sep[k]+'</span>':''}<span class="slot ${c!=null?'filled':''} ${k===nx?'next':''}" data-k="${k}">${c!=null?st.cards[c].html:'&nbsp;'}</span>`).join('')}${sep[st._sl.length]?'<span>'+sep[st._sl.length]+'</span>':''}</div>
+        <div class="cards">${st.cards.map((c,i)=>`<button class="card ${st._sl.includes(i)?'used':''}" data-i="${i}">${c.html}</button>`).join('')}</div><button class="check">Prüfen</button>`;
+        body.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(st._sl.includes(i)&&!st.reuse)return;const k=st._sl.indexOf(null);if(k<0)return;st._sl[k]=i;draw();});
+        body.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{st._sl[+s.dataset.k]=null;draw();});
+        body.querySelector('.check').onclick=()=>{
+          if(st._sl.includes(null)){hint(card,'Fülle zuerst alle Felder mit Kärtchen.');return;}
+          const ids=st._sl.map(i=>st.cards[i].id),r=st.check(ids,task);
+          if(r===true||(r&&r.ok)){st._ids=ids;if(r&&r.insert){const prev=st.after;st.after=t=>{const a=prev?prev(t):null;return [...(Array.isArray(a)?a:[]),...r.insert];};}complete(st,false);}
+          else fail(st,card,(r&&r.msg)||'Das stimmt noch nicht.');
+        };
+      };draw();
+    },
+    solve(st){st._ids=st.solution;st._sl=st.solution.map(id=>st.cards.findIndex(c=>c.id===id));if(st.solveAfter)st.after=st.solveAfter;},
+    sum(st){const sep=st.seps||['',' : ',' = ',' : ',''],ids=st._ids;return '✓ '+ids.map((id,k)=>sep[k]+st.cards.find(c=>c.id===id).html).join('')+sep[ids.length];}
+  },
+  order:{
+    render(st,body,card){
+      st._got=st._got||0;
+      const perm=st._perm||(st._perm=shuffle(st.items.map((_,i)=>i)));
+      const draw=()=>{body.innerHTML=`<ol class="olist">${st.items.slice(0,st._got).map(x=>'<li>'+x+'</li>').join('')}</ol><div class="pool">${perm.filter(i=>i>=st._got).map(i=>`<button class="opt" data-i="${i}">${st.items[i]}</button>`).join('')}</div>`;
+        body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+          if(i===st._got){st._got++;if(st.onStep)st.onStep(st._got,task);renderFig();if(st._got===st.items.length)complete(st,false);else{draw();const fb=card.querySelector('.fb');fb.className='fb ok';fb.textContent='✓ Richtig – und was kommt als Nächstes?';}}
+          else{b.classList.add('wrongb');setTimeout(()=>b.classList.remove('wrongb'),700);fail(st,card,'Das kommt noch nicht dran. Was musst du vorher machen?');}});};
+      draw();
+    },
+    solve(st){st._got=st.items.length;if(st.onStep)st.onStep(st._got,task);},
+    sum:st=>'<ol class="olist">'+st.items.map(x=>'<li>'+x+'</li>').join('')+'</ol>'
+  }
+};
+
+/* ---------- Name und Start ---------- */
+function lockName(){
+  const n=$('#name').value.trim();if(!n){$('#name').focus();return;}
+  if(state.nameLocked)return;
+  state.nameLocked=true;$('#name').readOnly=true;$('#name').classList.add('locked');$('#nameOk').hidden=true;
+  document.querySelectorAll('#level button').forEach(x=>{x.disabled=x.getAttribute('aria-pressed')!=='true';});
+  showTask(state.cur);
+}
+$('#nameOk').onclick=lockName;
+$('#name').addEventListener('keydown',e=>{if(e.key==='Enter')lockName();});
+document.querySelectorAll('#level button').forEach(b=>b.onclick=()=>{if(state.nameLocked)return;
+  state.level=b.dataset.v;document.querySelectorAll('#level button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));newRound();});
+$('#nextBtn').onclick=()=>{const j=nextOpen();if(j>=0)showTask(j);else showSummary();};
+$('#skipBtn').onclick=()=>{if(!task||task.status==='solved')return;
+  if(!confirm('Diese Aufgabe überspringen? Du kannst später über die Aufgabenleiste zurückkommen.'))return;
+  task.status='skipped';task.wasSkipped=true;const j=nextOpen();if(j>=0&&j!==state.cur)showTask(j);else showTask(state.cur);};
+if(false)$('#merkeOk').onclick=()=>{state.merkeOk=true;$('#merke').classList.remove('attn');$('#merkeOk').hidden=true;$('#merkeDone').hidden=false;setNext();renderNav();if(window.FS_SAVE)FS_SAVE();
+  $('#done').scrollIntoView({behavior:'smooth',block:'center'});};
+
+/* ---------- Zeit ---------- */
+const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+let tAct=null,tTask=null;
+function tStop(){if(tTask&&tAct!=null)tTask.ms+=Date.now()-tAct;tAct=null;tTask=null;}
+const _show0=showTask;showTask=function(i){tStop();_show0(i);if(state.nameLocked&&task.status!=='solved'){tAct=Date.now();tTask=task;}};
+
+/* ---------- Auswertung ---------- */
+function showSummary(){
+  tStop();
+  const L=state.tasks,s=$('#summary'),name=$('#name').value.trim();
+  const eyeTasks=L.filter(t=>t.shown>0).length;
+  $('#main').hidden=true;s.hidden=false;renderNav();
+
+  const err=L.reduce((a,t)=>a+t.errors,0),tot=L.reduce((a,t)=>a+(t.ms||0),0),now=new Date();
+  const rows=L.map((t,i)=>{const eye=t.shown>0;
+    return `<tr class="${eye?'eyerow':t.errors?'errrow':'okrow'}"><td>${i+1}</td><td>${t.title}</td><td>${t.answerText||'–'}</td><td>${t.errors}${t.errSteps.size?' <span class="ctl-label" style="display:inline">(Schritt '+[...t.errSteps].join(', ')+')</span>':''}</td><td class="${eye?'eyecell':''}">${eye?'👁 ja – Schritt '+t.shownSteps.join(', '):'nein'}</td><td>${fmtT(t.ms||0)}</td></tr>`;}).join('');
+  s.innerHTML=`<h2>Auswertung – ${TOPIC.short||document.title}</h2>
+   <div class="sumhead"><div><span>Name</span><b>${esc(name)}</b></div><div><span>Niveau</span><b>${state.level==='ahs'?'Standard AHS':'Standard'}</b></div><div><span>Datum</span><b>${now.toLocaleDateString('de-AT')} ${now.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}</b></div></div>
+   <div class="sumstats"><div><b>${L.length}/${L.length}</b><span>Aufgaben gelöst</span></div><div><b>${err}</b><span>Fehlversuche</span></div><div class="${eyeTasks?'warn':''}"><b>${eyeTasks}</b><span>Aufgaben mit angesehener Lösung</span></div><div><b>${fmtT(tot)}</b><span>Bearbeitungszeit</span></div></div>
+   <div class="tablewrap"><table class="sum"><thead><tr><th>Nr.</th><th>Aufgabe</th><th>Ergebnis</th><th>Fehlversuche</th><th>Lösung angesehen</th><th>Zeit</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <p class="ctl-label">Rot hinterlegt = hier wurde eine Lösung angesehen. Zeige diese Auswertung deiner Lehrerin / deinem Lehrer.</p>
+   <div class="sumbtns"><button class="next" id="againBtn">Neue Runde (neue Beispiele)</button><button class="next ghost" onclick="window.print()">🖨 Drucken</button></div>`;
+  $('#againBtn').onclick=()=>{state.cur=0;newRound();window.scrollTo({top:0,behavior:'smooth'});};
+}
+
+/* ---------- Fortschritt mitnehmen: Anpassung ---------- */
+let FS_SEED=Math.floor(Math.random()*1048576),FS_ROUND=0,FS_EXTRA={};
+const _nrFS=newRound;newRound=function(){FS_ROUND++;const o=Math.random;Math.random=fsSeeded(FS_SEED+'|'+FS_ROUND+'|'+state.level);try{_nrFS();}finally{Math.random=o;}};
+const FS_ADAPTER={id:TOPIC.id,ver:TOPIC.ver||1,
+  started:()=>state.nameLocked,
+  nameInput:()=>$('#name'),startButton:()=>$('#nameOk'),
+  codePlace:b=>$('#name').closest('.namerow').after(b),
+  barPlace:b=>document.querySelector('header').after(b),
+  shortWidths:()=>[1,20,6,1],
+  short(){let m=0;state.tasks.forEach((t,k)=>{if(t.status==='solved')m+=2**k;});return [[state.level==='ahs'?1:0,1],[FS_SEED,20],[m,6],[state.merkeOk?1:0,1]];},
+  totals(){return {err:state.tasks.reduce((a,t)=>a+t.errors,0)+(FS_EXTRA.err||0),ms:state.tasks.reduce((a,t)=>a+(t.ms||0),0)+(FS_EXTRA.ms||0)};},
+  dump(){return {seed:FS_SEED,round:FS_ROUND,level:state.level,merke:state.merkeOk,tasks:state.tasks.map(t=>({rep:t.repOf,status:t.status,errors:t.errors,shown:t.shown,ss:t.shownSteps,es:[...t.errSteps],ms:t.ms||0,ans:t.answerText||null})),extra:FS_EXTRA};},
+  pre(src){
+    const full=src&&src.type==='full'?src.data:null;
+    if(full){FS_SEED=full.seed;FS_ROUND=(full.round||1)-1;}else if(src){FS_SEED=src.vals[1];FS_ROUND=0;}else{FS_ROUND=0;}
+    if(src){const lvl=full?full.level:(src.vals[0]?'ahs':'standard');state.level=lvl;document.querySelectorAll('#level button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===lvl?'true':'false'));
+      }
+    newRound();
+    if(!src)return;
+    if(full)full.tasks.forEach((d,k)=>{if(k>=state.tasks.length&&d.rep!=null&&state.tasks[d.rep])makeRepeat(d.rep);});
+    const mask=full?0:src.vals[2];
+    state.tasks.forEach((t,k)=>{
+      const d=full?full.tasks[k]:{status:Math.floor(mask/2**k)%2===1?'solved':'open'};if(!d)return;
+      t.status=d.status;t.errors=d.errors||0;t.shown=d.shown||0;t.shownSteps=d.ss||[];t.errSteps=new Set(d.es||[]);t.ms=d.ms||0;
+      if(t.status==='solved'){t.answerText=d.ans||'✓ auf einem anderen Gerät gelöst';t.stepIdx=t.steps.length;t.steps.forEach(s=>{s.done=true;s.sum='✓ schon gelöst';});t.noWay=true;}
+    });
+    FS_EXTRA=full?(full.extra||{}):{err:src.err,ms:src.min*60000,short:true};
+    const first=state.tasks.findIndex(t=>t.status!=='solved');state.cur=first>=0?first:0;
+  },
+  post(src){if(src&&state.tasks.every(t=>t.status==='solved'))showSummary();}
+};
+
+/* ---------- Fortschritt speichern und mitnehmen ---------- */
+(function(){
+  const A=FS_ADAPTER,AL='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  const norm=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase();
+  const KEY=n=>'mathe-fortschritt:'+A.id+':'+norm(n);
+  let started=false,name='',pendingLink=null,busy=false;
+  const css=`.fs-start{margin-top:8px}
+.fs-link{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-size:.92em;opacity:.85}
+.fs-start input{font:inherit;font-size:1.05rem;padding:.35rem .6rem;border:2px solid var(--ink,#1b2a4a);border-radius:10px;background:var(--card,#fff);color:var(--ink,#1b2a4a);width:16rem;max-width:100%;margin-top:6px;letter-spacing:.06em;text-transform:uppercase}
+.fs-hint{display:block;font-size:.88em;opacity:.8;margin-top:4px}
+.fs-err{color:var(--red,var(--bad,#c62828));font-weight:700;margin:6px 0 0}
+.fs-info{font-weight:700;margin:6px 0 0}
+#fsBar{margin:0 0 14px}
+.fs-toast{display:inline-block;background:var(--green-soft,var(--okbg,#e6f4e7));border:2px solid var(--green,var(--ok,#2e7d32));border-radius:10px;padding:6px 12px;margin:0 10px 8px 0;font-weight:700}
+.fs-btn,.fs-btn2{font:inherit;font-size:15px;font-weight:700;padding:7px 14px;border-radius:999px;border:2px solid var(--ink,#1b2a4a);background:transparent;color:var(--ink,#1b2a4a);cursor:pointer}
+.fs-btn2{background:var(--ink,#1b2a4a);color:var(--paper,#fff);border-radius:10px}
+.fs-box{background:var(--card,#fff);border:2px solid var(--line,#c9d6e6);border-radius:14px;padding:12px 16px;margin-top:10px;max-width:640px}
+.fs-box p{margin:0 0 8px}
+.fs-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;font-weight:700;letter-spacing:.12em;background:var(--paper,#fdfdf9);border:2px dashed var(--ink,#1b2a4a);border-radius:10px;padding:8px 14px;display:inline-block;margin:0 0 10px}
+.fs-note{font-size:.95em;opacity:.85}`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+  /* kurzer Code: Werte -> Bits -> Zeichen (ohne 0/O/1/I/L) */
+  const toBits=f=>f.map(([v,w])=>Math.max(0,Math.min(2**w-1,Math.round(v||0))).toString(2).padStart(w,'0')).join('');
+  const chk=(nm,p)=>(fsHash(A.id+'|'+norm(nm)+'|'+p)%32768).toString(2).padStart(15,'0');
+  const widths=()=>[4].concat(A.shortWidths(),[6,8]);
+  const codeLen=()=>Math.ceil((widths().reduce((a,b)=>a+b,0)+15)*Math.log(2)/Math.log(31));
+  function shortCode(){
+    const tt=A.totals(),p=toBits([[A.ver,4]].concat(A.short(),[[Math.min(63,tt.err),6],[Math.min(255,Math.round(tt.ms/60000)),8]])),bits=p+chk(name,p);
+    let n=0n;for(const b of bits)n=n*2n+BigInt(b);let s='';for(let i=0,L=codeLen();i<L;i++){s=AL[Number(n%31n)]+s;n/=31n;}return s;
+  }
+  function readShort(code,nm){
+    const s=String(code).toUpperCase().replace(/[^0-9A-Z]/g,''),W=widths(),pl=W.reduce((a,b)=>a+b,0);
+    if(s.length!==codeLen())return null;
+    let n=0n;for(const ch of s){const i=AL.indexOf(ch);if(i<0)return null;n=n*31n+BigInt(i);}
+    let bits=n.toString(2);if(bits.length>pl+15)return null;bits=bits.padStart(pl+15,'0');
+    const p=bits.slice(0,pl);if(chk(nm,p)!==bits.slice(pl))return null;
+    const v=[];let k=0;W.forEach(w=>{v.push(parseInt(p.slice(k,k+w),2));k+=w;});
+    if(v[0]!==A.ver)return null;
+    return {type:'short',vals:v.slice(1,-2),err:v[v.length-2],min:v[v.length-1]};
+  }
+  const group=c=>c.match(/.{1,4}/g).join('-');
+  /* Link mit allen Einzelheiten */
+  const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+  function linkData(){const j=JSON.stringify(A.dump());return b64e(j)+'.'+(fsHash(A.id+'|'+norm(name)+'|'+j)%1679616).toString(36);}
+  function readLink(str,nm){try{const [b,c]=str.split('.'),j=b64d(b);if((fsHash(A.id+'|'+norm(nm)+'|'+j)%1679616).toString(36)!==c)return null;return {type:'full',data:JSON.parse(j)};}catch(e){return null;}}
+  /* Speicher am Gerät, pro Name */
+  function save(){if(!started)return;try{localStorage.setItem(KEY(name),JSON.stringify(A.dump()));}catch(e){}if(!box2.hidden)show();}
+  function loadLocal(nm){try{const s=localStorage.getItem(KEY(nm));return s?{type:'full',data:JSON.parse(s),local:true}:null;}catch(e){return null;}}
+
+  /* Oberfläche beim Namen */
+  const nameEl=A.nameInput(),startBtn=A.startButton();
+  const sb=document.createElement('div');sb.className='fs-start';
+  sb.innerHTML='<button type="button" class="fs-link" id="fsHave">Ich habe einen Fortschritts-Code</button><div id="fsCodeRow" hidden><input id="fsCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7M2-QX9P" aria-label="Fortschritts-Code"><span class="fs-hint">Gib oben deinen Namen <b>genau wie beim ersten Mal</b> ein.</span></div><p class="fs-info" id="fsInfo" hidden></p><p class="fs-err" id="fsErr" hidden></p>';
+  A.codePlace(sb);
+  document.getElementById('fsHave').onclick=()=>{document.getElementById('fsCodeRow').hidden=false;document.getElementById('fsHave').hidden=true;document.getElementById('fsCode').focus();};
+  const m=location.hash.match(/fortschritt=([^&]+)/);
+  if(m){pendingLink=m[1];const i=document.getElementById('fsInfo');i.textContent='Willkommen zurück! Gib deinen Namen ein, um mit deinem Fortschritt weiterzumachen.';i.hidden=false;document.getElementById('fsHave').hidden=true;}
+
+  /* Leiste nach dem Start */
+  const bar=document.createElement('div');bar.id='fsBar';bar.hidden=true;
+  bar.innerHTML='<span class="fs-toast" id="fsToast" hidden></span><button type="button" class="fs-btn" id="fsBtn">💾 Fortschritt mitnehmen</button><div class="fs-box" id="fsBox" hidden><p>Dein Fortschritt wird <b>auf diesem Gerät automatisch gespeichert</b>. Gib beim nächsten Mal einfach wieder deinen Namen ein.</p><p>Auf einem <b>anderen Gerät</b> weitermachen? Schreib dir diesen Code auf und gib ihn dort zusammen mit deinem Namen ein:</p><div class="fs-code" id="fsShow"></div><p>Oder kopiere diesen Link und schick ihn dir selbst (z. B. über EduPage). Mit dem Link bleiben auch alle Einzelheiten erhalten.</p><button type="button" class="fs-btn2" id="fsCopy" data-label="🔗 Link kopieren">🔗 Link kopieren</button></div>';
+  A.barPlace(bar);
+  const box2=document.getElementById('fsBox');
+  function show(){document.getElementById('fsShow').textContent=group(shortCode());}
+  document.getElementById('fsBtn').onclick=()=>{box2.hidden=!box2.hidden;if(!box2.hidden){save();show();}};
+  document.getElementById('fsCopy').onclick=()=>{const b=document.getElementById('fsCopy'),text=location.href.split('#')[0]+'#fortschritt='+linkData();
+    const done=()=>{b.textContent='✓ kopiert';setTimeout(()=>b.textContent=b.dataset.label,1600);};
+    const fb=()=>{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb();};
+  function toast(msg){const t=document.getElementById('fsToast');t.textContent=msg;t.hidden=false;setTimeout(()=>{t.hidden=true;},9000);}
+
+  /* Start abfangen: vorher den passenden Fortschritt bereitstellen */
+  function block(e,msg){e.preventDefault();e.stopImmediatePropagation();const er=document.getElementById('fsErr');er.textContent=msg;er.hidden=false;}
+  function attempt(e){
+    if(started||busy||A.started())return;
+    const nm=nameEl.value.trim().replace(/\s+/g,' ');if(!nm)return;
+    const row=document.getElementById('fsCodeRow'),code=row.hidden?'':document.getElementById('fsCode').value.trim();
+    let src=null;
+    if(code){src=readShort(code,nm);if(!src){block(e,'Der Code passt nicht zu diesem Namen. Schreib deinen Namen genau wie beim ersten Mal und prüfe den Code.');return;}}
+    else if(pendingLink){src=readLink(pendingLink,nm);if(!src){block(e,'Dieser Link gehört zu einem anderen Namen. Schreib deinen Namen genau wie beim ersten Mal.');return;}}
+    else src=loadLocal(nm);
+    busy=true;name=nm;
+    try{A.pre(src);}catch(err){console.error(err);}
+    setTimeout(()=>{busy=false;if(!A.started())return;started=true;
+      try{A.post(src);}catch(err){console.error(err);}
+      bar.hidden=false;sb.hidden=true;
+      if(src)toast(src.type==='short'?'✓ Fortschritt geladen – bereits gelöste Aufgaben sind abgehakt.':'✓ Willkommen zurück! Dein Fortschritt wurde geladen.');
+      save();try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(_){}
+    },0);
+  }
+  document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#'+startBtn.id))attempt(e);},true);
+  document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
+    if(e.target&&e.target.id==='fsCode'){e.preventDefault();startBtn.click();return;}
+    if(e.target===nameEl)attempt(e);},true);
+  setInterval(save,5000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+  window.addEventListener('pagehide',save);
+  window.FS_SAVE=save;
+})();
+
+/* ---------- Taschenrechner ---------- */
+(function(){
+  const css=`#calcToggle{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:51;font:inherit;font-size:16px;font-weight:700;padding:9px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+body.kpad-on #calcToggle{bottom:320px}
+#calc{position:fixed;right:12px;top:12px;z-index:60;width:250px;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;touch-action:none}
+#calc[hidden]{display:none}
+#calc .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;font-size:14px;cursor:move;user-select:none}
+#calc .ch button{font:inherit;font-size:14px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;padding:1px 9px;cursor:pointer}
+#calc .cd{background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:4px 10px;text-align:right;margin-bottom:8px;min-height:62px}
+#calc .ce{font-size:15px;color:var(--muted);min-height:20px;word-break:break-all}
+#calc .cr{font-size:26px;font-weight:700;color:var(--ink);word-break:break-all}
+#calc .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#calc .cg button{text-align:center;font:inherit;font-size:20px;font-weight:700;padding:8px 0;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;touch-action:manipulation}
+#calc .cg button.op{border-color:var(--ink)}
+#calc .cg button.eq{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+#calc .cg button.cl{color:var(--red);border-color:var(--red)}
+@media print{#calc,#calcToggle{display:none!important}}`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  const tog=document.createElement('button');tog.id='calcToggle';tog.type='button';tog.textContent='🧮 Taschenrechner';
+  const box=document.createElement('div');box.id='calc';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','Taschenrechner');
+  const K=['C','⌫','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0',',','x²','+','√','Ans','=',''];
+  box.innerHTML=`<div class="ch"><span>🧮 Taschenrechner</span><button type="button" data-x>✕</button></div><div class="cd"><div class="ce"></div><div class="cr">0</div></div><div class="cg">${K.filter(k=>k).map(k=>`<button type="button" data-k="${k}" class="${'÷×−+x²√()'.includes(k)&&k.length<=2&&!/\d/.test(k)?'op':''} ${k==='='?'eq':''} ${k==='C'?'cl':''}" ${k==='='?'style="grid-column:span 2"':''}>${k}</button>`).join('')}</div>`;
+  document.body.appendChild(tog);document.body.appendChild(box);
+  let ex='',ans=0,justEq=false;const E=box.querySelector('.ce'),Rr=box.querySelector('.cr');
+  const fmt=v=>{if(!isFinite(v))return 'Fehler';const r=Math.round(v*1e9)/1e9;return String(r).replace('.',',');};
+  function evalEx(s){const j=s.replace(/Ans/g,'('+ans+')').replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/²/g,'**2').replace(/√/g,'Math.sqrt');
+    if(!/^[\d+\-*/().\s]*(Math\.sqrt[\d+\-*/().\s]*)*$/.test(j.replace(/Math\.sqrt/g,'')))throw 0;
+    return Function('"use strict";return ('+j+')')();}
+  function show(){E.textContent=ex;try{Rr.textContent=ex?fmt(evalEx(ex)):'0';Rr.style.opacity=.45;}catch(e){Rr.style.opacity=.45;}}
+  box.querySelector('.cg').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+    if(k==='C'){ex='';Rr.textContent='0';E.textContent='';justEq=false;return;}
+    if(k==='⌫'){ex=ex.replace(/(Ans|√\(|.)$/,'');show();return;}
+    if(k==='='){try{const v=evalEx(ex);ans=v;E.textContent=ex+' =';Rr.textContent=fmt(v);Rr.style.opacity=1;ex='';justEq=true;}catch(err){Rr.textContent='Fehler';Rr.style.opacity=1;}return;}
+    if(justEq&&/[÷×−+]|x²/.test(k)&&!ex)ex='Ans';justEq=false;
+    ex+=k==='x²'?'²':k==='√'?'√(':k;show();});
+  const open=()=>{box.hidden=false;tog.hidden=true;},close=()=>{box.hidden=true;tog.hidden=false;};
+  tog.onclick=open;box.querySelector('[data-x]').onclick=close;
+  /* verschieben */
+  const h=box.querySelector('.ch');let d=null;
+  h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=box.getBoundingClientRect();d={x:e.clientX-r.left,y:e.clientY-r.top};h.setPointerCapture(e.pointerId);});
+  h.addEventListener('pointermove',e=>{if(!d)return;box.style.left=Math.max(0,Math.min(innerWidth-box.offsetWidth,e.clientX-d.x))+'px';box.style.top=Math.max(0,Math.min(innerHeight-60,e.clientY-d.y))+'px';box.style.right='auto';});
+  h.addEventListener('pointerup',()=>{d=null;});
+})();
+/* ---------- Neue Runde jederzeit ---------- */
+(function(){const b=document.createElement('button');b.id='newRoundBtn';b.className='next ghost';b.type='button';b.textContent='🔄 Neue Runde';b.hidden=true;b.style.marginLeft='auto';
+  const nav=document.querySelector('#tasknav');nav.parentNode.insertBefore(b,nav.nextSibling);
+  const wrap=document.createElement('div');wrap.style.cssText='display:flex;justify-content:flex-end;margin:-4px 0 10px';nav.after(wrap);wrap.appendChild(b);
+  b.onclick=()=>{if(!confirm('Neue Runde mit neuen Beispielen starten? Die aktuelle Runde wird abgebrochen.'))return;state.cur=0;newRound();window.scrollTo({top:0,behavior:'smooth'});};
+  setInterval(()=>{b.hidden=!state.nameLocked;},500);})();
+/* ---------- Rechnung selbst aufstellen: Zahl op Zahl = Ergebnis ---------- */
+function calcStep(title,lhs,ops,syms,res,unit,o={}){
+  const row=[lhs?lhs+' =':''];ops.forEach((x,i)=>{row.push({w:76});if(i<syms.length)row.push(syms[i]);});row.push('=');row.push({w:96});if(unit)row.push(unit);
+  const n=ops.length;
+  const st={type:'num',title,prompt:o.prompt||'',rows:[row.filter(x=>x!=='')],solution:[...ops,res],
+    validate:v=>{const got=v.slice(0,n),r=v[n];
+      const same=(a,b)=>Math.abs(a-b)<1e-6;
+      let okOps;
+      if(syms.every(s=>s==='·'||s==='+')){const rest=[...ops];okOps=got.every(x=>{const i=rest.findIndex(y=>same(x,y));if(i<0)return false;rest.splice(i,1);return true;});}
+      else if(syms.every(s=>s==='−')){const rest=ops.slice(1);okOps=same(got[0],ops[0])&&got.slice(1).every(x=>{const i=rest.findIndex(y=>same(x,y));if(i<0)return false;rest.splice(i,1);return true;});}
+      else if(syms.length===2&&syms[0]==='·'&&syms[1]===':'){const r2=[ops[0],ops[1]];okOps=same(got[2],ops[2])&&got.slice(0,2).every(x=>{const i=r2.findIndex(y=>same(x,y));if(i<0)return false;r2.splice(i,1);return true;});}
+      else okOps=got.every((x,i)=>same(x,ops[i]));
+      if(!okOps)return o.opMsg||'Welche Zahlen gehören hier zusammen?';
+      if(!near(r,res,o.tol))return 'Rechne noch einmal nach.';
+      return true;},
+    way:o.way===false?undefined:{html:`${lhs?lhs+' = ':''}${ops.map((x,i)=>f(x)+(i<syms.length?' '+syms[i]+' ':'')).join('')} = ${f(res)}${unit?' '+unit:''}`,final:!!o.final,col:o.col||'main'},
+    after:o.after};
+  return st;}
+
+newRound();
+/* Bildschirm-Tastatur für die Mathe-Übungen
+   Einbinden: in der HTML-Datei direkt vor dem schließenden body-Tag die Zeile
+   [script src="tastatur.js"][/script] einfügen (mit spitzen statt eckigen Klammern).
+   Passt sich automatisch an das Eingabefeld an:
+   - Zahlenfelder:            Ziffern, Komma, Löschen, Cursor, nächstes Feld, Prüfen
+   - Felder für H / K:        H, K, + und −
+   - Felder für Wörter:       Hypotenuse, Kathete, + und −
+   - Felder für Ausdrücke:    Buchstaben, + − / ( ) und Ziffern (z. B. f/2 oder (a − c)/2) */
+(function(){
+  if(document.getElementById('kpad'))return;            /* Übung hat schon eine Tastatur */
+  const NAME_IDS=['name','nameIn','pname','fsCode'];
+  const css=`
+#kpad{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card,#fff);border-top:3px solid var(--ink,#1b2a4a);padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.18);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink,#1b2a4a)}
+#kpad[hidden],#kpadToggle[hidden]{display:none!important}
+#kpad .kp-inner{max-width:440px;margin:0 auto}
+#kpad .kp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-weight:700;font-size:15px}
+#kpad .kp-small{font:inherit;font-size:15px;padding:3px 12px;background:transparent;color:var(--ink,#1b2a4a);border:2px solid var(--ink,#1b2a4a);border-radius:8px;cursor:pointer}
+#kpad .kp-grid{display:grid;gap:6px}
+#kpad .kp-grid button{font:inherit;font-size:22px;font-weight:700;padding:7px 0;background:var(--paper,#fdfdf9);color:var(--ink,#1b2a4a);border:2px solid var(--line,#c9d6e6);border-radius:10px;cursor:pointer;touch-action:manipulation}
+#kpad .kp-grid button.op{border-color:var(--ink,#1b2a4a);font-size:20px}
+#kpad .kp-grid button.act{background:var(--btn,var(--ink,#1b2a4a));color:var(--btn-ink,var(--paper,#fff));border-color:var(--btn,var(--ink,#1b2a4a))}
+#kpad .kp-grid button.wide{grid-column:span 2;color:var(--pen,var(--ink,#1d4ed8));border-color:var(--pen,var(--ink,#1d4ed8))}
+#kpad .kp-grid button:active{transform:translateY(1px)}
+#kpadToggle{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:49;font:inherit;font-size:16px;font-weight:700;padding:9px 16px;border-radius:999px;border:0;background:var(--btn,var(--ink,#1b2a4a));color:var(--btn-ink,var(--paper,#fff));cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+body.kpad-on{padding-bottom:310px}`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+  const MODES={
+    num:{title:'Zahlen',cols:4,keys:['7','8','9','⌫','4','5','6',',','1','2','3','←','0','→','⇥','↵']},
+    hk:{title:'H und K',cols:4,keys:['H*','K*','+','−','⌫','⇥','↵']},
+    word:{title:'Wörter',cols:4,keys:['Hypotenuse*','Kathete*','+','−','⌫','⇥','↵']},
+    expr:{title:'Buchstaben',cols:6,keys:['a','b','c','d','e','f','h','x','e₁','+','−','/','(',')','1','2','⌫','←','→','⇥','↵']}
+  };
+  const TITLE={'⌫':'Löschen','←':'Cursor nach links','→':'Cursor nach rechts','⇥':'Nächstes Feld','↵':'Prüfen','+':'plus','−':'minus','/':'geteilt (Bruchstrich)',',':'Komma'};
+  const WHOLE={H:1,K:1,Hypotenuse:1,Kathete:1};
+  const coarse=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+  let enabled=true,target=null,mode='',override=null;
+
+  const pad=document.createElement('div');pad.id='kpad';pad.hidden=true;pad.setAttribute('role','group');pad.setAttribute('aria-label','Bildschirm-Tastatur');
+  pad.innerHTML='<div class="kp-inner"><div class="kp-head"><span id="kpTitle">Tastatur</span><span><button type="button" class="kp-small" id="kpSwitch" hidden></button> <button type="button" class="kp-small" id="kpClose" title="Tastatur ausblenden">✕</button></span></div><div class="kp-grid"></div></div>';
+  const tog=document.createElement('button');tog.id='kpadToggle';tog.type='button';tog.textContent='⌨ Tastatur';tog.hidden=true;
+  document.body.append(pad,tog);
+  const grid=pad.querySelector('.kp-grid'),sw=document.getElementById('kpSwitch');
+
+  const eligible=el=>el&&el.tagName==='INPUT'&&!NAME_IDS.includes(el.id)&&!el.disabled&&!el.readOnly&&(el.type==='text'||el.type===''||!el.type);
+  function naturalMode(el){
+    if(el.classList.contains('word'))return 'word';
+    if(el.classList.contains('letter'))return 'hk';
+    if(el.classList.contains('expr'))return 'expr';
+    const im=(el.dataset.im!=null?el.dataset.im:el.getAttribute('inputmode'))||'';
+    return (im==='decimal'||im==='numeric')?'num':'expr';
+  }
+  function draw(m){
+    mode=m;const M=MODES[m];
+    grid.style.gridTemplateColumns='repeat('+M.cols+',1fr)';
+    grid.innerHTML=M.keys.map(k=>{const wide=k.endsWith('*'),key=wide?k.slice(0,-1):k;
+      const cls=key==='↵'?'act':wide?'wide':/^[0-9,a-zA-Z₁]+$/.test(key)&&key.length<=2?'':'op';
+      return '<button type="button" class="'+cls+'" data-key="'+key+'"'+(TITLE[key]?' title="'+TITLE[key]+'" aria-label="'+TITLE[key]+'"':'')+'>'+key+'</button>';}).join('');
+    document.getElementById('kpTitle').textContent=M.title;
+    const nat=target?naturalMode(target):m;
+    sw.hidden=!(nat==='num'||nat==='expr');
+    sw.textContent=m==='num'?'abc':'123';
+  }
+  function applyMode(el){
+    if(!('im' in el.dataset))el.dataset.im=el.getAttribute('inputmode')||'';
+    if(enabled&&coarse)el.setAttribute('inputmode','none');
+    else if(el.dataset.im)el.setAttribute('inputmode',el.dataset.im);else el.removeAttribute('inputmode');
+  }
+  const applyAll=()=>document.querySelectorAll('input').forEach(i=>{if(eligible(i))applyMode(i);});
+  let t0=null;new MutationObserver(()=>{clearTimeout(t0);t0=setTimeout(applyAll,30);}).observe(document.body,{childList:true,subtree:true});
+  function showPad(){pad.hidden=false;tog.hidden=true;document.body.classList.add('kpad-on');}
+  function hidePad(){pad.hidden=true;tog.hidden=false;document.body.classList.remove('kpad-on');}
+
+  document.addEventListener('focusin',e=>{
+    if(!eligible(e.target))return;
+    if(target!==e.target)override=null;
+    target=e.target;applyMode(target);draw(override||naturalMode(target));
+    if(enabled)showPad();else tog.hidden=false;
+  });
+  ['pointerdown','mousedown'].forEach(ev=>pad.addEventListener(ev,e=>e.preventDefault()));
+
+  const visibleInputs=()=>[...document.querySelectorAll('input')].filter(i=>eligible(i)&&i.offsetParent!==null);
+  function press(k){
+    if(!target||!document.body.contains(target)||target.disabled){const f=visibleInputs()[0];if(!f)return;f.focus();}
+    target.focus({preventScroll:true});
+    const v=target.value;let s=target.selectionStart,e=target.selectionEnd;if(s==null){s=e=v.length;}
+    const box=target.closest('.step')||target.closest('.task')||target.parentElement;
+    if(k==='↵'){target.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));return;}
+    if(k==='⇥'){const all=visibleInputs(),i=all.indexOf(target),n=all[i+1]||all[0];if(n)n.focus();return;}
+    if((k==='+'||k==='−')&&(mode==='hk'||mode==='word')){
+      const sel=box&&box.querySelector('select');
+      if(sel&&!sel.disabled){sel.value=k;sel.dispatchEvent(new Event('change',{bubbles:true}));}
+      return;}
+    if(WHOLE[k]){target.value=k;target.dispatchEvent(new Event('input',{bubbles:true}));
+      const all=visibleInputs(),n=all[all.indexOf(target)+1];if(n&&box&&box.contains(n)&&!n.value)n.focus();return;}
+    if(k==='←'){const p=Math.max(0,s-1);target.setSelectionRange(p,p);return;}
+    if(k==='→'){const p=Math.min(v.length,e+1);target.setSelectionRange(p,p);return;}
+    let nv,pos;
+    if(k==='⌫'){
+      if(mode==='hk'||mode==='word'){nv='';pos=0;}
+      else if(s!==e){nv=v.slice(0,s)+v.slice(e);pos=s;}
+      else if(s>0){nv=v.slice(0,s-1)+v.slice(s);pos=s-1;}else return;}
+    else{const ins=(k==='−'&&mode==='num')?'-':k;
+      if(target.maxLength>0&&v.length>=target.maxLength)return;
+      nv=v.slice(0,s)+ins+v.slice(e);pos=s+ins.length;}
+    target.value=nv;try{target.setSelectionRange(pos,pos);}catch(_){}
+    target.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  grid.addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(b)press(b.dataset.key);});
+  sw.addEventListener('click',()=>{override=mode==='num'?'expr':'num';draw(override);});
+  document.getElementById('kpClose').addEventListener('click',()=>{enabled=false;applyAll();hidePad();});
+  tog.addEventListener('click',()=>{enabled=true;applyAll();showPad();
+    const f=(target&&document.body.contains(target)&&!target.disabled)?target:visibleInputs()[0];if(f)f.focus();});
+  draw('num');applyAll();
+})();
+
+</script>
+</body>
+</html>
