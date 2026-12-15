@@ -309,103 +309,8 @@ const G={
   }
 };
 
-/* ================= Zentrische Streckung ================= */
-const GW=18,GH=13,CS=26,OX=26,OY=26;               /* Kästchen-Raster */
-const gp=(x,y)=>[OX+x*CS,OY+(GH-y)*CS];
-function gridSVG(){let s='';for(let x=0;x<=GW;x++)s+=G.line(gp(x,0),gp(x,GH),'gridL');for(let y=0;y<=GH;y++)s+=G.line(gp(0,y),gp(GW,y),'gridL');return s;}
-function gridHits(){let s='';for(let x=0;x<=GW;x++)for(let y=0;y<=GH;y++)s+=`<circle cx="${gp(x,y)[0]}" cy="${gp(x,y)[1]}" r="12" class="gpt" data-hit="g${x}_${y}"/>`;return s;}
-const inG=p=>p[0]>=0&&p[0]<=GW&&p[1]>=0&&p[1]<=GH;
-function genStretch(ks,npts){
-  for(let i=0;i<5000;i++){const k=pick(ks),Z=[rnd(GW+1),rnd(GH+1)],P=[];
-    for(let j=0;j<npts;j++)P.push([rnd(GW+1),rnd(GH+1)]);
-    const I=P.map(p=>[Z[0]+(p[0]-Z[0])*k,Z[1]+(p[1]-Z[1])*k]);
-    if(!P.concat(I).every(inG))continue;if(!I.every(p=>Number.isInteger(p[0])&&Number.isInteger(p[1])))continue;
-    const all=[Z,...P,...I].map(p=>p.join(','));if(new Set(all).size!==all.length)continue;
-    if(P.some(p=>Math.abs(p[0]-Z[0])+Math.abs(p[1]-Z[1])<2))continue;
-    if(npts===3){const [A,B,C]=P,ar=Math.abs((B[0]-A[0])*(C[1]-A[1])-(C[0]-A[0])*(B[1]-A[1]))/2;if(ar<4)continue;}
-    return {k,Z,P,I};}return null;}
-const NM=['A','B','C'];
-function stretchFig(t,g,showImgAll){
-  let s=gridSVG();const n=g.P.length,done=t.flags.img||[];
-  if(n===3)s+=G.poly(g.P.map(p=>gp(...p)),'tri1');else s+=G.line(gp(...g.P[0]),gp(...g.P[1]),'side-hl');
-  done.forEach(j=>{s+=G.line(gp(...g.Z),gp(...g.I[j]),'beam');});
-  if(done.length===n){if(n===3)s+=G.poly(g.I.map(p=>gp(...p)),'tri2');else s+=G.line(gp(...g.I[0]),gp(...g.I[1]),'par');}
-  g.P.forEach((p,j)=>{s+=G.dot(gp(...p),4.5)+G.text(V.add(gp(...p),[11,-11]),NM[j],'ptn');});
-  done.forEach(j=>{s+=G.dot(gp(...g.I[j]),5,'zdot').replace('zdot','ptd')+G.text(V.add(gp(...g.I[j]),[12,-12]),NM[j]+'′','lbl i');});
-  (t.sel||[]).forEach(id=>{const m=id.match(/g(\d+)_(\d+)/);if(m)s+=G.dot(gp(+m[1],+m[2]),7,'pts');});
-  if(t.flags.showZ!==false){s+=G.dot(gp(...g.Z),6,'zdot')+G.text(V.add(gp(...g.Z),[-12,12]),'Z','ptn');}
-  s+=gridHits();
-  return G.svg(s,OX*2+GW*CS,OY*2+GH*CS,'Kästchenraster');}
-/* 1: Bild konstruieren im Kästchenraster */
-function gridTask(lv){
-  const ks=lv==='ahs'?[2,3,0.5,1.5,2.5,1/3,2/3]:[2,3,0.5,2,1.5],g=genStretch(ks,3);
-  const kTxt=Math.abs(g.k-1/3)<1e-9?'1/3':Math.abs(g.k-2/3)<1e-9?'2/3':f(g.k);
-  const dx=g.P[0][0]-g.Z[0],dy=g.P[0][1]-g.Z[1];
-  const t={title:'Bild im Kästchenraster konstruieren',icon:'🔎',noWay:false,g,
-    text:`Strecke das Dreieck ABC vom Zentrum <b>Z</b> aus mit <span class="given">k = ${kTxt}</span>.<br><small>Zähle Kästchen: nach rechts / oben = plus, nach links / unten = minus.</small>`,
-    fig:tt=>stretchFig(tt,g),
-    steps:[
-      {type:'num',title:'Von Z nach A zählen',prompt:'Wie viele Kästchen gehst du von Z nach A?',rows:[['waagrecht',{ans:dx,tol:0},'Kästchen'],['senkrecht',{ans:dy,tol:0},'Kästchen']],
-       way:`Z → A: ${f(dx)} | ${f(dy)}`},
-      {type:'num',title:'Mal k rechnen',prompt:`Multipliziere beide Zahlen mit k = ${kTxt}.`,rows:[[`waagrecht ${f(dx)} · ${kTxt} =`,{ans:dx*g.k,tol:0.01}],[`senkrecht ${f(dy)} · ${kTxt} =`,{ans:dy*g.k,tol:0.01}]],
-       way:`Z → A′: ${f(dx*g.k)} | ${f(dy*g.k)}`},
-      ...[0,1,2].map(j=>({type:'tap',title:`Bildpunkt ${NM[j]}′`,prompt:j===0?`Gehe von Z aus ${f(dx*g.k)} Kästchen waagrecht und ${f(dy*g.k)} senkrecht. Tippe den Punkt A′ an.`:`Zähle wieder: von Z nach ${NM[j]}, beide Zahlen mal ${kTxt}. Tippe ${NM[j]}′ an.`,
-        targets:['g'+g.I[j][0]+'_'+g.I[j][1]],tapnote:'👆 Tippe auf einen Kreuzungspunkt im Raster.',
-        wrongMsg:()=>{const ex=g.P[j][0]-g.Z[0],ey=g.P[j][1]-g.Z[1];return `Nicht ganz. Von Z nach ${NM[j]}: ${f(ex)} waagrecht, ${f(ey)} senkrecht. Mal ${kTxt}: ${f(ex*g.k)} waagrecht, ${f(ey*g.k)} senkrecht.`;},
-        sumText:`${NM[j]}′ gefunden`,way:j?`Z → ${NM[j]}′: ${f((g.P[j][0]-g.Z[0])*g.k)} | ${f((g.P[j][1]-g.Z[1])*g.k)}`:null,after:tt=>{(tt.flags.img=tt.flags.img||[]).push(j);}})),
-      {type:'choice',title:'Was ist entstanden?',prompt:'Vergleiche das Bild A′B′C′ mit dem Original.',options:['Eine Vergrößerung','Eine Verkleinerung'],correct:g.k>1?0:1,way:{html:`k = ${kTxt} → ${g.k>1?'Vergrößerung':'Verkleinerung'}`,final:true}}
-    ],answer:()=>`Bild A′B′C′ mit k = ${kTxt} konstruiert (${g.k>1?'Vergrößerung':'Verkleinerung'})`};
-  t.steps.forEach(s=>{if(s.way===null)delete s.way;});return t;}
-
-/* ===== 1: Figur Schritt für Schritt strecken (wie im Heft: Strahl, messen, mal k, abtragen) ===== */
-const NM6=['A','B','C','D','E','F'];
-const CMPX=2*CS;                       /* 1 cm = 2 Kästchen */
-const cmLen=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1])/2;
-const r1=x=>Math.round(x*10)/10;
-function baseShape(lv){
-  const std=[
-    ()=>{const a=2+rnd(3),b=2+rnd(3);return {n:'rechtwinkelige Dreieck',P:[[0,0],[a,0],[0,b]]};},
-    ()=>{const a=3+rnd(2),c=rnd(a+1),h=2+rnd(3);return {n:'Dreieck',P:[[0,0],[a,0],[c,h]]};},
-    ()=>{const a=2+rnd(2);return {n:'Quadrat',P:[[0,0],[a,0],[a,a],[0,a]]};},
-    ()=>{const a=2+rnd(3);let b=2+rnd(3);if(b===a)b=a+1;return {n:'Rechteck',P:[[0,0],[a,0],[a,b],[0,b]]};}];
-  const ahs=[
-    ()=>{const w=2+2*rnd(2),h=2+rnd(2);return {n:'Fünfeck',P:[[0,0],[w,0],[w,h],[w/2,h+2],[0,h]]};},
-    ()=>{return {n:'Sechseck',P:[[1,0],[3,0],[4,2],[3,4],[1,4],[0,2]]};},
-    ()=>{const a=3+rnd(2),d=1+rnd(2),h=2+rnd(2);return {n:'Parallelogramm',P:[[0,0],[a,0],[a+d,h],[d,h]]};},
-    ()=>{const a=4+rnd(2),c=2,h=2+rnd(2);return {n:'Trapez',P:[[0,0],[a,0],[a-1,h],[a-1-c,h]]};}];
-  const list=lv==='ahs'?std.concat(ahs,ahs):std;
-  const S=pick(list)();
-  /* zufällig drehen (90°-Schritte) / spiegeln */
-  const r=rnd(4),m=Math.random()<.5;
-  S.P=S.P.map(([x,y])=>{if(m)x=-x;for(let i=0;i<r;i++)[x,y]=[-y,x];return [x,y];});
-  return S;}
-function genFigure(lv){
-  const ks=lv==='ahs'?[2,3,0.5,1.5,2.5,2]:[2,3,0.5,2];
-  let k=pick(ks);
-  for(let i=0;i<40000;i++){
-    if(i%4000===3999)k=pick(ks);
-    const S=baseShape(lv),half=!Number.isInteger(k);
-    let P=S.P.map(p=>half?[p[0]*2,p[1]*2]:p);
-    const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),mx=Math.min(...xs),my=Math.min(...ys);
-    const Z=[rnd(GW+1),rnd(GH+1)],R=k>=2.5?5:k>=2?7:12;
-    const ox=Z[0]+rnd(2*R+1)-R,oy=Z[1]+rnd(2*R+1)-R;P=P.map(([x,y])=>[x-mx+ox,y-my+oy]);
-    if(half&&!P.every(p=>(p[0]-Z[0])%2===0&&(p[1]-Z[1])%2===0))continue;
-    const I=P.map(p=>[Z[0]+(p[0]-Z[0])*k,Z[1]+(p[1]-Z[1])*k]);
-    if(!P.concat(I).every(inG))continue;
-    if(P.some(p=>cmLen(Z,p)<1))continue;                       /* jede Strecke ZA mind. 1 cm */
-    const keys=[Z,...P,...I].map(p=>p.join(','));if(new Set(keys).size!==keys.length)continue;
-    const inside=pointIn(Z,P);
-    if(lv!=='ahs'&&inside)continue;
-    if(inside&&Math.random()<.5)continue;
-    /* keine zwei Ecken auf demselben Strahl */
-    const dirs=P.map(p=>Math.atan2(p[1]-Z[1],p[0]-Z[0]));if(dirs.some((a,u)=>dirs.some((b,v)=>v>u&&Math.abs(Math.sin(a-b))<0.06&&Math.cos(a-b)>0)))continue;
-    return {k,Z,P,I,name:S.n};}
-  return null;}
-function pointIn(z,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z[1])!==(b[1]>z[1])&&z[0]<(b[0]-a[0])*(z[1]-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
-/* Strahl bis zum Rand des Rasters */
-function rayEnd(Z,P){const d=[P[0]-Z[0],P[1]-Z[1]];let t=1e9;
-  if(d[0]>0)t=Math.min(t,(GW-Z[0])/d[0]);if(d[0]<0)t=Math.min(t,-Z[0]/d[0]);if(d[1]>0)t=Math.min(t,(GH-Z[1])/d[1]);if(d[1]<0)t=Math.min(t,-Z[1]/d[1]);
-  return [Z[0]+d[0]*t,Z[1]+d[1]*t];}
+/* ===== Messen mit echtem Maßstab: Kalibrieren + Lineal zum Verschieben/Drehen ===== */
+const CMPX=52;   /* 1 cm = 52 Einheiten in der Zeichnung (1 Kästchen = 26) */
 /* ---------- Echter Maßstab: 1 Kästchen = 0,5 cm auf jedem Gerät ---------- */
 const RUL_CM=9,TRAY=48;
 function guessPPCM(){const ua=navigator.userAgent,ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
@@ -456,10 +361,114 @@ document.addEventListener('pointermove',e=>{if(!RD)return;e.preventDefault();con
   if(RD.mode==='move'){r.x=RD.r0.x+p.x-RD.p0.x;r.y=RD.r0.y+p.y-RD.p0.y;}
   else{const a0=Math.atan2(RD.p0.y-RD.r0.y,RD.p0.x-RD.r0.x),a1=Math.atan2(p.y-RD.r0.y,p.x-RD.r0.x);r.a=RD.r0.a+(a1-a0)*180/Math.PI;}
   const g=RD.svg.querySelector('#rulG');if(g)g.setAttribute('transform',`translate(${r.x.toFixed(1)},${r.y.toFixed(1)}) rotate(${r.a.toFixed(2)})`);},{passive:false});
-document.addEventListener('pointerup',()=>{if(!RD)return;RD=null;const r=task.flags.rul,g=task.g;
-  if(g){const z=gp(...g.Z);if(Math.hypot(r.x-z[0],r.y-z[1])<30){r.x=z[0];r.y=z[1];
-      const j=task.flags.ruler;if(j!=null){const q=gp(...g.P[j]),ra=Math.atan2(q[1]-z[1],q[0]-z[0])*180/Math.PI;let d=((r.a-ra)%360+540)%360-180;if(Math.abs(d)<15)r.a=ra;}}}
+document.addEventListener('pointerup',()=>{if(!RD)return;RD=null;const r=task.flags.rul;
+  const sn=typeof rulerSnap==='function'?rulerSnap(task):null;
+  if(sn&&Math.hypot(r.x-sn.x,r.y-sn.y)<30){r.x=sn.x;r.y=sn.y;let d=((r.a-sn.a)%360+540)%360-180;if(Math.abs(d)<15)r.a=sn.a;}
   renderFig();});
+
+/* Punkte wie im Heft als kleine, feine Kreuze */
+function xPt(p,col){const r=5.5,c=col||'var(--ink)';return `<path d="M${(p[0]-r).toFixed(1)} ${(p[1]-r).toFixed(1)}L${(p[0]+r).toFixed(1)} ${(p[1]+r).toFixed(1)}M${(p[0]-r).toFixed(1)} ${(p[1]+r).toFixed(1)}L${(p[0]+r).toFixed(1)} ${(p[1]-r).toFixed(1)}" style="stroke:${c};stroke-width:1.8;stroke-linecap:round;fill:none;pointer-events:none"/>`;}
+
+/* ================= Zentrische Streckung ================= */
+const GW=18,GH=13,CS=26,OX=26,OY=26;               /* Kästchen-Raster */
+const gp=(x,y)=>[OX+x*CS,OY+(GH-y)*CS];
+function gridSVG(){let s='';for(let x=0;x<=GW;x++)s+=G.line(gp(x,0),gp(x,GH),'gridL');for(let y=0;y<=GH;y++)s+=G.line(gp(0,y),gp(GW,y),'gridL');return s;}
+function gridHits(){let s='';for(let x=0;x<=GW;x++)for(let y=0;y<=GH;y++)s+=`<circle cx="${gp(x,y)[0]}" cy="${gp(x,y)[1]}" r="12" class="gpt" data-hit="g${x}_${y}"/>`;return s;}
+const inG=p=>p[0]>=0&&p[0]<=GW&&p[1]>=0&&p[1]<=GH;
+function genStretch(ks,npts){
+  for(let i=0;i<5000;i++){const k=pick(ks),Z=[rnd(GW+1),rnd(GH+1)],P=[];
+    for(let j=0;j<npts;j++)P.push([rnd(GW+1),rnd(GH+1)]);
+    const I=P.map(p=>[Z[0]+(p[0]-Z[0])*k,Z[1]+(p[1]-Z[1])*k]);
+    if(!P.concat(I).every(inG))continue;if(!I.every(p=>Number.isInteger(p[0])&&Number.isInteger(p[1])))continue;
+    const all=[Z,...P,...I].map(p=>p.join(','));if(new Set(all).size!==all.length)continue;
+    if(P.some(p=>Math.abs(p[0]-Z[0])+Math.abs(p[1]-Z[1])<2))continue;
+    if(npts===3){const [A,B,C]=P,ar=Math.abs((B[0]-A[0])*(C[1]-A[1])-(C[0]-A[0])*(B[1]-A[1]))/2;if(ar<4)continue;}
+    return {k,Z,P,I};}return null;}
+const NM=['A','B','C'];
+function stretchFig(t,g,showImgAll){
+  let s=gridSVG();const n=g.P.length,done=t.flags.img||[];
+  if(n===3)s+=G.poly(g.P.map(p=>gp(...p)),'tri1');else s+=G.line(gp(...g.P[0]),gp(...g.P[1]),'side-hl');
+  done.forEach(j=>{s+=G.line(gp(...g.Z),gp(...g.I[j]),'beam');});
+  if(done.length===n){if(n===3)s+=G.poly(g.I.map(p=>gp(...p)),'tri2');else s+=G.line(gp(...g.I[0]),gp(...g.I[1]),'par');}
+  g.P.forEach((p,j)=>{s+=xPt(gp(...p))+G.text(V.add(gp(...p),[11,-11]),NM[j],'ptn');});
+  done.forEach(j=>{s+=xPt(gp(...g.I[j]),'var(--img)')+G.text(V.add(gp(...g.I[j]),[12,-12]),NM[j]+'′','lbl i');});
+  (t.sel||[]).forEach(id=>{const m=id.match(/g(\d+)_(\d+)/);if(m)s+=G.dot(gp(+m[1],+m[2]),7,'pts');});
+  if(t.flags.showZ!==false){s+=xPt(gp(...g.Z))+G.text(V.add(gp(...g.Z),[-12,12]),'Z','ptn');}
+  s+=gridHits();
+  return G.svg(s,OX*2+GW*CS,OY*2+GH*CS,'Kästchenraster');}
+/* 1: Bild konstruieren im Kästchenraster */
+function gridTask(lv){
+  const ks=lv==='ahs'?[2,3,0.5,1.5,2.5,1/3,2/3]:[2,3,0.5,2,1.5],g=genStretch(ks,3);
+  const kTxt=Math.abs(g.k-1/3)<1e-9?'1/3':Math.abs(g.k-2/3)<1e-9?'2/3':f(g.k);
+  const dx=g.P[0][0]-g.Z[0],dy=g.P[0][1]-g.Z[1];
+  const t={title:'Bild im Kästchenraster konstruieren',icon:'🔎',noWay:false,g,
+    text:`Strecke das Dreieck ABC vom Zentrum <b>Z</b> aus mit <span class="given">k = ${kTxt}</span>.<br><small>Zähle Kästchen: nach rechts / oben = plus, nach links / unten = minus.</small>`,
+    fig:tt=>stretchFig(tt,g),
+    steps:[
+      {type:'num',title:'Von Z nach A zählen',prompt:'Wie viele Kästchen gehst du von Z nach A?',rows:[['waagrecht',{ans:dx,tol:0},'Kästchen'],['senkrecht',{ans:dy,tol:0},'Kästchen']],
+       way:`Z → A: ${f(dx)} | ${f(dy)}`},
+      {type:'num',title:'Mal k rechnen',prompt:`Multipliziere beide Zahlen mit k = ${kTxt}.`,rows:[[`waagrecht ${f(dx)} · ${kTxt} =`,{ans:dx*g.k,tol:0.01}],[`senkrecht ${f(dy)} · ${kTxt} =`,{ans:dy*g.k,tol:0.01}]],
+       way:`Z → A′: ${f(dx*g.k)} | ${f(dy*g.k)}`},
+      ...[0,1,2].map(j=>({type:'tap',title:`Bildpunkt ${NM[j]}′`,prompt:j===0?`Gehe von Z aus ${f(dx*g.k)} Kästchen waagrecht und ${f(dy*g.k)} senkrecht. Tippe den Punkt A′ an.`:`Zähle wieder: von Z nach ${NM[j]}, beide Zahlen mal ${kTxt}. Tippe ${NM[j]}′ an.`,
+        targets:['g'+g.I[j][0]+'_'+g.I[j][1]],tapnote:'👆 Tippe auf einen Kreuzungspunkt im Raster.',
+        wrongMsg:()=>{const ex=g.P[j][0]-g.Z[0],ey=g.P[j][1]-g.Z[1];return `Nicht ganz. Von Z nach ${NM[j]}: ${f(ex)} waagrecht, ${f(ey)} senkrecht. Mal ${kTxt}: ${f(ex*g.k)} waagrecht, ${f(ey*g.k)} senkrecht.`;},
+        sumText:`${NM[j]}′ gefunden`,way:j?`Z → ${NM[j]}′: ${f((g.P[j][0]-g.Z[0])*g.k)} | ${f((g.P[j][1]-g.Z[1])*g.k)}`:null,after:tt=>{(tt.flags.img=tt.flags.img||[]).push(j);}})),
+      {type:'choice',title:'Was ist entstanden?',prompt:'Vergleiche das Bild A′B′C′ mit dem Original.',options:['Eine Vergrößerung','Eine Verkleinerung'],correct:g.k>1?0:1,way:{html:`k = ${kTxt} → ${g.k>1?'Vergrößerung':'Verkleinerung'}`,final:true}}
+    ],answer:()=>`Bild A′B′C′ mit k = ${kTxt} konstruiert (${g.k>1?'Vergrößerung':'Verkleinerung'})`};
+  t.steps.forEach(s=>{if(s.way===null)delete s.way;});return t;}
+
+/* ===== 1: Figur Schritt für Schritt strecken (wie im Heft: Strahl, messen, mal k, abtragen) ===== */
+const NM6=['A','B','C','D','E','F'];
+const cmLen=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1])/2;
+const r1=x=>Math.round(x*10)/10;
+function baseShape(lv){
+  const std=[
+    ()=>{const a=2+rnd(3),b=2+rnd(3);return {n:'rechtwinkelige Dreieck',P:[[0,0],[a,0],[0,b]]};},
+    ()=>{const a=3+rnd(2),c=rnd(a+1),h=2+rnd(3);return {n:'Dreieck',P:[[0,0],[a,0],[c,h]]};},
+    ()=>{const a=2+rnd(2);return {n:'Quadrat',P:[[0,0],[a,0],[a,a],[0,a]]};},
+    ()=>{const a=2+rnd(3);let b=2+rnd(3);if(b===a)b=a+1;return {n:'Rechteck',P:[[0,0],[a,0],[a,b],[0,b]]};}];
+  const ahs=[
+    ()=>{const w=2+2*rnd(2),h=2+rnd(2);return {n:'Fünfeck',P:[[0,0],[w,0],[w,h],[w/2,h+2],[0,h]]};},
+    ()=>{return {n:'Sechseck',P:pick([[[1,0],[2,0],[3,1],[2,2],[1,2],[0,1]],[[1,0],[3,0],[4,1],[3,2],[1,2],[0,1]],[[1,0],[3,0],[4,2],[3,4],[1,4],[0,2]]])};},
+    ()=>{const a=3+rnd(2),d=1+rnd(2),h=2+rnd(2);return {n:'Parallelogramm',P:[[0,0],[a,0],[a+d,h],[d,h]]};},
+    ()=>{const a=4+rnd(2),c=2,h=2+rnd(2);return {n:'Trapez',P:[[0,0],[a,0],[a-1,h],[a-1-c,h]]};}];
+  const list=lv==='ahs'?std.concat(ahs,ahs):std;
+  const S=pick(list)();
+  /* zufällig drehen (90°-Schritte) / spiegeln */
+  const r=rnd(4),m=Math.random()<.5;
+  S.P=S.P.map(([x,y])=>{if(m)x=-x;for(let i=0;i<r;i++)[x,y]=[-y,x];return [x,y];});
+  return S;}
+function genFigure(lv){
+  const ks=lv==='ahs'?[2,3,0.5,1.5,2.5,2]:[2,3,0.5,2];
+  let k=pick(ks);
+  for(let i=0;i<40000;i++){
+    if(i%4000===3999)k=pick(ks);
+    const S=baseShape(lv),half=!Number.isInteger(k);
+    let P=S.P.map(p=>(half&&k<1)?[p[0]*2,p[1]*2]:p);
+    const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),mx=Math.min(...xs),my=Math.min(...ys);
+    const Z=[rnd(GW+1),rnd(GH+1)],R=k>=2.5?5:k>=2?7:12;
+    const ox=Z[0]+rnd(2*R+1)-R,oy=Z[1]+rnd(2*R+1)-R;P=P.map(([x,y])=>[x-mx+ox,y-my+oy]);
+    if(half&&!P.every(p=>(p[0]-Z[0])%2===0&&(p[1]-Z[1])%2===0))continue;
+    const I=P.map(p=>[Z[0]+(p[0]-Z[0])*k,Z[1]+(p[1]-Z[1])*k]);
+    if(!P.concat(I).every(inG))continue;
+    if(P.some(p=>cmLen(Z,p)<1))continue;                       /* jede Strecke ZA mind. 1 cm */
+    const keys=[Z,...P,...I].map(p=>p.join(','));if(new Set(keys).size!==keys.length)continue;
+    const bb=Q=>[Math.min(...Q.map(p=>p[0])),Math.max(...Q.map(p=>p[0])),Math.min(...Q.map(p=>p[1])),Math.max(...Q.map(p=>p[1]))];
+    const b1=bb(P),b2=bb(I);if(!(b1[1]+1<=b2[0]||b2[1]+1<=b1[0]||b1[3]+1<=b2[2]||b2[3]+1<=b1[2]))continue;
+    const inside=pointIn(Z,P);
+    if(lv!=='ahs'&&inside)continue;
+    if(inside&&Math.random()<.5)continue;
+    /* keine zwei Ecken auf demselben Strahl */
+    const dirs=P.map(p=>Math.atan2(p[1]-Z[1],p[0]-Z[0]));if(dirs.some((a,u)=>dirs.some((b,v)=>v>u&&Math.abs(Math.sin(a-b))<0.06&&Math.cos(a-b)>0)))continue;
+    return {k,Z,P,I,name:S.n};}
+  return null;}
+function pointIn(z,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z[1])!==(b[1]>z[1])&&z[0]<(b[0]-a[0])*(z[1]-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
+/* Strahl bis zum Rand des Rasters */
+function rayEnd(Z,P){const d=[P[0]-Z[0],P[1]-Z[1]];let t=1e9;
+  if(d[0]>0)t=Math.min(t,(GW-Z[0])/d[0]);if(d[0]<0)t=Math.min(t,-Z[0]/d[0]);if(d[1]>0)t=Math.min(t,(GH-Z[1])/d[1]);if(d[1]<0)t=Math.min(t,-Z[1]/d[1]);
+  return [Z[0]+d[0]*t,Z[1]+d[1]*t];}
+/* Lineal rastet bei Z auf dem aktuellen Strahl ein (für lib/messen.js) */
+function rulerSnap(t){const g=t.g;if(!g||t.flags.ruler==null)return null;const z=gp(...g.Z),q=gp(...g.P[t.flags.ruler]);return {x:z[0],y:z[1],a:Math.atan2(q[1]-z[1],q[0]-z[0])*180/Math.PI};}
 function constrFig(t,g){
   const F=t.flags,n=g.P.length;let s=gridSVG();
   (F.ray||[]).forEach(j=>{s+=G.line(gp(...g.Z),gp(...rayEnd(g.Z,g.P[j])),'beam');});
@@ -467,10 +476,10 @@ function constrFig(t,g){
   if(F.connect)s+=`<polygon points="${g.I.map(p=>gp(...p).map(v=>v.toFixed(1)).join(',')).join(' ')}" style="fill:none;stroke:var(--img);stroke-width:2.5;stroke-linejoin:round;pointer-events:none"/>`;
   else if((F.img||[]).length===g.P.length&&t.sel&&t.sel.length>1){const pts=t.sel.map(id=>{const m=id.match(/g(\d+)_(\d+)/);return gp(+m[1],+m[2]);});
     for(let i=1;i<pts.length;i++)s+=G.line(pts[i-1],pts[i],'par');}
-  g.P.forEach((p,j)=>{s+=G.dot(gp(...p),4.5)+G.text(V.add(gp(...p),[11,-11]),NM6[j],'ptn');});
-  (F.img||[]).forEach(j=>{s+=G.dot(gp(...g.I[j]),5,'ptd')+G.text(V.add(gp(...g.I[j]),[12,-12]),NM6[j]+'′','lbl i');});
+  g.P.forEach((p,j)=>{s+=xPt(gp(...p))+G.text(V.add(gp(...p),[11,-11]),NM6[j],'ptn');});
+  (F.img||[]).forEach(j=>{s+=xPt(gp(...g.I[j]),'var(--img)')+G.text(V.add(gp(...g.I[j]),[12,-12]),NM6[j]+'′','lbl i');});
   (t.sel||[]).forEach(id=>{const m=id.match(/g(\d+)_(\d+)/);if(m)s+=G.dot(gp(+m[1],+m[2]),7,'pts');});
-  s+=G.dot(gp(...g.Z),6,'zdot')+G.text(V.add(gp(...g.Z),[-12,14]),'Z','ptn');
+  s+=xPt(gp(...g.Z))+G.text(V.add(gp(...g.Z),[-12,14]),'Z','ptn');
   const hits=gridHits()+`<circle cx="${gp(...g.Z)[0]}" cy="${gp(...g.Z)[1]}" r="13" class="gpt" data-hit="Z"/>`;
   const cur=t.steps&&t.steps[t.stepIdx],tapNow=cur&&cur.type==='tap';
   /* beim Antippen liegen die Punkte über dem Lineal, sonst ist das Lineal oben (zum Verschieben) */
@@ -485,10 +494,14 @@ function constructTask(lv){
   const dx=g.P[0][0]-g.Z[0],dy=g.P[0][1]-g.Z[1];
   const cnt=(v,a,b)=>v===0?'':`${Math.abs(v)} Kästchen ${v>0?a:b}`;
   const zTxt=[cnt(dx,'nach rechts','nach links'),cnt(dy,'hinauf','hinunter')].filter(Boolean).join(' und ');
+  /* Platzbedarf im Heft: alle Punkte (Z, Figur, Bild) + 2 Kästchen Rand */
+  const all=[g.Z,...g.P,...g.I],xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),bw=Math.max(...xs)-Math.min(...xs)+4,bh=Math.max(...ys)-Math.min(...ys)+4;
+  const zl=g.Z[0]-Math.min(...xs)+2,zo=Math.max(...ys)-g.Z[1]+2;
+  const platz=`📏 <b>Platz im Heft:</b> Du brauchst ungefähr <b>${bw} Kästchen breit</b> und <b>${bh} Kästchen hoch</b> (ca. ${f(bw/2)} cm × ${f(bh/2)} cm). Setze Z etwa <b>${zl} Kästchen vom linken Rand</b> und <b>${zo} Kästchen von oben</b> deines Platzes.<br>`;
   const steps=[
     {type:'choice',title:'Vergrößern oder verkleinern?',prompt:`Der Streckungsfaktor ist k = ${f(k)}. Wird die Figur größer oder kleiner?`,options:['Vergrößerung (Bild wird größer)','Verkleinerung (Bild wird kleiner)'],correct:big?0:1,
       wrongMsg:'Ist k größer als 1, wird das Bild größer. Ist k kleiner als 1, wird es kleiner.',way:`k = ${f(k)} → ${big?'Vergrößerung':'Verkleinerung'}`},
-    {type:'confirm',title:'Ins Heft übertragen',prompt:`Zeichne den Punkt Z und das ${g.name.replace(/^rechtwinkelige /,'rechtwinkelige ')} ${fig} in dein Heft. Zähle dazu die Kästchen. <br><small>Beispiel: Von Z zu A sind es ${zTxt}.</small>`,button:'✓ Ist im Heft'}];
+    {type:'confirm',title:'Ins Heft übertragen',prompt:`${platz}Zeichne den Punkt Z und das ${g.name} ${fig} in dein Heft. Zähle dazu die Kästchen. <br><small>Beispiel: Von Z zu A sind es ${zTxt}.</small>`,button:'✓ Ist im Heft'}];
   names.forEach((N,j)=>{
     const first=j===0,len=cmLen(g.Z,g.P[j]),m0=r1(len),imgLen=len*k,ZN=sg('Z'+N),ZN2=sg('Z'+N+'′');
     steps.push({type:'tap',title:`Strahl durch ${N}`,ordered:true,prompt:first?`Zeichne den Strahl von Z durch ${N}: Tippe zuerst <b>Z</b> an, dann <b>${N}</b>. Zeichne ihn im Heft mit dem Geodreieck über ${N} hinaus.`:`Strahl von Z durch ${N}: Tippe Z, dann ${N} an.`,
@@ -528,7 +541,7 @@ function rayFig(vals,k){/* Z mit zwei Strahlen, A,B und A′,B′ */
   const far=Math.max(1,k)*1.1;
   let s=G.line(Z,V.add(Z,V.mul(u,vals.ZA*far*sc)),'ray')+G.line(Z,V.add(Z,V.mul(v,vals.ZB*far*sc)),'ray');
   s+=G.line(A,B,'side-hl')+G.line(A2,B2,'par');
-  [[Z,'Z',[-14,4]],[A,'A',[4,18]],[B,'B',[-6,-16]],[A2,'A′',[4,18]],[B2,'B′',[-6,-16]]].forEach(([p,n,o])=>{s+=G.dot(p,4.5)+G.text(V.add(p,o),n,'ptn');});
+  [[Z,'Z',[-14,4]],[A,'A',[4,18]],[B,'B',[-6,-16]],[A2,'A′',[4,18]],[B2,'B′',[-6,-16]]].forEach(([p,n,o])=>{s+=xPt(p)+G.text(V.add(p,o),n,'ptn');});
   return G.svg(s,520,300,'Zentrische Streckung');}
 function lenTask(lv){
   const ahs=lv==='ahs',k=pick(ahs?[1.5,2.5,0.5,0.75,1.25,3]:[2,3,1.5,0.5,2.5]);
@@ -633,7 +646,7 @@ function setNext(){const j=nextOpen(),b=$('#nextBtn');b.textContent=j>=0?'Nächs
 function renderFig(){
   const el=$('#fig');el.innerHTML=task.fig?task.fig(task):'';
   const st=task.steps[task.stepIdx];
-  el.classList.toggle('tapping',!!(state.nameLocked&&st&&(st.type==='tap'||st.type==='tapset'||st.type==='pairs')&&task.status!=='solved'));
+  el.classList.toggle('tapping',!!(state.nameLocked&&st&&(st.type==='tap'||st.type==='tapany'||st.type==='tapset'||st.type==='pairs')&&task.status!=='solved'));
   const n=$('#tapnote');n.hidden=!el.classList.contains('tapping');if(!n.hidden)n.textContent=st.tapnote||'👆 Tippe in der Zeichnung.';
 }
 $('#fig').addEventListener('click',e=>{
@@ -649,6 +662,12 @@ $('#fig').addEventListener('click',e=>{
     else{renderFig();fail(st,card,st.wrongMsg||'Diese beiden passen nicht zusammen.');}
     return;}
   if(st.type==='tapset'){const id=h.dataset.hit;if(!id.startsWith('L:'))return;const i=task.sel.indexOf(id);if(i>=0)task.sel.splice(i,1);else task.sel.push(id);renderFig();if(st._upd)st._upd();return;}
+  if(st.type==='tapany'){const id=h.dataset.hit,card=document.querySelector('.step.cur'),ok=m=>{const fb=card.querySelector('.fb');fb.className='fb ok';fb.textContent=m;};
+    if(st.first&&!task.sel.length){if(id===st.first){task.sel=[id];renderFig();ok(st.partMsg||'✓ Richtig! Weiter so.');}else fail(st,card,st.orderMsg||'Tippe zuerst den richtigen Startpunkt an.');return;}
+    if(id===st.first)return;
+    if(st.ok(id,task)){task.sel.push(id);if(st.pick)st.pick(id,task);complete(st,false);}
+    else{h.classList.add('flash');setTimeout(()=>h.classList.remove('flash'),700);fail(st,card,st.wrongMsg?st.wrongMsg(id):'Das passt nicht.');}
+    return;}
   if(st.type!=='tap')return;
   const id=h.dataset.hit,card=document.querySelector('.step.cur');
   if(st.targets.includes(id)&&!task.sel.includes(id)){
@@ -779,6 +798,11 @@ const TYPES={
         const r=st.check(sel,task);if(r===true){st._sel=sel;complete(st,false);}else fail(st,card,r);};},
     solve(st){st._sel=st.solveSel(task);},
     sum:st=>'✓ '+(st._sel||[]).map(x=>st.disp?st.disp(x):sg(x)).join(', ')
+  },
+  tapany:{
+    render(st,body){body.innerHTML='';},
+    solve(st){task.sel=[st.first,st.solveId].filter(Boolean);if(st.pick)st.pick(st.solveId,task);},
+    sum:st=>'✓ '+(st.sumText||'angetippt')
   },
   tap:{
     render(st,body){body.innerHTML='';},
@@ -1139,7 +1163,11 @@ body.kpad-on{padding-bottom:310px}`;
     else if(el.dataset.im)el.setAttribute('inputmode',el.dataset.im);else el.removeAttribute('inputmode');
   }
   const applyAll=()=>document.querySelectorAll('input').forEach(i=>{if(eligible(i))applyMode(i);});
-  let t0=null;new MutationObserver(()=>{clearTimeout(t0);t0=setTimeout(applyAll,30);}).observe(document.body,{childList:true,subtree:true});
+  /* Tastatur automatisch schließen, sobald es nichts mehr einzutippen gibt (z. B. nächster Schritt ist ein Antipp-Schritt) –
+     sonst verdeckt sie den unteren Teil der Zeichnung */
+  function autoHide(){if(pad.hidden)return;const live=target&&document.body.contains(target)&&!target.disabled&&target.offsetParent!==null;
+    if(!live&&!visibleInputs().some(i=>!i.disabled)){hidePad();tog.hidden=true;}}
+  let t0=null;new MutationObserver(()=>{clearTimeout(t0);t0=setTimeout(()=>{applyAll();autoHide();},30);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
   function showPad(){pad.hidden=false;tog.hidden=true;document.body.classList.add('kpad-on');}
   function hidePad(){pad.hidden=true;tog.hidden=false;document.body.classList.remove('kpad-on');}
 
