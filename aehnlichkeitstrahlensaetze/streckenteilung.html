@@ -383,6 +383,50 @@ function hOK(q,N){if(q[0]===AX[0]&&q[1]===AX[1])return false;const d=[q[0]-AX[0]
 /* Lineal rastet bei A auf dem Hilfsstrahl ein (lib/messen.js) */
 function rulerSnap(t){const u=t.flags.u;if(!u)return null;const a=gp(...AX);return {x:a[0],y:a[1],a:Math.atan2(-u[1],u[0])*180/Math.PI};}
 
+
+/* ---------- Geodreieck zum Parallelverschieben ----------
+   F.geo = {x,y (Mitte der langen Kante = 0), a (Winkel), lock (an Verbindungslinie angelegt → nur noch parallel verschieben)} */
+const GEO_L=8*CMPX;                                   /* lange Kante 8 cm */
+function conLine(t,D){const u=t.flags.u,A=gp(...AX),M=gp(...hPt(u,D.conFrom)),E=gp(AX[0]+D.endK,AX[1]);const d=V.norm(V.sub(E,M));return {M,E,d,n:[-d[1],d[0]]};}
+function geoSVG(F){const g=F.geo,L=GEO_L,h=L/2,mm=CMPX/10;
+  let s=`<g id="geoG" transform="translate(${g.x.toFixed(1)},${g.y.toFixed(1)}) rotate(${g.a.toFixed(2)})">`;
+  s+=`<polygon data-geo="move" points="${-h},0 ${h},0 0,${h}" style="fill:#d8ecff;fill-opacity:.55;stroke:#2b6cb0;stroke-width:1.5;touch-action:none;cursor:grab"/>`;
+  /* feine Millimeter-Parallellinien: kurze Stücke an einigen Stellen (wie auf dem echten Geodreieck) */
+  for(let i=1;i*mm<h-40;i++){if(i%5===0)continue;const y=i*mm,w=h-y-4;
+    [-0.62,0,0.62].forEach(fx=>{const xc=fx*w,a=Math.max(-w,xc-8),b=Math.min(w,xc+8);if(b>a)s+=`<line x1="${a.toFixed(1)}" y1="${y.toFixed(1)}" x2="${b.toFixed(1)}" y2="${y.toFixed(1)}" style="stroke:#2b6cb0;stroke-width:0.45;stroke-opacity:.7;pointer-events:none"/>`;});}
+  /* Parallellinien wie auf dem echten Geodreieck: alle 0,5 cm parallel zur langen Kante */
+  for(let j=1;j*CS<h-40;j++){const y=j*CS,w=h-y-4;s+=`<line x1="${(-w).toFixed(1)}" y1="${y}" x2="${w.toFixed(1)}" y2="${y}" style="stroke:#2b6cb0;stroke-width:${j%2===0?1.1:0.6};stroke-opacity:.75;pointer-events:none"/>`;
+    if(j%2===0)s+=`<text x="${(w-10).toFixed(1)}" y="${y-2}" style="font:600 8px system-ui;fill:#2b6cb0;text-anchor:end;pointer-events:none" ${Math.cos(g.a*Math.PI/180)<0?`transform="rotate(180 ${(w-14).toFixed(1)} ${y-5})"`:''}>${j/2}</text>`;}
+  for(let i=-40;i<=40;i++){const x=(i*mm).toFixed(1),hh=i%10===0?11:i%5===0?8:4.5;s+=`<line x1="${x}" y1="0" x2="${x}" y2="${hh}" style="stroke:#123;stroke-width:${i%10===0?1.2:0.7};pointer-events:none"/>`;
+    if(i%10===0)s+=`<text x="${x}" y="22" ${Math.cos(g.a*Math.PI/180)<0?`transform="rotate(180 ${x} 18)"`:''} style="font:600 10px system-ui;fill:#123;text-anchor:middle;pointer-events:none">${Math.abs(i/10)}</text>`;}
+  if(!g.lock)s+=`<g data-geo="rot" style="touch-action:none;cursor:grab"><circle cx="0" cy="${(h-34).toFixed(1)}" r="15" style="fill:#fff;stroke:#2b6cb0;stroke-width:2"/><text x="0" y="${(h-28).toFixed(1)}" style="font:700 17px system-ui;fill:#2b6cb0;text-anchor:middle;pointer-events:none">↻</text></g>`;
+  else s+=`<g data-geo="unlock" style="cursor:pointer"><circle cx="0" cy="${(h-34).toFixed(1)}" r="15" style="fill:#fff;stroke:#2b6cb0;stroke-width:2"/><text x="0" y="${(h-28).toFixed(1)}" style="font:700 14px system-ui;fill:#2b6cb0;text-anchor:middle;pointer-events:none">🔓</text></g>`;
+  return s+'</g>';}
+let GD=null,GEO_TAP=0;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-geo]');if(!h||!task||!task.flags.geo)return;e.preventDefault();
+  if(h.dataset.geo==='unlock'){task.flags.geo.lock=false;renderFig();return;}
+  const svg=h.ownerSVGElement;GD={mode:h.dataset.geo,svg,p0:svgPt(svg,e),c0:[e.clientX,e.clientY],moved:false,g0:Object.assign({},task.flags.geo)};try{h.setPointerCapture(e.pointerId);}catch(_){}});
+document.addEventListener('pointermove',e=>{if(!GD)return;e.preventDefault();if(Math.hypot(e.clientX-GD.c0[0],e.clientY-GD.c0[1])>5)GD.moved=true;if(!GD.moved)return;const p=svgPt(GD.svg,e),g=task.flags.geo,dl=[p.x-GD.p0.x,p.y-GD.p0.y];
+  if(GD.mode==='move'){if(g.lock){const a=g.a*Math.PI/180,n=[-Math.sin(a),Math.cos(a)],k=dl[0]*n[0]+dl[1]*n[1];g.x=GD.g0.x+n[0]*k;g.y=GD.g0.y+n[1]*k;}else{g.x=GD.g0.x+dl[0];g.y=GD.g0.y+dl[1];}}
+  else{const a0=Math.atan2(GD.p0.y-GD.g0.y,GD.p0.x-GD.g0.x),a1=Math.atan2(p.y-GD.g0.y,p.x-GD.g0.x);g.a=GD.g0.a+(a1-a0)*180/Math.PI;}
+  const el=GD.svg.querySelector('#geoG');if(el)el.setAttribute('transform',`translate(${g.x.toFixed(1)},${g.y.toFixed(1)}) rotate(${g.a.toFixed(2)})`);},{passive:false});
+document.addEventListener('pointerup',e=>{if(!GD)return;const was=GD;GD=null;const t=task,g=t.flags.geo,D=t.D;
+  /* nur angetippt (nicht gezogen): Tipp an den Punkt unter dem Geodreieck weitergeben */
+  if(!was.moved){const under=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.dataset&&el.dataset.hit);if(under){GEO_TAP=Date.now();under.dispatchEvent(new MouseEvent('click',{bubbles:true}));}return;}
+  if(D&&t.flags.u&&t.flags.conn){const c=conLine(t,D),a=g.a*Math.PI/180,e=[Math.cos(a),Math.sin(a)],n=[-e[1],e[0]];
+    if(!g.lock){const sn=Math.abs(e[0]*c.d[1]-e[1]*c.d[0]);
+      /* Abstand der Verbindungslinie von der Kante, in Richtung Körper (n) – passt sie auf die Kante oder auf eine Parallellinie? */
+      const dist=(c.M[0]-g.x)*n[0]+(c.M[1]-g.y)*n[1],j=Math.round(dist/CS),off=dist-j*CS;
+      if(sn<Math.sin(9*Math.PI/180)&&j>=0&&j*CS<GEO_L/2-40&&Math.abs(off)<11){let na=Math.atan2(c.d[1],c.d[0])*180/Math.PI;if(Math.cos((na-g.a)*Math.PI/180)<0)na+=180;g.a=na;
+        const r=na*Math.PI/180,nn=[-Math.sin(r),Math.cos(r)],k=(c.M[0]-g.x)*nn[0]+(c.M[1]-g.y)*nn[1]-j*CS;g.x+=nn[0]*k;g.y+=nn[1]*k;g.lock=true;}}
+    else{/* bis zu einem Punkt auf dem Hilfsstrahl verschoben? → genau einrasten */
+      const u=t.flags.u,a2=g.a*Math.PI/180,n2=[-Math.sin(a2),Math.cos(a2)];let best=null;
+      for(let k=1;k<=D.N;k++){const P=gp(...hPt(u,k)),dd=(P[0]-g.x)*n2[0]+(P[1]-g.y)*n2[1];if(Math.abs(dd)<18&&(!best||Math.abs(dd)<Math.abs(best)))best=dd;}
+      if(best!=null){g.x+=n2[0]*best;g.y+=n2[1]*best;}}}
+  renderFig();});
+/* geht die Kante des (angelegten) Geodreiecks durch den Punkt P? */
+function geoThrough(t,P){const g=t.flags.geo;if(!g||!g.lock)return false;const a=g.a*Math.PI/180,n=[-Math.sin(a),Math.cos(a)];return Math.abs((P[0]-g.x)*n[0]+(P[1]-g.y)*n[1])<2;}
+
 /* Zeichnung */
 function divFig(t,D){
   const F=t.flags,cur=t.steps&&t.steps[t.stepIdx],ctype=cur&&cur.type,u=F.u;let s=gridSVG(),hits='';
@@ -420,8 +464,13 @@ function divFig(t,D){
   hits+=`<circle cx="${A[0]}" cy="${A[1]}" r="14" class="gpt" data-hit="A"/><circle cx="${E[0]}" cy="${E[1]}" r="14" class="gpt" data-hit="E"/>`;
   let rs='';if(F.ruler){if(!F.rul)F.rul={x:OX+12,y:OY+GH*CS+12,a:0};rs=rulerDrag(F);}
   s+=(ctype==='tap'||ctype==='tapany')?rs+hits:hits+rs;
+  if(F.geoOn){if(!F.geo)F.geo={x:OX+GW*CS-GEO_L/2-10,y:OY+14,a:0,lock:false};s+=geoSVG(F);}
   const W=OX*2+GW*CS+40,H=OY*2+GH*CS+TRAY+10,sc=getPPCM()/CMPX;
-  return calibBar()+`<div class="realscale">`+G.svg(s,W,H,'Kästchenraster mit Strecke').replace('<svg ',`<svg style="width:${(W*sc).toFixed(1)}px" `)+'</div>';}
+  let stat='';if(F.geoOn&&ctype==='tap'&&cur.par!=null&&!t.sel.length){const P=M(cur.par);
+    const anyK=()=>{for(let q=1;q<=D.N;q++)if(geoThrough(t,M(q)))return q;return 0;};
+    stat=!F.geo.lock?'📐 Leg das Geodreieck so hin, dass die Verbindungslinie genau auf der langen Kante oder auf einer Parallellinie liegt.':cur.hide?(anyK()?`✓ Die Kante geht durch den Punkt ${anyK()}. Ist das der richtige? Dann tippe ihn an.`:'✓ Angelegt. Schieb das Geodreieck parallel bis zum richtigen Punkt.'):geoThrough(t,P)?`✓ Die Kante geht durch ${cur.par} – tippe ihn an.`:`✓ Angelegt. Schieb das Geodreieck parallel bis zum Punkt ${cur.par}.`;
+    stat=`<div class="fb info" style="margin:0 0 6px">${stat}</div>`;}
+  return calibBar()+stat+`<div class="realscale">`+G.svg(s,W,H,'Kästchenraster mit Strecke').replace('<svg ',`<svg style="width:${(W*sc).toFixed(1)}px" `)+'</div>';}
 
 /* ---------- gemeinsamer Ablauf ----------
    D: {mode:'equal'|'ratio'|'back', N (Stücke auf dem Hilfsstrahl), endK (Kästchen bis Endpunkt), endName, given (cm),
@@ -431,6 +480,8 @@ function buildSteps(D){
   const wK=Math.max(D.back?D.pars[0][1]:D.endK,Math.ceil(2*D.N*0.8))+4,hK=Math.ceil(2*D.N*0.6)+6,pw=wK,ph=hK;
   const N=D.N,steps=[],E=D.endName,start=D.back?`die Strecke ${sg('AT')} = ${f(D.given)} cm`:`die Strecke ${sg('AB')} = ${f(D.given)} cm`;
   steps.push({type:'confirm',title:'✏️ Strecke ins Heft',prompt:`📏 <b>Platz im Heft:</b> Du brauchst ungefähr <b>${pw} Kästchen breit</b> und <b>${ph} Kästchen hoch</b> (ca. ${f(pw/2)} cm × ${f(ph/2)} cm). Zeichne A etwa 2 Kästchen vom linken Rand und 3 Kästchen über dem unteren Rand deines Platzes – nach oben brauchst du Platz für den Hilfsstrahl.<br>Zeichne ${start} in dein Heft.`,button:'✓ Ist im Heft',way:`${D.back?sg('AT'):sg('AB')} = ${f(D.given)} cm`});
+  const ask=D.mode!=='equal';
+  if(ask)steps.push(calcStep('Wie viele Stücke?','Stücke',[D.m,D.n],['+'],N,'',{prompt:D.back?`${sg('AT')} : ${sg('TB')} = ${D.m} : ${D.n}. Wie viele gleich lange Stücke hat die <b>ganze</b> Strecke AB? Stell die Rechnung selbst auf.`:`${sg('AT')} : ${sg('TB')} = ${D.m} : ${D.n}. In wie viele gleich lange Stücke musst du AB teilen? Stell die Rechnung selbst auf.`}));
   if(D.back)steps.push({type:'tap',title:'Strecke verlängern',ordered:true,prompt:`Die ganze Strecke AB ist länger als AT. Verlängere AT über T hinaus: Tippe A an, dann T.`,
     targets:['A','E'],orderMsg:'Tippe zuerst A an.',partMsg:()=>'✓ Jetzt T antippen.',wrongMsg:()=>'Tippe A und dann T an.',sumText:'AT verlängert',after:tt=>{tt.flags.ext=true;}});
   /* Hilfsstrahl */
@@ -439,69 +490,74 @@ function buildSteps(D){
   steps.push({type:'tapany',title:'Hilfsstrahl zeichnen',first:'A',prompt:`Zeichne von A aus einen <b>Hilfsstrahl</b> schräg nach oben: Tippe A an, dann einen Rasterpunkt, durch den der Strahl gehen soll.`,
     tapnote:'👆 Erst A, dann einen Punkt schräg rechts oben.',orderMsg:'Der Hilfsstrahl beginnt bei A – tippe zuerst A an.',partMsg:'✓ A – jetzt einen Punkt schräg rechts oben antippen.',
     ok:id=>{const m=id.match(/^g(\d+)_(\d+)$/);return !!m&&hOK([+m[1],+m[2]],N);},
-    wrongMsg:()=>`Der Hilfsstrahl soll schräg nach rechts oben gehen (nicht zu flach, nicht zu steil) und Platz für ${N} cm haben.`,
+    wrongMsg:()=>ask?'Der Hilfsstrahl soll schräg nach rechts oben gehen – nicht zu flach, nicht zu steil, und lang genug.':`Der Hilfsstrahl soll schräg nach rechts oben gehen (nicht zu flach, nicht zu steil) und Platz für ${N} cm haben.`,
     solveId:'g'+sol[0]+'_'+sol[1],pick:(id,tt)=>{const m=id.match(/^g(\d+)_(\d+)$/);tt.flags.u=hDir([+m[1],+m[2]]);tt.flags.ruler=true;},sumText:'Hilfsstrahl gezeichnet'});
   /* gleich lange Stücke abtragen */
-  steps.push({type:'tap',title:`${N} gleich lange Stücke`,ordered:true,prompt:`Trage auf dem Hilfsstrahl <b>${N} gleich lange Stücke</b> ab – jedes <b>1 cm</b>. Leg das Lineal mit der 0 an A und tippe die Punkte bei 1 cm, 2 cm, … ${N} cm an.`,
+  steps.push({type:'tap',title:ask?'Gleich lange Stücke abtragen':`${N} gleich lange Stücke`,ordered:true,prompt:ask?`Trage auf dem Hilfsstrahl so viele gleich lange Stücke ab, wie du ausgerechnet hast – jedes <b>1 cm</b>. Leg das Lineal mit der 0 an A und tippe die Punkte der Reihe nach an.`:`Trage auf dem Hilfsstrahl <b>${N} gleich lange Stücke</b> ab – jedes <b>1 cm</b>. Leg das Lineal mit der 0 an A und tippe die Punkte bei 1 cm, 2 cm, … ${N} cm an.`,
     targets:Array.from({length:N},(_,i)=>'H:'+2*(i+1)),tapnote:'👆 Tippe der Reihe nach bei 1 cm, 2 cm, … an.',
     orderMsg:'Der Reihe nach: zuerst bei 1 cm, dann 2 cm, …',partMsg:sel=>`✓ ${sel.length} cm – weiter.`,wrongMsg:()=>`Jedes Stück ist genau 1 cm lang. Schau aufs Lineal (0 bei A).`,
     sumText:`${N} Stücke abgetragen`,after:tt=>{tt.flags.marks=Array.from({length:N},(_,i)=>i+1);tt.flags.ruler=false;}});
   steps.push({type:'confirm',title:'✏️ Im Heft',prompt:`Mach das auch in deinem Heft:<ol style="margin:6px 0 0 1.2em;padding:0"><li>Hilfsstrahl von A aus schräg nach oben zeichnen.</li><li>Mit dem Lineal (oder Zirkel) ${N} gleich lange Stücke abtragen, je 1 cm.</li><li>Die Punkte mit 1, 2, … ${N} beschriften.</li></ol>`,button:'✓ Ist im Heft',way:`Hilfsstrahl: ${N} Stücke zu je 1 cm`});
   /* verbinden */
   const k0=D.conFrom;
-  steps.push({type:'tap',title:`Punkt ${k0} mit ${E} verbinden`,con:true,ordered:true,prompt:`${D.back?`Verbinde den Punkt <b>${k0}</b> (so viele Teile hat AT) mit <b>T</b>`:`Verbinde den <b>letzten Punkt ${k0}</b> mit <b>B</b>`}: Tippe ${k0} an, dann ${E}.`,
-    targets:['H:'+2*k0,'E'],tapnote:`👆 Erst Punkt ${k0}, dann ${E}.`,orderMsg:`Tippe zuerst den Punkt ${k0} auf dem Hilfsstrahl an.`,partMsg:()=>`✓ Jetzt ${E} antippen.`,
-    wrongMsg:()=>t2(k0,E),sumText:`${k0} mit ${E} verbunden`,after:tt=>{tt.flags.conn=true;}});
+  steps.push({type:'tap',title:`Mit ${E} verbinden`,con:true,ordered:true,prompt:D.back?`Welcher Punkt auf dem Hilfsstrahl gehört zu <b>T</b>? Denk an das Verhältnis ${D.m} : ${D.n}. Verbinde ihn mit T: Tippe den Punkt an, dann T.`:`Verbinde den <b>letzten Punkt</b> auf dem Hilfsstrahl mit <b>B</b>: Tippe ihn an, dann B.`,
+    targets:['H:'+2*k0,'E'],tapnote:`👆 Erst den Punkt auf dem Hilfsstrahl, dann ${E}.`,orderMsg:D.back?'Tippe zuerst den passenden Punkt auf dem Hilfsstrahl an.':'Tippe zuerst den letzten Punkt auf dem Hilfsstrahl an.',partMsg:()=>`✓ Jetzt ${E} antippen.`,
+    wrongMsg:()=>task.sel.length?`Tippe jetzt ${E} an.`:(D.back?`AT besteht aus ${D.m} von ${N} Teilen – welcher Punkt ist das?`:'Nimm den letzten Punkt auf dem Hilfsstrahl.'),sumText:`${k0} mit ${E} verbunden`,after:tt=>{tt.flags.conn=true;tt.flags.geoOn=true;}});
   steps.push({type:'confirm',title:'✏️ Im Heft',prompt:`Verbinde auch im Heft den Punkt ${k0} mit ${E}.`,button:'✓ Ist im Heft'});
   /* Parallelen */
   D.pars.forEach(([k,kk,lab],i)=>{
-    steps.push({type:'tap',title:`Parallele durch ${k}`,par:k,ordered:true,
-      prompt:(i===0?`Verschiebe die Verbindungslinie parallel: Zeichne eine <b>Parallele durch den Punkt ${k}</b>. Tippe ${k} an – dann den Punkt, wo die Parallele ${D.back?'die verlängerte Gerade':'AB'} schneidet.`:`Parallele durch ${k}: Tippe ${k} an, dann den Schnittpunkt mit ${D.back?'der Geraden':'AB'}.`),
-      targets:['H:'+2*k,'S:'+kk],tapnote:`👆 Erst Punkt ${k}, dann den Schnittpunkt.`,orderMsg:`Tippe zuerst den Punkt ${k} auf dem Hilfsstrahl an.`,
+    const hide=D.mode==='ratio',kTxt=hide?'den richtigen Punkt':`den Punkt <b>${k}</b>`;
+    steps.push({type:'tap',title:hide?'Parallele zeichnen':`Parallele durch ${k}`,par:k,hide,ordered:true,
+      prompt:i===0?`<b>Parallel verschieben mit dem Geodreieck:</b><ol style="margin:6px 0 0 1.2em;padding:0"><li>Zieh das blaue Geodreieck und dreh es mit ↻, bis die <b>Verbindungslinie genau auf der langen Kante oder auf einer Parallellinie</b> des Geodreiecks liegt. Es rastet ein.</li><li>Jetzt rutscht es nur noch <b>parallel</b> – wie an einem zweiten Lineal. Schieb es bis ${kTxt}${hide?` (welcher Punkt gehört zu T, wenn ${sg('AT')} : ${sg('TB')} = ${D.m} : ${D.n}?)`:''}.</li><li>Tippe den Punkt an: Die Parallele wird gezeichnet. Tippe dann an, wo sie ${D.back?'die verlängerte Gerade':'AB'} schneidet.</li></ol>`:`Schieb das Geodreieck parallel bis ${kTxt}, tippe ihn an und dann den Schnittpunkt.`,
+      guard:(id,tt)=>{if(tt.sel.length||!/^H:/.test(id))return true;const P=gp(...hPt(tt.flags.u,+id.slice(2)/2));if(!tt.flags.geo||!tt.flags.geo.lock)return '📐 Leg zuerst das Geodreieck so hin, dass die Verbindungslinie genau auf der langen Kante oder auf einer Parallellinie liegt.';
+        if(!geoThrough(tt,P))return '📐 Schieb das Geodreieck parallel, bis seine Kante genau durch diesen Punkt geht.';return true;},
+      targets:['H:'+2*k,'S:'+kk],tapnote:hide?'👆 Erst den Punkt auf dem Hilfsstrahl, dann den Schnittpunkt.':`👆 Erst Punkt ${k}, dann den Schnittpunkt.`,orderMsg:hide?'Tippe zuerst den richtigen Punkt auf dem Hilfsstrahl an.':`Tippe zuerst den Punkt ${k} auf dem Hilfsstrahl an.`,
       partMsg:()=>`✓ Parallele gezeichnet – wo schneidet sie ${D.back?'die Gerade':'AB'}? Tippe den Punkt an.`,
-      wrongMsg:()=>task.sel.length?`Folge der strichlierten Parallele bis ${D.back?'zur Geraden':'zur Strecke AB'}.`:`Tippe zuerst den Punkt ${k} an.`,
+      wrongMsg:()=>task.sel.length?`Folge der strichlierten Parallele bis ${D.back?'zur Geraden':'zur Strecke AB'}.`:(hide?`Das ist nicht der richtige Punkt. ${sg('AT')} hat ${D.m} Teile – zähle von A aus.`:`Tippe zuerst den Punkt ${k} an.`),
       sumText:`Parallele durch ${k}${lab?' → '+lab:''}`,after:tt=>{(tt.flags.pars=tt.flags.pars||[]).push(k);(tt.flags.found=tt.flags.found||[]).push([kk,lab]);}});});
-  steps.push({type:'confirm',title:'✏️ Im Heft',prompt:`Zeichne auch im Heft ${D.pars.length>1?'die Parallelen':'die Parallele'} mit dem Geodreieck: Geodreieck an die Verbindungslinie anlegen, das zweite Lineal (oder den Rand) festhalten und das Geodreieck bis zum Punkt verschieben.${D.back?' Beschrifte den Schnittpunkt mit B.':D.mode==='ratio'?' Beschrifte den Teilungspunkt mit T.':''}`,button:'✓ Ist im Heft'});
+  steps.push({type:'confirm',title:'✏️ Im Heft',prompt:`Zeichne auch im Heft ${D.pars.length>1?'die Parallelen':'die Parallele'} mit dem Geodreieck: eine Parallellinie des Geodreiecks genau auf die Verbindungslinie legen, das Geodreieck verschieben, bis die Kante durch den Punkt geht – die Parallellinien müssen dabei parallel zur Verbindungslinie bleiben.${D.back?' Beschrifte den Schnittpunkt mit B.':D.mode==='ratio'?' Beschrifte den Teilungspunkt mit T.':''}`,button:'✓ Ist im Heft'});
   return steps;}
 const t2=(k,E)=>task.sel.length?`Tippe jetzt ${E} an.`:`Tippe zuerst den Punkt ${k} an.`;
 
 /* 1: in n gleich lange Teile teilen */
 function equalTask(lv){
-  let N,p,L;do{N=pick(lv==='ahs'?[3,4,5,6]:[3,4,5]);p=pick([1.5,2,2.5]);L=N*p;}while(L>8.5||L===N);
-  const D={mode:'equal',N,endK:2*L,endName:'B',given:L,conFrom:N,pars:Array.from({length:N-1},(_,i)=>[i+1,2*p*(i+1),''])};
+  let N,p,L;do{N=pick(lv==='ahs'?[5,6]:[4,5]);p=pick([1.5,2,2.5]);L=N*p;}while(L>8.5||L===N);
+  const D={mode:'equal',N,endK:2*L,endName:'B',given:L,conFrom:N,pars:Array.from({length:N-1},(_,i)=>[N-1-i,2*p*(N-1-i),''])};   /* von der Verbindungslinie aus Richtung A: das Geodreieck wird immer weiter geschoben */
   const steps=buildSteps(D);
   steps.push(calcStep('Kontrolle: ein Teil','1 Teil',[L,N],[':'],p,'cm',{final:true,prompt:`Rechne zur Kontrolle: Wie lang ist ein Teil? Miss im Heft nach.`}));
   return {title:`Strecke in ${N} gleich lange Teile teilen`,icon:'📏',
     text:`Teile die Strecke <span class="given">${sg('AB')} = ${f(L)} cm</span> in <span class="given">${N} gleich lange Teile</span>.<br><small>1 Kästchen = 0,5 cm. Mach jeden Schritt auch in deinem Heft.</small>`,
-    fig:t=>divFig(t,D),steps,answer:()=>`AB in ${N} Teile zu je ${f(p)} cm geteilt`};}
+    fig:t=>{t.D=D;return divFig(t,D);},steps,answer:()=>`AB in ${N} Teile zu je ${f(p)} cm geteilt`};}
 /* 2: im Verhältnis m : n teilen */
 function ratioTask(lv){
   const ahs=lv==='ahs';let m,n,p,L;
   do{m=1+rnd(4);n=1+rnd(4);p=pick([1,1.5,2]);L=(m+n)*p;}while(m===n||gcd(m,n)>1||m+n<3||m+n>(ahs?7:5)||L>8.5||L===m+n);
-  const D={mode:'ratio',N:m+n,endK:2*L,endName:'B',given:L,conFrom:m+n,pars:[[m,2*p*m,'T']]};
+  const D={mode:'ratio',m,n,N:m+n,endK:2*L,endName:'B',given:L,conFrom:m+n,pars:[[m,2*p*m,'T']]};
   const steps=buildSteps(D);
-  steps.push(calcStep('Teile zusammen','Teile',[m,n],['+'],m+n,'',{prompt:`Rechne zur Kontrolle. Wie viele Teile sind es zusammen?`}));
-  steps.push(calcStep('Ein Teil','1 Teil',[L,m+n],[':'],p,'cm'));
+  steps.push(calcStep('Ein Teil','1 Teil',[L,m+n],[':'],p,'cm',{prompt:'Rechne zur Kontrolle: Wie lang ist ein Teil?'}));
   steps.push(calcStep(sg('AT'),sg('AT'),[m,p],['·'],m*p,'cm'));
   steps.push(calcStep(sg('TB'),sg('TB'),[n,p],['·'],n*p,'cm',{final:true,prompt:'Miss im Heft nach: Stimmt deine Zeichnung?'}));
   return {title:`Im Verhältnis ${m} : ${n} teilen`,icon:'📐',
     text:`Teile die Strecke <span class="given">${sg('AB')} = ${f(L)} cm</span> durch einen Punkt T im Verhältnis <span class="given">${m} : ${n}</span> (also ${sg('AT')} : ${sg('TB')} = ${m} : ${n}).<br><small>1 Kästchen = 0,5 cm. Mach jeden Schritt auch in deinem Heft.</small>`,
-    fig:t=>divFig(t,D),steps,answer:()=>`${sg('AT')} = ${f(m*p)} cm, ${sg('TB')} = ${f(n*p)} cm`};}
+    fig:t=>{t.D=D;return divFig(t,D);},steps,answer:()=>`${sg('AT')} = ${f(m*p)} cm, ${sg('TB')} = ${f(n*p)} cm`};}
 /* 3: rückwärts – aus dem Teil AT die ganze Strecke AB konstruieren */
 function backTask(lv){
   const ahs=lv==='ahs';let m,n,p,AT,L;
   const pairs=ahs?[[2,3],[3,2],[2,1],[3,1],[1,3],[3,4],[2,5]]:[[1,2],[2,1],[1,3],[1,1]];
   do{[m,n]=pick(pairs);p=pick([1,1.5,2]);AT=m*p;L=(m+n)*p;}while(L>8.5||(m+n)*1>6.5||AT<1.5);
-  const D={mode:'back',back:true,N:m+n,endK:2*AT,endName:'T',given:AT,conFrom:m,pars:[[m+n,2*L,'B']]};
+  const D={mode:'back',back:true,m,n,N:m+n,endK:2*AT,endName:'T',given:AT,conFrom:m,pars:[[m+n,2*L,'B']]};
   const steps=buildSteps(D);
   steps.push(calcStep('Ein Teil','1 Teil',[AT,m],[':'],p,'cm',{prompt:`Rechne zur Kontrolle: ${sg('AT')} besteht aus ${m} ${m===1?'Teil':'Teilen'}.`}));
   steps.push(calcStep(sg('AB'),sg('AB'),[m+n,p],['·'],L,'cm',{final:true,prompt:`AB hat ${m+n} Teile. Miss im Heft nach.`}));
   const txt=m===1&&n===1?'T ist die Mitte der Strecke AB':`T teilt die Strecke AB im Verhältnis <span class="given">${m} : ${n}</span> (${sg('AT')} : ${sg('TB')} = ${m} : ${n})`;
   return {title:'Rückwärts: die ganze Strecke finden',icon:'🔙',
     text:`Gegeben ist nur der Teil <span class="given">${sg('AT')} = ${f(AT)} cm</span>. ${txt}. Konstruiere den Punkt B.<br><small>1 Kästchen = 0,5 cm. Mach jeden Schritt auch in deinem Heft.</small>`,
-    fig:t=>divFig(t,D),steps,answer:()=>`B konstruiert: ${sg('AB')} = ${f(L)} cm`};}
-const TOPIC={id:'streckenteilung',ver:2,short:'Teilung einer Strecke',round:3,
-  gens:{standard:[equalTask,ratioTask,backTask],ahs:[equalTask,ratioTask,backTask]}};
+    fig:t=>{t.D=D;return divFig(t,D);},steps,answer:()=>`B konstruiert: ${sg('AB')} = ${f(L)} cm`};}
+const TOPIC={id:'streckenteilung',ver:4,short:'Teilung einer Strecke',round:4,fixedOrder:true,
+  gens:{standard:[equalTask,equalTask,ratioTask,ratioTask],ahs:[equalTask,ratioTask,ratioTask,backTask]}};
+
+/* nur für automatische Tests: Geodreieck anlegen und bis Punkt k schieben */
+window.__autoGeo=st=>{if(st.par==null)return;const t=task,D=t.D,c=conLine(t,D),P=gp(...hPt(t.flags.u,st.par));t.flags.geo={x:P[0],y:P[1],a:Math.atan2(c.d[1],c.d[0])*180/Math.PI+180,lock:true};renderFig();};
 
 /* ================= Geometrie-Übungen: gemeinsame Grundlage =================
    Jede Übung definiert vorher ein Objekt TOPIC = {id, ver, round, merke, gens:{standard:[...], ahs:[...]}}
@@ -530,9 +586,9 @@ let task=null;
 /* ---------- Runde ---------- */
 function newRound(){
   const gens=TOPIC.gens[state.level];let list=[];
-  while(list.length<ROUND)list.push(...shuffle(gens));
+  while(list.length<ROUND)list.push(...(TOPIC.fixedOrder?gens:shuffle(gens)));
   list=list.slice(0,ROUND);
-  for(let i=1;i<list.length;i++)if(list[i]===list[i-1]){const j=list.findIndex((g,k)=>k>i&&g!==list[i]&&g!==list[i-1]);if(j>0)[list[i],list[j]]=[list[j],list[i]];}
+  if(!TOPIC.fixedOrder)for(let i=1;i<list.length;i++)if(list[i]===list[i-1]){const j=list.findIndex((g,k)=>k>i&&g!==list[i]&&g!==list[i-1]);if(j>0)[list[i],list[j]]=[list[j],list[i]];}
   state.tasks=list.map((g,i)=>initTask(g,Math.floor(Math.random()*1e9),i));
   state.cur=0;$('#summary').hidden=true;$('#summary').innerHTML='';$('#main').hidden=false;
   showTask(0);
@@ -591,6 +647,7 @@ $('#fig').addEventListener('click',e=>{
     return;}
   if(st.type!=='tap')return;
   const id=h.dataset.hit,card=document.querySelector('.step.cur');
+  if(st.guard&&!task.sel.includes(id)){const g=st.guard(id,task);if(g!==true){const fb=card.querySelector('.fb');fb.className='fb info';fb.innerHTML=g;return;}}
   if(st.targets.includes(id)&&!task.sel.includes(id)){
     if(st.ordered&&st.targets[task.sel.length]!==id){fail(st,card,st.orderMsg||'Die Reihenfolge stimmt nicht.');return;}
     task.sel.push(id);renderFig();
