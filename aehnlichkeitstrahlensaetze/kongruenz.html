@@ -208,6 +208,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-of
 
 .merke .heft svg.wide{max-width:560px}
 
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 5px;gap:3px}
+.fr>i.bar{display:block;align-self:stretch;height:2.5px;background:currentColor;border-radius:2px}
+.fr>*{line-height:1.15}
+.way .fr{font-size:22px}
+.opt .fr,.sbody .fr{font-size:16px}
+
+.scene{display:block;width:100%;max-width:420px;height:auto;margin:4px 0 10px;border-radius:12px}
+.fr>span:last-child{padding-top:3px}
+
 </style>
 </head>
 <body>
@@ -280,6 +289,7 @@ Beispiel: k = a₂ : a₁ = 4 : 2 = 2</div>
   <section class="summary" id="summary" hidden></section>
 </div>
 <script>
+const SCENES={"baum": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"150\" width=\"400\" height=\"20\" fill=\"#8bc34a\"/><circle cx=\"360\" cy=\"34\" r=\"16\" fill=\"#fbc02d\"/><line x1=\"360\" y1=\"34\" x2=\"386\" y2=\"34\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"334\" y2=\"34\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"360\" y2=\"60\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"360\" y2=\"8\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"378.2\" y2=\"52.2\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"341.8\" y2=\"52.2\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"378.2\" y2=\"15.8\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"341.8\" y2=\"15.8\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><rect x=\"294\" y=\"96.0\" width=\"12\" height=\"54.0\" fill=\"#8d6e63\"/><ellipse cx=\"300\" cy=\"68.39999999999999\" rx=\"33.6\" ry=\"39.6\" fill=\"#43a047\"/><line x1=\"60\" y1=\"151\" x2=\"300\" y2=\"151\" stroke=\"#555\" stroke-width=\"7\" stroke-opacity=\".35\" stroke-linecap=\"round\"/><line x1=\"120\" y1=\"150\" x2=\"120\" y2=\"122\" stroke=\"#8d6e63\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"60\" y1=\"150\" x2=\"340\" y2=\"40\" stroke=\"#fbc02d\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/><text x=\"120\" y=\"115\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Stab</text><text x=\"60\" y=\"166\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Schattenende</text></svg>", "fluss": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"60\" fill=\"#8bc34a\"/><rect x=\"0\" y=\"60\" width=\"400\" height=\"55\" fill=\"#64b5f6\"/><rect x=\"0\" y=\"115\" width=\"400\" height=\"55\" fill=\"#8bc34a\"/><rect x=\"244\" y=\"29.5\" width=\"12\" height=\"22.5\" fill=\"#8d6e63\"/><ellipse cx=\"250\" cy=\"18.0\" rx=\"14.000000000000002\" ry=\"16.5\" fill=\"#43a047\"/><rect x=\"67\" y=\"146\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><rect x=\"177\" y=\"114\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><rect x=\"127\" y=\"146\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><rect x=\"267\" y=\"146\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><circle cx=\"320\" cy=\"132.08\" r=\"4.08\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"1.5\"/><line x1=\"320\" y1=\"136.16\" x2=\"320\" y2=\"148.4\" stroke=\"#5c6bc0\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"148.4\" x2=\"314\" y2=\"162\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"148.4\" x2=\"326\" y2=\"162\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"136.5\" x2=\"311\" y2=\"145.0\" stroke=\"#5c6bc0\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"136.5\" x2=\"329\" y2=\"145.0\" stroke=\"#5c6bc0\" stroke-width=\"3\" stroke-linecap=\"round\"/><text x=\"200\" y=\"90\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"#0d47a1\" text-anchor=\"middle\">≈ ≈ Fluss ≈ ≈</text><text x=\"250\" y=\"15\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Baum</text><text x=\"120\" y=\"150\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Pflöcke</text></svg>", "rampe": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"150\" width=\"400\" height=\"20\" fill=\"#8bc34a\"/><rect x=\"300\" y=\"60\" width=\"90\" height=\"90\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"2\"/><rect x=\"335\" y=\"90\" width=\"26\" height=\"60\" fill=\"#8d6e63\"/><polygon points=\"30,150 300,96 300,104 30,152\" fill=\"#90a4ae\" stroke=\"#37474f\" stroke-width=\"2\"/><line x1=\"90\" y1=\"150\" x2=\"90\" y2=\"138.0\" stroke=\"#37474f\" stroke-width=\"5\"/><line x1=\"180\" y1=\"150\" x2=\"180\" y2=\"120.0\" stroke=\"#37474f\" stroke-width=\"5\"/><line x1=\"290\" y1=\"150\" x2=\"290\" y2=\"98.0\" stroke=\"#37474f\" stroke-width=\"5\"/><text x=\"52\" y=\"166\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Rampenanfang</text><text x=\"345\" y=\"52\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Eingang</text><text x=\"200\" y=\"40\" font-size=\"30\" text-anchor=\"middle\">♿</text></svg>", "loch": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"130\" width=\"400\" height=\"40\" fill=\"#bcaaa4\"/><rect x=\"60\" y=\"88\" width=\"16\" height=\"42\" fill=\"#fff8e1\" stroke=\"#37474f\" stroke-width=\"1.5\"/><path d=\"M68 70 Q60 80 68 88 Q76 80 68 70\" fill=\"#ff9800\"/><rect x=\"210\" y=\"60\" width=\"150\" height=\"70\" fill=\"#455a64\" stroke=\"#37474f\" stroke-width=\"2\"/><circle cx=\"210\" cy=\"95\" r=\"3\" fill=\"#fff\"/><line x1=\"68\" y1=\"72\" x2=\"355\" y2=\"118\" stroke=\"#ffb300\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><line x1=\"68\" y1=\"130\" x2=\"355\" y2=\"70\" stroke=\"#ffb300\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><rect x=\"352\" y=\"80\" width=\"6\" height=\"30\" fill=\"#ffe082\"/><text x=\"68\" y=\"150\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Kerze</text><text x=\"210\" y=\"52\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Loch</text><text x=\"330\" y=\"150\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Rückwand</text></svg>", "fahne": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"150\" width=\"400\" height=\"20\" fill=\"#8bc34a\"/><circle cx=\"40\" cy=\"34\" r=\"16\" fill=\"#fbc02d\"/><line x1=\"40\" y1=\"34\" x2=\"66\" y2=\"34\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"14\" y2=\"34\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"40\" y2=\"60\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"40\" y2=\"8\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"58.2\" y2=\"52.2\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"21.8\" y2=\"52.2\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"58.2\" y2=\"15.8\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"21.8\" y2=\"15.8\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"250\" y1=\"150\" x2=\"250\" y2=\"30\" stroke=\"#37474f\" stroke-width=\"5\"/><polygon points=\"253,32 300,44 253,56\" fill=\"#e53935\"/><line x1=\"250\" y1=\"151\" x2=\"370\" y2=\"151\" stroke=\"#555\" stroke-width=\"7\" stroke-opacity=\".35\" stroke-linecap=\"round\"/><circle cx=\"110\" cy=\"111.28\" r=\"5.279999999999999\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"116.56\" x2=\"110\" y2=\"132.4\" stroke=\"#5c6bc0\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"132.4\" x2=\"104\" y2=\"150\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"132.4\" x2=\"116\" y2=\"150\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"117.0\" x2=\"101\" y2=\"128.0\" stroke=\"#5c6bc0\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"117.0\" x2=\"119\" y2=\"128.0\" stroke=\"#5c6bc0\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"151\" x2=\"150\" y2=\"151\" stroke=\"#555\" stroke-width=\"7\" stroke-opacity=\".35\" stroke-linecap=\"round\"/></svg>", "daumen": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"150\" width=\"400\" height=\"20\" fill=\"#8bc34a\"/><rect x=\"300\" y=\"50\" width=\"80\" height=\"100\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"2\"/><polygon points=\"295,50 340,20 385,50\" fill=\"#d84315\"/><circle cx=\"50\" cy=\"95\" r=\"20\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"1.5\"/><circle cx=\"45\" cy=\"90\" r=\"2.5\" fill=\"#37474f\"/><circle cx=\"57\" cy=\"90\" r=\"2.5\" fill=\"#37474f\"/><line x1=\"66\" y1=\"105\" x2=\"130\" y2=\"95\" stroke=\"#ffcc80\" stroke-width=\"8\" stroke-linecap=\"round\"/><line x1=\"130\" y1=\"95\" x2=\"130\" y2=\"82\" stroke=\"#ffcc80\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"45\" y1=\"90\" x2=\"320\" y2=\"70\" stroke=\"#37474f\" stroke-width=\"1.3\" stroke-dasharray=\"4 4\"/><line x1=\"57\" y1=\"90\" x2=\"300\" y2=\"110\" stroke=\"#37474f\" stroke-width=\"1.3\" stroke-dasharray=\"4 4\"/><text x=\"130\" y=\"74\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Daumen</text><text x=\"340\" y=\"166\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Haus</text></svg>", "laterne": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"150\" width=\"400\" height=\"20\" fill=\"#8bc34a\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"150\" fill=\"#283593\" opacity=\".25\"/><line x1=\"290\" y1=\"150\" x2=\"290\" y2=\"35\" stroke=\"#37474f\" stroke-width=\"6\"/><line x1=\"290\" y1=\"35\" x2=\"265\" y2=\"35\" stroke=\"#37474f\" stroke-width=\"5\"/><circle cx=\"262\" cy=\"40\" r=\"8\" fill=\"#ffee58\"/><circle cx=\"190\" cy=\"111.28\" r=\"5.279999999999999\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"1.5\"/><line x1=\"190\" y1=\"116.56\" x2=\"190\" y2=\"132.4\" stroke=\"#ab47bc\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"190\" y1=\"132.4\" x2=\"184\" y2=\"150\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"190\" y1=\"132.4\" x2=\"196\" y2=\"150\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"190\" y1=\"117.0\" x2=\"181\" y2=\"128.0\" stroke=\"#ab47bc\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"190\" y1=\"117.0\" x2=\"199\" y2=\"128.0\" stroke=\"#ab47bc\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"151\" x2=\"190\" y2=\"151\" stroke=\"#555\" stroke-width=\"7\" stroke-opacity=\".35\" stroke-linecap=\"round\"/><line x1=\"262\" y1=\"40\" x2=\"110\" y2=\"150\" stroke=\"#fdd835\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><text x=\"110\" y=\"166\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Schattenende</text><text x=\"290\" y=\"166\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Laterne</text></svg>", "dach": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"80\" y=\"100\" width=\"240\" height=\"60\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"2\"/><polygon points=\"70,100 200,20 330,100\" fill=\"#ffab91\" stroke=\"#d84315\" stroke-width=\"4\"/><line x1=\"135\" y1=\"60\" x2=\"265\" y2=\"60\" stroke=\"#6d4c41\" stroke-width=\"6\"/><text x=\"200\" y=\"52\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#6d4c41\" text-anchor=\"middle\">Querbalken</text><text x=\"110\" y=\"72\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#d84315\" text-anchor=\"middle\">Sparren</text></svg>", "foerster": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"150\" width=\"400\" height=\"20\" fill=\"#8bc34a\"/><rect x=\"324\" y=\"93.75\" width=\"12\" height=\"56.25\" fill=\"#8d6e63\"/><ellipse cx=\"330\" cy=\"65.0\" rx=\"35.0\" ry=\"41.25\" fill=\"#43a047\"/><circle cx=\"70\" cy=\"109.52\" r=\"5.52\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"1.5\"/><line x1=\"70\" y1=\"115.03999999999999\" x2=\"70\" y2=\"131.6\" stroke=\"#2e7d32\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"70\" y1=\"131.6\" x2=\"64\" y2=\"150\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"70\" y1=\"131.6\" x2=\"76\" y2=\"150\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"70\" y1=\"115.5\" x2=\"61\" y2=\"127.0\" stroke=\"#2e7d32\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"70\" y1=\"115.5\" x2=\"79\" y2=\"127.0\" stroke=\"#2e7d32\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"100\" y1=\"96\" x2=\"100\" y2=\"122\" stroke=\"#fdd835\" stroke-width=\"5\"/><line x1=\"72\" y1=\"110\" x2=\"330\" y2=\"30\" stroke=\"#37474f\" stroke-width=\"1.3\" stroke-dasharray=\"4 4\"/><line x1=\"72\" y1=\"110\" x2=\"330\" y2=\"110\" stroke=\"#37474f\" stroke-width=\"1.3\" stroke-dasharray=\"4 4\"/><text x=\"100\" y=\"90\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Lineal</text></svg>", "fluss2": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"60\" fill=\"#8bc34a\"/><rect x=\"0\" y=\"60\" width=\"400\" height=\"55\" fill=\"#64b5f6\"/><rect x=\"0\" y=\"115\" width=\"400\" height=\"55\" fill=\"#8bc34a\"/><rect x=\"244\" y=\"29.5\" width=\"12\" height=\"22.5\" fill=\"#8d6e63\"/><ellipse cx=\"250\" cy=\"18.0\" rx=\"14.000000000000002\" ry=\"16.5\" fill=\"#43a047\"/><rect x=\"67\" y=\"146\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><rect x=\"177\" y=\"114\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><rect x=\"127\" y=\"146\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><rect x=\"267\" y=\"146\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><circle cx=\"320\" cy=\"132.08\" r=\"4.08\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"1.5\"/><line x1=\"320\" y1=\"136.16\" x2=\"320\" y2=\"148.4\" stroke=\"#5c6bc0\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"148.4\" x2=\"314\" y2=\"162\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"148.4\" x2=\"326\" y2=\"162\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"136.5\" x2=\"311\" y2=\"145.0\" stroke=\"#5c6bc0\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"136.5\" x2=\"329\" y2=\"145.0\" stroke=\"#5c6bc0\" stroke-width=\"3\" stroke-linecap=\"round\"/><text x=\"200\" y=\"90\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"#0d47a1\" text-anchor=\"middle\">≈ ≈ Fluss ≈ ≈</text><text x=\"250\" y=\"15\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Baum</text><text x=\"120\" y=\"150\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Pflöcke</text></svg>"};
 /* ---------- Zeichenhilfen ---------- */
 const V={add:(a,b)=>[a[0]+b[0],a[1]+b[1]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1]],mul:(a,k)=>[a[0]*k,a[1]*k],
   len:a=>Math.hypot(a[0],a[1]),norm:a=>{const l=Math.hypot(a[0],a[1])||1;return[a[0]/l,a[1]/l];},perp:a=>[-a[1],a[0]],
@@ -342,6 +352,42 @@ function drawTri(S,o={}){
   K.forEach(k=>{const d=V.norm(V.sub(S[k],cen));s+=G.dot(S[k],3.5)+G.text(V.add(S[k],V.mul(d,17)),nm[k],'ptn');});
   return s;}
 
+/* ---------- Figuren-Sammlung: 6 Figuren in Kästchen, Paare antippen ---------- */
+const PAIRCOL=['#2e7d32','#d9480f','#7048e8','#0b7285'];
+function polyPts(shape){/* shape: {pts:[[x,y]...]} in Einheiten */return shape.pts;}
+function shapeFrom(kind){
+  if(kind==='tri'){for(;;){const a=2+rnd(5),b=2+rnd(5),c=2+rnd(5);if(!triOk(a,b,c)||new Set([a,b,c]).size<3)continue;const T=triFromSides(a,b,c);if(Math.min(T.al,T.be,T.ga)<22)continue;return [T.P.A,T.P.B,T.P.C];}}
+  if(kind==='para'){const a=2+rnd(4),b=1.5+rnd(3),al=pick([55,65,70,115,120]);const r=al*Math.PI/180;return [[0,0],[a,0],[a+b*Math.cos(r),b*Math.sin(r)],[b*Math.cos(r),b*Math.sin(r)]];}
+  if(kind==='trap'){const a=3+rnd(3),c=1+rnd(2),h=1.5+rnd(2),d=rnd(2)*0.5+0.3;return [[0,0],[a,0],[d+c,h],[d,h]];}
+  /* Drachen */const w=1+rnd(2),h1=1+rnd(2),h2=2+rnd(2);return [[0,0],[w,h1],[0,h1+h2],[-w,h1]];}
+const scalePts=(P,k)=>P.map(([x,y])=>[x*k,y*k]);
+const stretchPts=(P,kx,ky)=>P.map(([x,y])=>[x*kx,y*ky]);
+function transformPts(P,rot,mir){const r=rot*Math.PI/180;return P.map(([x,y])=>{if(mir)x=-x;return [x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r)];});}
+/* items: [{id, pts (Einheiten)}], unit = Pixel pro Einheit (für alle gleich) */
+function collectionFig(t,items,unit){
+  const cols=3,cw=172,ch=158,W=cols*cw,H=2*ch;let s='';
+  const found=t.flags.found||[],pn=t.flags.pairNo||{};
+  items.forEach((it,i)=>{const cx=(i%cols)*cw,cy=Math.floor(i/cols)*ch;
+    const xs=it.pts.map(p=>p[0]),ys=it.pts.map(p=>p[1]),mx=(Math.min(...xs)+Math.max(...xs))/2,my=(Math.min(...ys)+Math.max(...ys))/2;
+    const P=it.pts.map(([x,y])=>[cx+cw/2+(x-mx)*unit,cy+ch/2+8-(y-my)*unit]);
+    const id='P:'+it.id,isF=found.includes(id),isS=(t.sel||[]).includes(id);
+    s+=`<rect x="${cx+4}" y="${cy+4}" width="${cw-8}" height="${ch-8}" rx="10" style="fill:${isS?'var(--marker)':'transparent'};stroke:var(--line);stroke-width:1.5;${isS?'opacity:.7':''}"/>`;
+    s+=`<polygon points="${P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" class="tri1" style="${isF?`fill:${PAIRCOL[(pn[id]-1)%4]};fill-opacity:.35;stroke:${PAIRCOL[(pn[id]-1)%4]}`:''}"/>`;
+    s+=G.text([cx+18,cy+22],String(i+1),'lbl m');
+    if(isF)s+=G.text([cx+cw-22,cy+22],'✓','lbl').replace('class="lbl"',`class="lbl" style="fill:${PAIRCOL[(pn[id]-1)%4]}"`);
+    s+=`<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" class="hitp" data-hit="${id}"/>`;});
+  return G.svg(s,W,H,'Figuren');}
+function maxExt(items){let m=0;items.forEach(it=>{const xs=it.pts.map(p=>p[0]),ys=it.pts.map(p=>p[1]);m=Math.max(m,(Math.max(...xs)-Math.min(...xs))/150,(Math.max(...ys)-Math.min(...ys))/120);});return m;}
+/* Vergleich von Figuren: deutlich verschieden? */
+function polySides(P){return P.map((p,i)=>{const q=P[(i+1)%P.length];return Math.hypot(q[0]-p[0],q[1]-p[1]);});}
+function polyAngles(P){const n=P.length;return P.map((p,i)=>{const a=P[(i+n-1)%n],b=P[(i+1)%n],u=[a[0]-p[0],a[1]-p[1]],v=[b[0]-p[0],b[1]-p[1]];return Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1])/Math.hypot(...u)/Math.hypot(...v))))*180/Math.PI;});}
+/* >=1: eindeutig nicht kongruent */
+function congFar(P,Q){if(P.length!==Q.length)return 9;const a=polySides(P).sort((x,y)=>x-y),b=polySides(Q).sort((x,y)=>x-y);return Math.max(...a.map((x,i)=>Math.abs(x-b[i])/Math.min(x,b[i])))/0.35;}
+/* >=1: eindeutig nicht ähnlich */
+function simFar(P,Q){if(P.length!==Q.length)return 9;const A=polyAngles(P).sort((x,y)=>x-y),B=polyAngles(Q).sort((x,y)=>x-y);
+  const sa=polySides(P),sb=polySides(Q),ma=Math.max(...sa),mb=Math.max(...sb),ra=sa.map(x=>x/ma).sort((x,y)=>x-y),rb=sb.map(x=>x/mb).sort((x,y)=>x-y);
+  return Math.max(Math.max(...A.map((x,i)=>Math.abs(x-B[i])))/15,Math.max(...ra.map((x,i)=>Math.abs(x-rb[i])))/0.3);}
+
 /* ================= Kongruente Figuren erkennen ================= */
 function retryK(fn){for(let i=0;i<3000;i++){const r=fn();if(r)return r;}return null;}
 const JN=['Ja, kongruent','Nein, nicht kongruent'];
@@ -357,7 +403,7 @@ const ang=(S,k,keys)=>{const i=keys.indexOf(k),a=S[keys[(i+keys.length-1)%keys.l
 const cm=x=>f(x)+' cm';
 function niceTri(){return retryK(()=>{const a=3+rnd(6),b=3+rnd(6),c=4+rnd(5);if(!triOk(a,b,c)||a===b||b===c||a===c)return null;const T=triFromSides(a,b,c);
   if(Math.min(T.al,T.be,T.ga)<28||Math.max(T.al,T.be,T.ga)>115)return null;return T;});}
-const B1=[36,50,190,210],B2=[306,50,180,210];
+const B1=[36,50,185,210],B2=[300,50,170,210];
 
 /* 1: Zwei Dreiecke mit Seitenlängen */
 function triPair(){
@@ -465,8 +511,23 @@ function angleTask(){
     steps:[calcStep('Fehlender Winkel','Winkel bei E',[180,A,C2],['−','−'],Bb,'°',{prompt:'Winkelsumme im Dreieck: 180°'}),
       {type:'choice',title:'Kongruent?',prompt:'Vergleiche jetzt beide Dreiecke.',options:JN,correct:same?0:1}],
     answer:()=>same?'kongruent':'nicht kongruent'};}
-const TOPIC={id:'kongruenz',ver:2,short:'Kongruente Figuren',round:6,
-  gens:{standard:[triPair,quadPair,gridPair,missingTask],ahs:[triPair,quadPair,gridPair,missingTask,angleTask]}};
+/* 6 Figuren – finde die kongruenten Paare */
+function pairsTask(lv){
+  const nPairs=lv==='ahs'?3:2;const items=[],groups=[],shapes=[];let n=0;
+  const far=P=>shapes.every(Q=>congFar(P,Q)>=1);
+  const kinds=shuffle(['tri','para','trap','kite','tri']);
+  for(let p=0;p<nPairs;p++){let P;do P=shapeFrom(kinds[p]);while(!far(P));shapes.push(P);const a='f'+(n++),b='f'+(n++);
+    items.push({id:a,pts:transformPts(P,rnd(360),false)},{id:b,pts:transformPts(P,rnd(360),Math.random()<.5)});groups.push(['P:'+a,'P:'+b]);}
+  /* Figuren ohne Partner: eindeutig anders (mind. eine Seite deutlich länger/kürzer) */
+  while(items.length<6){let P,g=0;do P=shapeFrom(pick(kinds.slice(0,nPairs).concat(['tri','para','trap','kite'])));while(!far(P)&&++g<500);shapes.push(P);
+    items.push({id:'f'+(n++),pts:transformPts(P,rnd(360),Math.random()<.5)});}
+  const order=shuffle(items),unit=Math.min(26,1/maxExt(order));
+  return {title:'Finde die kongruenten Paare',icon:'🧩',noWay:true,text:`Welche Figuren passen <b>genau</b> aufeinander? Tippe immer zwei kongruente Figuren nacheinander an. Es gibt ${nPairs} Paare${nPairs<3?' – manche Figuren haben keinen Partner':''}.`,
+    fig:t=>collectionFig(t,order,unit),
+    steps:[{type:'pairs',title:'Paare finden',prompt:'Tippe zwei Figuren an, die kongruent sind.',tapnote:'👆 Tippe zwei Figuren nacheinander an.',groups,wrongMsg:'Die beiden passen nicht genau aufeinander. Schau auf Form und Größe.'}],
+    answer:()=>'alle kongruenten Paare gefunden'};}
+const TOPIC={id:'kongruenz',ver:4,short:'Kongruente Figuren',round:12,
+  gens:{standard:[pairsTask,triPair,quadPair,gridPair,missingTask,pairsTask,triPair,quadPair,gridPair,missingTask,pairsTask,triPair],ahs:[pairsTask,triPair,quadPair,gridPair,missingTask,angleTask,pairsTask,triPair,quadPair,gridPair,missingTask,angleTask]}};
 
 /* ================= Geometrie-Übungen: gemeinsame Grundlage =================
    Jede Übung definiert vorher ein Objekt TOPIC = {id, ver, round, merke, gens:{standard:[...], ahs:[...]}}
@@ -482,7 +543,8 @@ const rr=(a,b,st)=>R(a+rnd(Math.round((b-a)/st)+1)*st,3);
 function parseNum(s){s=String(s).trim().replace(/\s/g,'').replace(/,/g,'.').replace(/−/g,'-');if(s==='')return NaN;
   const m=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(m)return +m[1]/+m[2];return /^-?\d*\.?\d+$/.test(s)?Number(s):NaN;}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-const sg=n=>`<span class="sg">${n}</span>`;           /* Streckenname mit Strich darüber */
+const sg=n=>`<span class="sg">${n}</span>`;
+const FR=(a,b)=>`<span class="fr"><span>${a}</span><i class="bar"></i><span>${b}</span></span>`;   /* Bruch mit langem Bruchstrich */           /* Streckenname mit Strich darüber */
 function near(v,ans,tol){if(tol==null)tol=isNice(ans,3)?1e-6:0.0051;return Math.abs(v-ans)<=tol+1e-9;}
 function fsHash(s){let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}
 function fsSeeded(seed){let a=fsHash(seed);return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -531,12 +593,23 @@ function setNext(){const j=nextOpen(),b=$('#nextBtn');b.textContent=j>=0?'Nächs
 function renderFig(){
   const el=$('#fig');el.innerHTML=task.fig?task.fig(task):'';
   const st=task.steps[task.stepIdx];
-  el.classList.toggle('tapping',!!(state.nameLocked&&st&&st.type==='tap'&&task.status!=='solved'));
+  el.classList.toggle('tapping',!!(state.nameLocked&&st&&(st.type==='tap'||st.type==='tapset'||st.type==='pairs')&&task.status!=='solved'));
   const n=$('#tapnote');n.hidden=!el.classList.contains('tapping');if(!n.hidden)n.textContent=st.tapnote||'👆 Tippe in der Zeichnung.';
 }
 $('#fig').addEventListener('click',e=>{
   const h=e.target.closest('[data-hit]');if(!h||!state.nameLocked||!task||task.status==='solved')return;
-  const st=task.steps[task.stepIdx];if(!st||st.type!=='tap')return;
+  const st=task.steps[task.stepIdx];if(!st)return;
+  if(st.type==='pairs'){const id=h.dataset.hit;if(!id.startsWith('P:'))return;const f=task.flags.found=task.flags.found||[];if(f.includes(id))return;
+    const card=document.querySelector('.step.cur');
+    if(!task.sel.length){task.sel=[id];renderFig();return;}
+    if(task.sel[0]===id){task.sel=[];renderFig();return;}
+    const a=task.sel[0],g=st.groups.find(x=>x.includes(a));task.sel=[];
+    if(g&&g.includes(id)){f.push(a,id);(task.flags.pairNo=task.flags.pairNo||{})[a]=task.flags.pairNo[id]=f.length/2;renderFig();
+      if(st.groups.every(x=>x.every(y=>f.includes(y))))complete(st,false);else{const fb=card.querySelector('.fb');fb.className='fb ok';fb.textContent='✓ Richtig! Weiter so.';}}
+    else{renderFig();fail(st,card,st.wrongMsg||'Diese beiden passen nicht zusammen.');}
+    return;}
+  if(st.type==='tapset'){const id=h.dataset.hit;if(!id.startsWith('L:'))return;const i=task.sel.indexOf(id);if(i>=0)task.sel.splice(i,1);else task.sel.push(id);renderFig();if(st._upd)st._upd();return;}
+  if(st.type!=='tap')return;
   const id=h.dataset.hit,card=document.querySelector('.step.cur');
   if(st.targets.includes(id)&&!task.sel.includes(id)){
     if(st.ordered&&st.targets[task.sel.length]!==id){fail(st,card,st.orderMsg||'Die Reihenfolge stimmt nicht.');return;}
@@ -625,18 +698,21 @@ const TYPES={
     solve(){},sum:st=>'✓ '+(st.button||'erledigt')
   },
   num:{
+    /* Zeilen dürfen Brüche enthalten: {frac:[oben,unten]} – oben/unten sind Text oder Eingabefelder */
+    flat:r=>r.flatMap(x=>x&&x.frac?x.frac:[x]),
     render(st,body,card){
       st._inp=[];
-      const nf=st.rows.flat().filter(x=>typeof x!=='string'),vals=(st.solution||nf.map(x=>x.ans)).filter(v=>v!=null);
+      const nf=st.rows.flatMap(r=>this.flat(r)).filter(x=>typeof x!=='string'),vals=(st.solution||nf.map(x=>x.ans)).filter(v=>v!=null);
       const needR=vals.some(v=>!isNice(v,3))&&!/[Rr]unde/.test(st.prompt||'');
-      body.innerHTML=(needR?'<p class="tapnote">✏️ Runde das Ergebnis auf 2 Dezimalstellen.</p>':'')+st.rows.map(r=>`<div class="eq">${r.map((x,k)=>typeof x==='string'?`<span>${x}</span>`:`<input class="n" inputmode="decimal" autocomplete="off" style="${x.w?'width:'+x.w+'px':''}" aria-label="${esc(x.aria||'Zahl')}">`).join('')}</div>`).join('')+`<button class="check">Prüfen</button>`;
+      const item=x=>typeof x==='string'?`<span>${x}</span>`:`<input class="n" inputmode="decimal" autocomplete="off" style="${x.w?'width:'+x.w+'px':''}" aria-label="${esc(x.aria||'Zahl')}">`;
+      body.innerHTML=(needR?'<p class="tapnote">✏️ Runde das Ergebnis auf 2 Dezimalstellen.</p>':'')+st.rows.map(r=>`<div class="eq">${r.map(x=>x&&x.frac?`<span class="fr">${item(x.frac[0])}<i class="bar"></i>${item(x.frac[1])}</span>`:item(x)).join('')}</div>`).join('')+`<button class="check">Prüfen</button>`;
       st._inp=[...body.querySelectorAll('input')];
       const go=()=>this.check(st,card);
       body.querySelector('.check').onclick=go;
       st._inp.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}}));
       if(st.prefill)st._inp.forEach((i,k)=>{if(st.prefill[k]!=null)i.value=st.prefill[k];});
     },
-    fields:st=>st.rows.flat().filter(x=>typeof x!=='string'),
+    fields(st){return st.rows.flatMap(r=>this.flat(r)).filter(x=>typeof x!=='string');},
     check(st,card){
       const F=this.fields(st),vals=st._inp.map(i=>parseNum(i.value));
       if(vals.some(v=>isNaN(v))){hint(card,'Bitte fülle alle Felder mit einer Zahl aus (Komma statt Punkt ist erlaubt).');return;}
@@ -648,8 +724,21 @@ const TYPES={
       else fail(st,card,msg||(F.length>1?'Die rot markierten Felder stimmen noch nicht.':'Das stimmt noch nicht. Rechne noch einmal nach!'));
     },
     solve(st){const F=this.fields(st);st._vals=st.solution||F.map(x=>x.ans);},
-    sum(st){const F=this.fields(st),V=st._vals||F.map(x=>x.ans);let k=0;
-      return st.rows.map(r=>r.map(x=>typeof x==='string'?x:'<b>'+f(V[k++],3)+'</b>').join(' ')).join('<br>');}
+    sum(st){const F=this.fields(st),V=st._vals||F.map(x=>x.ans);let k=0;const it=x=>typeof x==='string'?x:'<b>'+f(V[k++],3)+'</b>';
+      return st.rows.map(r=>r.map(x=>x&&x.frac?FR(it(x.frac[0]),it(x.frac[1])):it(x)).join(' ')).join('<br>');}
+  },
+  pairs:{
+    render(st,body){body.innerHTML='';},
+    solve(st){const f=task.flags.found=[];task.flags.pairNo={};st.groups.forEach((g,i)=>{g.forEach(x=>{f.push(x);task.flags.pairNo[x]=i+1;});});task.sel=[];},
+    sum:st=>'✓ alle Paare gefunden'
+  },
+  tapset:{
+    render(st,body,card){const upd=()=>{const n=task.sel.filter(x=>x.startsWith('L:')).length;body.querySelector('.cnt').textContent=n?`${n} Strecke${n>1?'n':''} markiert`:'noch nichts markiert';};
+      body.innerHTML='<p class="ctl-label cnt"></p><button class="check">Prüfen</button>';st._upd=upd;upd();
+      body.querySelector('.check').onclick=()=>{const sel=task.sel.filter(x=>x.startsWith('L:')).map(x=>x.slice(2));if(!sel.length){hint(card,'Tippe zuerst Strecken in der Zeichnung an.');return;}
+        const r=st.check(sel,task);if(r===true){st._sel=sel;complete(st,false);}else fail(st,card,r);};},
+    solve(st){st._sel=st.solveSel(task);},
+    sum:st=>'✓ '+(st._sel||[]).map(x=>st.disp?st.disp(x):sg(x)).join(', ')
   },
   tap:{
     render(st,body){body.innerHTML='';},
@@ -662,7 +751,9 @@ const TYPES={
       const sep=st.seps||['',' : ',' = ',' : ',''];
       const draw=()=>{
         const nx=st._sl.indexOf(null);
-        body.innerHTML=`<div class="slots">${st._sl.map((c,k)=>`${sep[k]?'<span>'+sep[k]+'</span>':''}<span class="slot ${c!=null?'filled':''} ${k===nx?'next':''}" data-k="${k}">${c!=null?st.cards[c].html:'&nbsp;'}</span>`).join('')}${sep[st._sl.length]?'<span>'+sep[st._sl.length]+'</span>':''}</div>
+        if(st.frac){const sl=k=>`<span class="slot ${st._sl[k]!=null?'filled':''} ${k===nx?'next':''}" data-k="${k}">${st._sl[k]!=null?st.cards[st._sl[k]].html:'&nbsp;'}</span>`;
+          body.innerHTML=`<div class="slots"><span class="fr">${sl(0)}<i class="bar"></i>${sl(1)}</span><span>=</span><span class="fr">${sl(2)}<i class="bar"></i>${sl(3)}</span></div><div class="cards">${st.cards.map((c,i)=>`<button class="card ${st._sl.includes(i)?'used':''}" data-i="${i}">${c.html}</button>`).join('')}</div><button class="check">Prüfen</button>`;}
+        else body.innerHTML=`<div class="slots">${st._sl.map((c,k)=>`${sep[k]?'<span>'+sep[k]+'</span>':''}<span class="slot ${c!=null?'filled':''} ${k===nx?'next':''}" data-k="${k}">${c!=null?st.cards[c].html:'&nbsp;'}</span>`).join('')}${sep[st._sl.length]?'<span>'+sep[st._sl.length]+'</span>':''}</div>
         <div class="cards">${st.cards.map((c,i)=>`<button class="card ${st._sl.includes(i)?'used':''}" data-i="${i}">${c.html}</button>`).join('')}</div><button class="check">Prüfen</button>`;
         body.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(st._sl.includes(i)&&!st.reuse)return;const k=st._sl.indexOf(null);if(k<0)return;st._sl[k]=i;draw();});
         body.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{st._sl[+s.dataset.k]=null;draw();});
@@ -675,7 +766,7 @@ const TYPES={
       };draw();
     },
     solve(st){st._ids=st.solution;st._sl=st.solution.map(id=>st.cards.findIndex(c=>c.id===id));if(st.solveAfter)st.after=st.solveAfter;},
-    sum(st){const sep=st.seps||['',' : ',' = ',' : ',''],ids=st._ids;return '✓ '+ids.map((id,k)=>sep[k]+st.cards.find(c=>c.id===id).html).join('')+sep[ids.length];}
+    sum(st){const sep=st.seps||['',' : ',' = ',' : ',''],ids=st._ids,H=id=>st.cards.find(c=>c.id===id).html;if(st.frac)return '✓ '+FR(H(ids[0]),H(ids[1]))+' = '+FR(H(ids[2]),H(ids[3]));return '✓ '+ids.map((id,k)=>sep[k]+H(id)).join('')+sep[ids.length];}
   },
   order:{
     render(st,body,card){
@@ -744,8 +835,8 @@ const FS_ADAPTER={id:TOPIC.id,ver:TOPIC.ver||1,
   nameInput:()=>$('#name'),startButton:()=>$('#nameOk'),
   codePlace:b=>$('#name').closest('.namerow').after(b),
   barPlace:b=>document.querySelector('header').after(b),
-  shortWidths:()=>[1,20,6,1],
-  short(){let m=0;state.tasks.forEach((t,k)=>{if(t.status==='solved')m+=2**k;});return [[state.level==='ahs'?1:0,1],[FS_SEED,20],[m,6],[state.merkeOk?1:0,1]];},
+  shortWidths:()=>[1,20,Math.max(6,ROUND),1],
+  short(){let m=0;state.tasks.forEach((t,k)=>{if(k<ROUND&&t.status==='solved')m+=2**k;});return [[state.level==='ahs'?1:0,1],[FS_SEED,20],[m,Math.max(6,ROUND)],[state.merkeOk?1:0,1]];},
   totals(){return {err:state.tasks.reduce((a,t)=>a+t.errors,0)+(FS_EXTRA.err||0),ms:state.tasks.reduce((a,t)=>a+(t.ms||0),0)+(FS_EXTRA.ms||0)};},
   dump(){return {seed:FS_SEED,round:FS_ROUND,level:state.level,merke:state.merkeOk,tasks:state.tasks.map(t=>({rep:t.repOf,status:t.status,errors:t.errors,shown:t.shown,ss:t.shownSteps,es:[...t.errSteps],ms:t.ms||0,ans:t.answerText||null})),extra:FS_EXTRA};},
   pre(src){
