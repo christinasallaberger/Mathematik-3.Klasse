@@ -369,12 +369,26 @@ document.addEventListener('pointerup',()=>{if(!RD)return;RD=null;const r=task.fl
 /* Punkte wie im Heft als kleine, feine Kreuze */
 function xPt(p,col){const r=5.5,c=col||'var(--ink)';return `<path d="M${(p[0]-r).toFixed(1)} ${(p[1]-r).toFixed(1)}L${(p[0]+r).toFixed(1)} ${(p[1]+r).toFixed(1)}M${(p[0]-r).toFixed(1)} ${(p[1]+r).toFixed(1)}L${(p[0]+r).toFixed(1)} ${(p[1]-r).toFixed(1)}" style="stroke:${c};stroke-width:1.8;stroke-linecap:round;fill:none;pointer-events:none"/>`;}
 
+/* iPad: Ziehen von Lineal/Geodreieck/Zirkel darf die Seite nicht scrollen lassen
+   (sonst bricht Safari das Ziehen ab – das Lineal "hakt") */
+window.__toolDrag=false;
+document.addEventListener('touchstart',e=>{const t=e.target;if(t&&t.closest&&t.closest('[data-rul],[data-geo],[data-zk]')){e.preventDefault();window.__toolDrag=true;}},{passive:false});
+document.addEventListener('touchmove',e=>{if(window.__toolDrag)e.preventDefault();},{passive:false});
+document.addEventListener('touchend',()=>{window.__toolDrag=false;});
+document.addEventListener('touchcancel',()=>{window.__toolDrag=false;});
+/* abgebrochene Berührung wie Loslassen behandeln */
+document.addEventListener('pointercancel',e=>{document.dispatchEvent(new PointerEvent('pointerup',{clientX:e.clientX,clientY:e.clientY,bubbles:true}));});
+
 /* ================= Zentrische Streckung ================= */
 const GW=18,GH=13,CS=26,OX=26,OY=26;               /* Kästchen-Raster */
 const gp=(x,y)=>[OX+x*CS,OY+(GH-y)*CS];
 function gridSVG(){let s='';for(let x=0;x<=GW;x++)s+=G.line(gp(x,0),gp(x,GH),'gridL');for(let y=0;y<=GH;y++)s+=G.line(gp(0,y),gp(GW,y),'gridL');return s;}
 function gridHits(){let s='';for(let x=0;x<=GW;x++)for(let y=0;y<=GH;y++)s+=`<circle cx="${gp(x,y)[0]}" cy="${gp(x,y)[1]}" r="12" class="gpt" data-hit="g${x}_${y}"/>`;return s;}
 const inG=p=>p[0]>=0&&p[0]<=GW&&p[1]>=0&&p[1]<=GH;
+/* neue Aufgaben: mind. 1 Kästchen Abstand zum Rand und alle Strecken von Z höchstens 8,5 cm (Lineal ist 9 cm lang).
+   Aufgaben aus einem älteren, gespeicherten Fortschritt bleiben unverändert (FS_LEGACY_UPTO). */
+const legacyGen=()=>typeof FS_LEGACY_UPTO!=='undefined'&&FS_ROUND<=FS_LEGACY_UPTO;
+const inG2=p=>p[0]>=1&&p[0]<=GW-1&&p[1]>=1&&p[1]<=GH-1;
 function genStretch(ks,npts){
   for(let i=0;i<5000;i++){const k=pick(ks),Z=[rnd(GW+1),rnd(GH+1)],P=[];
     for(let j=0;j<npts;j++)P.push([rnd(GW+1),rnd(GH+1)]);
@@ -450,7 +464,8 @@ function genFigure(lv){
     const ox=Z[0]+rnd(2*R+1)-R,oy=Z[1]+rnd(2*R+1)-R;P=P.map(([x,y])=>[x-mx+ox,y-my+oy]);
     if(half&&!P.every(p=>(p[0]-Z[0])%2===0&&(p[1]-Z[1])%2===0))continue;
     const I=P.map(p=>[Z[0]+(p[0]-Z[0])*k,Z[1]+(p[1]-Z[1])*k]);
-    if(!P.concat(I).every(inG))continue;
+    if(!P.concat(I).every(legacyGen()?inG:inG2))continue;
+    if(!legacyGen()&&P.concat(I).some(q=>Math.hypot(q[0]-Z[0],q[1]-Z[1])/2>8.5))continue;
     if(P.some(p=>cmLen(Z,p)<1))continue;                       /* jede Strecke ZA mind. 1 cm */
     const keys=[Z,...P,...I].map(p=>p.join(','));if(new Set(keys).size!==keys.length)continue;
     const bb=Q=>[Math.min(...Q.map(p=>p[0])),Math.max(...Q.map(p=>p[0])),Math.min(...Q.map(p=>p[1])),Math.max(...Q.map(p=>p[1]))];
@@ -484,7 +499,7 @@ function constrFig(t,g){
   const cur=t.steps&&t.steps[t.stepIdx],tapNow=cur&&cur.type==='tap';
   /* beim Antippen liegen die Punkte über dem Lineal, sonst ist das Lineal oben (zum Verschieben) */
   let rs='';
-  if(F.ruler!=null){if(!F.rul){const L=RUL_CM*CMPX,left=g.P[F.ruler][0]<g.Z[0];F.rul=left?{x:OX+12+L,y:OY+GH*CS+40,a:180}:{x:OX+12,y:OY+GH*CS+10,a:0};}rs=rulerDrag(F);}
+  if(F.ruler!=null){if(!F.rul){const L=RUL_CM*CMPX,left=g.P[F.ruler][0]<g.Z[0];F.rul=left?{x:OX+12+L,y:OY+4,a:180}:{x:OX+12,y:OY+4,a:0};   /* oben – unten verdeckt sonst die Bildschirm-Tastatur das Lineal */}rs=rulerDrag(F);}
   s+=tapNow?rs+hits:hits+rs;
   const W=OX*2+GW*CS+40,H=OY*2+GH*CS+TRAY,sc=getPPCM()/CMPX;
   return calibBar()+`<div class="realscale">`+G.svg(s,W,H,'Kästchenraster mit Figur und Zentrum Z').replace('<svg ',`<svg style="width:${(W*sc).toFixed(1)}px" `)+'</div>';}
@@ -682,14 +697,21 @@ $('#fig').addEventListener('click',e=>{
 
 /* ---------- Rechenweg wie im Heft ---------- */
 function addWay(lines){if(!lines)return;(Array.isArray(lines)?lines:[lines]).forEach(l=>{if(typeof l==='string')l={html:l};task.way.push(Object.assign({col:'main'},l));});}
+/* Gelöste Beispiele aus einem gespeicherten Fortschritt haben keinen Rechenweg mehr → dieselbe Aufgabe (gleicher Seed)
+   im Hintergrund mit den Lösungen durchrechnen und den Rechenweg übernehmen */
+function rebuildWay(t,k){const keep=task,orand=Math.random;
+  try{const c=initTask(t._gen,t._seed,k);task=c;
+    for(let g=0;g<300&&c.stepIdx<c.steps.length;g++){const st=c.steps[c.stepIdx];try{if(st.prep&&!st._prepped){st._prepped=true;st.prep(c,st);}}catch(e){}try{if(TYPES[st.type].render)TYPES[st.type].render(st,document.createElement('div'));}catch(e){}if(TYPES[st.type].solve)TYPES[st.type].solve(st);st.done=true;
+      const ins=st.after?st.after(c):null;if(st.way)addWay(typeof st.way==='function'?st.way(c):st.way);
+      if(Array.isArray(ins)&&ins.length)c.steps.splice(c.stepIdx+1,0,...ins);c.sel=[];c.stepIdx++;}
+    t.way=c.way;}catch(e){}finally{task=keep;Math.random=orand;}}
 /* Rechenwege der vorherigen Beispiele weiter sichtbar lassen (TOPIC.prevWays) */
 function renderPrevWays(){
-  if(!TOPIC.prevWays)return;const w=$('#way');let box=document.getElementById('prevWays');
+  if(TOPIC.prevWays===false)return;const w=$('#way');let box=document.getElementById('prevWays');
   if(!box){box=document.createElement('div');box.id='prevWays';w.parentNode.insertBefore(box,w.nextSibling);
     const st=document.createElement('style');st.textContent='#prevWays{margin-top:12px}#prevWays .pw{border:1.5px dashed var(--line,#c9d3e3);border-radius:12px;padding:8px 12px;margin:8px 0;opacity:.9}#prevWays .pwt{font-weight:700;margin-bottom:4px}#prevWays h4{margin:6px 0 2px}';document.head.appendChild(st);}
   /* gelöste Beispiele aus einem gespeicherten Fortschritt haben noch keinen Rechenweg → aus den Schritten neu aufbauen */
-  state.tasks.forEach(t=>{if(t.status==='solved'&&(!t.way||!t.way.length)){t.way=[];t.steps.forEach(st=>{if(!st.way)return;let L;try{L=typeof st.way==='function'?st.way(t):st.way;}catch(e){return;}
-    (Array.isArray(L)?L:[L]).forEach(l=>{if(!l)return;if(typeof l==='string')l={html:l};t.way.push(Object.assign({col:'main'},l));});});}});
+  state.tasks.forEach((t,k)=>{if(t.status==='solved'&&(!t.way||!t.way.length)&&!t._wayTried){t._wayTried=true;rebuildWay(t,k);}});
   const prev=state.tasks.map((t,k)=>({t,k})).filter(o=>o.k!==state.cur&&o.k<state.cur&&o.t.way&&o.t.way.length);
   if(!prev.length){box.innerHTML='';return;}
   const line=l=>`<div class="wline ${l.final?'final':''}">${l.final?'<span class="u">'+l.html+'</span>':l.html}</div>`;
@@ -907,7 +929,8 @@ function showSummary(){
 }
 
 /* ---------- Fortschritt mitnehmen: Anpassung ---------- */
-let FS_SEED=Math.floor(Math.random()*1048576),FS_ROUND=0,FS_EXTRA={};
+/* neue Speicher-Codes: FS_SEED ≡ 5 (mod 16) markiert die neue Aufgaben-Erzeugung; ältere Fortschritte behalten ihre alten Aufgaben */
+let FS_SEED=Math.floor(Math.random()*65536)*16+5,FS_ROUND=0,FS_EXTRA={},FS_LEGACY_UPTO=0;
 const _nrFS=newRound;newRound=function(){FS_ROUND++;const o=Math.random;Math.random=fsSeeded(FS_SEED+'|'+FS_ROUND+'|'+state.level);try{_nrFS();}finally{Math.random=o;}};
 const FS_ADAPTER={id:TOPIC.id,ver:TOPIC.ver||1,
   started:()=>state.nameLocked,
@@ -917,10 +940,10 @@ const FS_ADAPTER={id:TOPIC.id,ver:TOPIC.ver||1,
   shortWidths:()=>[1,20,Math.max(6,ROUND),1],
   short(){let m=0;state.tasks.forEach((t,k)=>{if(k<ROUND&&t.status==='solved')m+=2**k;});return [[state.level==='ahs'?1:0,1],[FS_SEED,20],[m,Math.max(6,ROUND)],[state.merkeOk?1:0,1]];},
   totals(){return {err:state.tasks.reduce((a,t)=>a+t.errors,0)+(FS_EXTRA.err||0),ms:state.tasks.reduce((a,t)=>a+(t.ms||0),0)+(FS_EXTRA.ms||0)};},
-  dump(){return {seed:FS_SEED,round:FS_ROUND,level:state.level,merke:state.merkeOk,tasks:state.tasks.map(t=>({rep:t.repOf,status:t.status,errors:t.errors,shown:t.shown,ss:t.shownSteps,es:[...t.errSteps],ms:t.ms||0,ans:t.answerText||null})),extra:FS_EXTRA};},
+  dump(){return {seed:FS_SEED,round:FS_ROUND,level:state.level,merke:state.merkeOk,gen:2,legacyUpto:FS_LEGACY_UPTO,tasks:state.tasks.map(t=>({rep:t.repOf,status:t.status,errors:t.errors,shown:t.shown,ss:t.shownSteps,es:[...t.errSteps],ms:t.ms||0,ans:t.answerText||null})),extra:FS_EXTRA};},
   pre(src){
     const full=src&&src.type==='full'?src.data:null;
-    if(full){FS_SEED=full.seed;FS_ROUND=(full.round||1)-1;}else if(src){FS_SEED=src.vals[1];FS_ROUND=0;}else{FS_ROUND=0;}
+    if(full){FS_SEED=full.seed;FS_ROUND=(full.round||1)-1;FS_LEGACY_UPTO=full.gen>=2?(full.legacyUpto||0):(full.round||1);}else if(src){FS_SEED=src.vals[1];FS_ROUND=0;FS_LEGACY_UPTO=(src.vals[1]%16===5)?0:1;}else{FS_ROUND=0;FS_LEGACY_UPTO=0;}
     if(src){const lvl=full?full.level:(src.vals[0]?'ahs':'standard');state.level=lvl;document.querySelectorAll('#level button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===lvl?'true':'false'));
       }
     newRound();
