@@ -368,6 +368,16 @@ document.addEventListener('pointerup',()=>{if(!RD)return;RD=null;const r=task.fl
 /* Punkte wie im Heft als kleine, feine Kreuze */
 function xPt(p,col){const r=5.5,c=col||'var(--ink)';return `<path d="M${(p[0]-r).toFixed(1)} ${(p[1]-r).toFixed(1)}L${(p[0]+r).toFixed(1)} ${(p[1]+r).toFixed(1)}M${(p[0]-r).toFixed(1)} ${(p[1]+r).toFixed(1)}L${(p[0]+r).toFixed(1)} ${(p[1]-r).toFixed(1)}" style="stroke:${c};stroke-width:1.8;stroke-linecap:round;fill:none;pointer-events:none"/>`;}
 
+/* iPad: Ziehen von Lineal/Geodreieck/Zirkel darf die Seite nicht scrollen lassen
+   (sonst bricht Safari das Ziehen ab – das Lineal "hakt") */
+window.__toolDrag=false;
+document.addEventListener('touchstart',e=>{const t=e.target;if(t&&t.closest&&t.closest('[data-rul],[data-geo],[data-zk]')){e.preventDefault();window.__toolDrag=true;}},{passive:false});
+document.addEventListener('touchmove',e=>{if(window.__toolDrag)e.preventDefault();},{passive:false});
+document.addEventListener('touchend',()=>{window.__toolDrag=false;});
+document.addEventListener('touchcancel',()=>{window.__toolDrag=false;});
+/* abgebrochene Berührung wie Loslassen behandeln */
+document.addEventListener('pointercancel',e=>{document.dispatchEvent(new PointerEvent('pointerup',{clientX:e.clientX,clientY:e.clientY,bubbles:true}));});
+
 /* ================= Teilung einer Strecke – Schritt für Schritt wie im Heft ================= */
 const GW=18,GH=13,CS=26,OX=26,OY=26;               /* 1 Kästchen = 0,5 cm */
 const gp=(x,y)=>[OX+x*CS,OY+(GH-y)*CS];
@@ -378,6 +388,14 @@ const gcd=(a,b)=>b?gcd(b,a%b):a;
 function hDir(q){const d=[q[0]-AX[0],q[1]-AX[1]],l=Math.hypot(...d);return [d[0]/l,d[1]/l];}
 function hAvail(u){let t=1e9;if(u[0]>0)t=Math.min(t,(GW-AX[0])/u[0]);if(u[1]>0)t=Math.min(t,(GH-AX[1])/u[1]);return t/2;}   /* in cm */
 const hPt=(u,cm)=>[AX[0]+u[0]*2*cm,AX[1]+u[1]*2*cm];
+/* Teilpunkte: k · (Zirkelöffnung r) auf dem Hilfsstrahl. r wählt das Kind selbst (beliebig, nur gleich bleiben). */
+const zkR=t=>t.flags.r||((t.D&&t.D.unit)||1);
+const markPt=(t,k)=>gp(...hPt(t.flags.u,k*zkR(t)));
+/* wie viele gültige Bögen hintereinander: Nadel im letzten Punkt (bzw. A), gleiche Öffnung, Bogen schneidet den Strahl */
+function zkChain(t){const F=t.flags,u=F.u;if(!u||!F.arcs||!F.arcs.length)return 0;const A=gp(...AX),ray=Math.atan2(-u[1],u[0]);let n=0,r=null;
+  for(const a of F.arcs){const last=n===0?A:gp(...hPt(u,n*r/CMPX));if(V.len(V.sub(a.c,last))>3)continue;if(r==null)r=a.r;else if(Math.abs(a.r-r)>1.5)continue;
+    let d=((ray-Math.min(a.a0,a.a1))%(2*Math.PI)+2*Math.PI)%(2*Math.PI);if(d>Math.abs(a.a1-a.a0)+1e-6)continue;n++;}
+  if(r!=null)F.r=r/CMPX;return n;}
 function hOK(q,N){if(q[0]===AX[0]&&q[1]===AX[1])return false;const d=[q[0]-AX[0],q[1]-AX[1]];if(d[0]<=0||d[1]<=0)return false;
   const ang=Math.atan2(d[1],d[0])*180/Math.PI;return ang>=20&&ang<=62&&hAvail(hDir(q))>=N+0.4;}
 /* Lineal rastet bei A auf dem Hilfsstrahl ein (lib/messen.js) */
@@ -387,7 +405,7 @@ function rulerSnap(t){const u=t.flags.u;if(!u)return null;const a=gp(...AX);retu
 /* ---------- Geodreieck zum Parallelverschieben ----------
    F.geo = {x,y (Mitte der langen Kante = 0), a (Winkel), lock (an Verbindungslinie angelegt → nur noch parallel verschieben)} */
 const GEO_L=8*CMPX;                                   /* lange Kante 8 cm */
-function conLine(t,D){const u=t.flags.u,A=gp(...AX),M=gp(...hPt(u,D.conFrom*(D.unit||1))),E=gp(AX[0]+D.endK,AX[1]);const d=V.norm(V.sub(E,M));return {M,E,d,n:[-d[1],d[0]]};}
+function conLine(t,D){const u=t.flags.u,A=gp(...AX),M=markPt(t,D.conFrom),E=gp(AX[0]+D.endK,AX[1]);const d=V.norm(V.sub(E,M));return {M,E,d,n:[-d[1],d[0]]};}
 function geoSVG(F){const g=F.geo,L=GEO_L,h=L/2,mm=CMPX/10;
   let s=`<g id="geoG" transform="translate(${g.x.toFixed(1)},${g.y.toFixed(1)}) rotate(${g.a.toFixed(2)})">`;
   s+=`<polygon data-geo="move" points="${-h},0 ${h},0 0,${h}" style="fill:#d8ecff;fill-opacity:.55;stroke:#2b6cb0;stroke-width:1.5;touch-action:none;cursor:grab"/>`;
@@ -421,11 +439,99 @@ document.addEventListener('pointerup',e=>{if(!GD)return;const was=GD;GD=null;con
         const r=na*Math.PI/180,nn=[-Math.sin(r),Math.cos(r)],k=(c.M[0]-g.x)*nn[0]+(c.M[1]-g.y)*nn[1]-j*CS;g.x+=nn[0]*k;g.y+=nn[1]*k;g.lock=true;}}
     else{/* bis zu einem Punkt auf dem Hilfsstrahl verschoben? → genau einrasten */
       const u=t.flags.u,a2=g.a*Math.PI/180,n2=[-Math.sin(a2),Math.cos(a2)];let best=null;
-      for(let k=1;k<=D.N;k++){const P=gp(...hPt(u,k*(D.unit||1))),dd=(P[0]-g.x)*n2[0]+(P[1]-g.y)*n2[1];if(Math.abs(dd)<18&&(!best||Math.abs(dd)<Math.abs(best)))best=dd;}
+      for(let k=1;k<=D.N;k++){const P=markPt(t,k),dd=(P[0]-g.x)*n2[0]+(P[1]-g.y)*n2[1];if(Math.abs(dd)<18&&(!best||Math.abs(dd)<Math.abs(best)))best=dd;}
       if(best!=null){g.x+=n2[0]*best;g.y+=n2[1]*best;}}}
   renderFig();});
 /* geht die Kante des (angelegten) Geodreiecks durch den Punkt P? */
 function geoThrough(t,P){const g=t.flags.geo;if(!g||!g.lock)return false;const a=g.a*Math.PI/180,n=[-Math.sin(a),Math.cos(a)];return Math.abs((P[0]-g.x)*n[0]+(P[1]-g.y)*n[1])<2;}
+
+/* ---------- Zirkel ----------
+   F.zk = {n:[x,y] Nadel, p:[x,y] Mine}; F.arcs = gezeichnete Kreisbögen. Ziehen am Griff der Nadel-Seite = ganzer Zirkel wandert,
+   Ziehen am Griff der Minen-Seite = Zirkel öffnen/schließen. "◠" zieht einen Bogen (animiert). */
+function zkHinge(n,p){const d=V.sub(p,n),L=Math.max(V.len(d),1),m=V.mul(V.add(n,p),0.5),nn=[d[1]/L,-d[0]/L],h=Math.max(100,0.6*L+60);
+  /* Gelenk auf die Seite, die mehr zur Mitte der Zeichnung zeigt (nicht über den Rand hinaus) */
+  let up=V.add(m,V.mul(nn,h)),dn=V.add(m,V.mul(nn,-h));if(up[1]>dn[1])[up,dn]=[dn,up];
+  return (up[0]>=0&&up[1]>=-10)?up:dn;}   /* lieber nach oben; nur wenn es dort über den Rand geht, nach unten */
+function zkSVG(F,demo){const z=demo||F.zk,n=z.n,p=z.p,H=zkHinge(n,p),top=V.add(H,V.mul(V.norm(V.sub(H,V.mul(V.add(n,p),.5))),30));
+  const at=(a,b,t)=>V.add(a,V.mul(V.sub(b,a),t)),gN=at(H,n,0.45),gP=at(H,p,0.45),r=V.len(V.sub(p,n))/CMPX;
+  const tag=demo?'':'data-zk';
+  let s=`<g ${demo?'id="zkDemo"':'id="zkG"'} style="pointer-events:none">`;
+  s+=`<line x1="${H[0].toFixed(1)}" y1="${H[1].toFixed(1)}" x2="${n[0].toFixed(1)}" y2="${n[1].toFixed(1)}" style="stroke:#6b7280;stroke-width:7;stroke-linecap:round"/>`;
+  s+=`<line x1="${H[0].toFixed(1)}" y1="${H[1].toFixed(1)}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" style="stroke:#6b7280;stroke-width:7;stroke-linecap:round"/>`;
+  s+=`<line x1="${n[0].toFixed(1)}" y1="${n[1].toFixed(1)}" x2="${at(n,H,0.12)[0].toFixed(1)}" y2="${at(n,H,0.12)[1].toFixed(1)}" style="stroke:#111;stroke-width:1.6"/>`;          /* Nadel */
+  s+=`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${at(p,H,0.12)[0].toFixed(1)}" y2="${at(p,H,0.12)[1].toFixed(1)}" style="stroke:#d97706;stroke-width:4;stroke-linecap:round"/>`; /* Mine */
+  s+=`<line x1="${H[0].toFixed(1)}" y1="${H[1].toFixed(1)}" x2="${top[0].toFixed(1)}" y2="${top[1].toFixed(1)}" style="stroke:#374151;stroke-width:10;stroke-linecap:round"/>`;                      /* Griff */
+  s+=`<circle cx="${H[0].toFixed(1)}" cy="${H[1].toFixed(1)}" r="6" style="fill:#374151"/>`;
+  s+=`<text x="${(H[0]+14).toFixed(1)}" y="${(H[1]-6).toFixed(1)}" style="font:700 11px system-ui;fill:#374151">${f(Math.round(r*10)/10)} cm</text>`;
+  s+='</g>';
+  if(!demo){s+=`<g data-zk="move" style="cursor:grab"><circle cx="${gN[0].toFixed(1)}" cy="${gN[1].toFixed(1)}" r="17" style="fill:#fff;fill-opacity:.9;stroke:#374151;stroke-width:2"/><text x="${gN[0].toFixed(1)}" y="${(gN[1]+4).toFixed(1)}" style="font:700 14px system-ui;fill:#374151;text-anchor:middle;pointer-events:none">✥</text></g>`;
+    s+=`<g data-zk="open" style="cursor:grab"><circle cx="${gP[0].toFixed(1)}" cy="${gP[1].toFixed(1)}" r="17" style="fill:#fff;fill-opacity:.9;stroke:#d97706;stroke-width:2"/><text x="${gP[0].toFixed(1)}" y="${(gP[1]+4).toFixed(1)}" style="font:700 14px system-ui;fill:#d97706;text-anchor:middle;pointer-events:none">↔</text></g>`;
+    s+=`<g data-zk="arc" style="cursor:pointer"><circle cx="${top[0].toFixed(1)}" cy="${(top[1]-4).toFixed(1)}" r="18" style="fill:#1e40af;stroke:#fff;stroke-width:2"/><text x="${top[0].toFixed(1)}" y="${(top[1]+1).toFixed(1)}" style="font:700 14px system-ui;fill:#fff;text-anchor:middle;pointer-events:none">◠</text></g>`;}
+  return s;}
+function arcPath(c,r,a0,a1){const P=a=>[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)],A=P(a0),B=P(a1);return `M${A[0].toFixed(1)} ${A[1].toFixed(1)}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 ${a1>a0?1:0} ${B[0].toFixed(1)} ${B[1].toFixed(1)}`;}
+function arcsSVG(F){return (F.arcs||[]).map(a=>`<path d="${arcPath(a.c,a.r,a.a0,a.a1)}" style="fill:none;stroke:#d97706;stroke-width:1.6;pointer-events:none"/>`).join('');}
+/* Fangpunkte für die Nadel: A und alle Punkte auf dem Hilfsstrahl im 0,5-cm-Abstand */
+function zkSnapPts(t){const pts=[gp(...AX)];if(t.flags.u){const n=zkChain(t);for(let k=1;k<=n;k++)pts.push(markPt(t,k));}return pts;}
+let ZD=null,ZANIM=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-zk]');if(!h||!task||!task.flags.zk||ZANIM)return;e.preventDefault();const z=task.flags.zk;
+  if(h.dataset.zk==='arc'){zkDrawArc();return;}
+  const svg=h.ownerSVGElement;ZD={mode:h.dataset.zk,svg,p0:svgPt(svg,e),z0:{n:z.n.slice(),p:z.p.slice()}};try{h.setPointerCapture(e.pointerId);}catch(_){}});
+document.addEventListener('pointermove',e=>{if(!ZD)return;e.preventDefault();const p=svgPt(ZD.svg,e),d=[p.x-ZD.p0.x,p.y-ZD.p0.y],z=task.flags.zk;
+  if(ZD.mode==='move'){z.n=V.add(ZD.z0.n,d);z.p=V.add(ZD.z0.p,d);}
+  else{/* Öffnen: die Mine bleibt auf dem Hilfsstrahl, nur der Abstand ändert sich */const u=task.flags.u,dir=[u[0],-u[1]],r0=V.len(V.sub(ZD.z0.p,ZD.z0.n)),r=Math.max(0.3*CMPX,r0+d[0]*dir[0]+d[1]*dir[1]);z.p=V.add(z.n,V.mul(dir,r));}
+  const g=ZD.svg.querySelector('#zkG');if(g){const tmp=document.createElementNS('http://www.w3.org/2000/svg','g');tmp.innerHTML=zkSVG(task.flags);
+    ZD.svg.querySelectorAll('#zkG,[data-zk]').forEach(el=>el.remove());while(tmp.firstChild)ZD.svg.appendChild(tmp.firstChild);}},{passive:false});
+document.addEventListener('pointerup',()=>{if(!ZD)return;const mode=ZD.mode;ZD=null;const z=task.flags.zk,t=task;
+  if(mode==='move'){let best=null;zkSnapPts(t).forEach(q=>{const dd=V.len(V.sub(q,z.n));if(dd<14&&(!best||dd<best.d))best={q,d:dd};});if(best){const sh=V.sub(best.q,z.n);z.n=best.q.slice();z.p=V.add(z.p,sh);}}
+  else{const u=t.flags.u,dir=[u[0],-u[1]],cm=V.len(V.sub(z.p,z.n))/CMPX,rr=Math.max(0.3,Math.round(cm*10)/10);z.p=V.add(z.n,V.mul(dir,rr*CMPX));}
+  renderFig();});
+/* Kreisbogen ziehen: Mine dreht sich um die Nadel, ca. 50° um die aktuelle Richtung */
+function zkDrawArc(){const t=task,z=t.flags.zk,r=V.len(V.sub(z.p,z.n));if(r<8)return;const u=t.flags.u,a=Math.atan2(-u[1],u[0]),a0=a-0.32,a1=a+0.32,T0=performance.now(),dur=900;   /* Bogen gleich weit links und rechts vom Strahl */
+  (t.flags.arcs=t.flags.arcs||[]);const arc={c:z.n.slice(),r,a0,a1:a0};t.flags.arcs.push(arc);
+  const step=now=>{const k=Math.min(1,(now-T0)/dur),aa=a0+(a1-a0)*k;arc.a1=aa;z.p=[z.n[0]+r*Math.cos(aa),z.n[1]+r*Math.sin(aa)];renderFig();
+    if(k<1)ZANIM=requestAnimationFrame(step);else{ZANIM=null;z.p=[z.n[0]+r*Math.cos(a),z.n[1]+r*Math.sin(a)];zkFeedback(t,before);renderFig();}};const before=zkChain(t)-0;ZANIM=requestAnimationFrame(step);}
+/* Rückmeldung nach jedem Bogen */
+function zkFeedback(t,before){const F=t.flags,u=F.u,n=zkChain(t),D=t.D;
+  if(n>before){const need=D.N;F.zkMsg=n*F.r>hAvail(u)+0.01?'⚠️ Zu weit geöffnet – die Stücke passen nicht mehr auf den Hilfsstrahl. Tippe „↺ Neu anfangen“ und nimm eine kleinere Öffnung.':(n===1?'✓ Schön! Tippe jetzt den Schnittpunkt mit dem Hilfsstrahl an.':'✓ Tippe den neuen Schnittpunkt an.');return;}
+  const a=F.arcs[F.arcs.length-1],A=gp(...AX),last=before===0?A:markPt(t,before);
+  if(V.len(V.sub(a.c,last))>3)F.zkMsg=before===0?'Die Nadel muss in A stecken.':`Stich die Nadel zuerst in den Punkt ${before} ein (✥ ziehen).`;
+  else if(F.r&&Math.abs(a.r/CMPX-F.r)>0.03)F.zkMsg='⚠️ Du hast die Öffnung verändert! Alle Stücke müssen gleich lang sein. Stell den Zirkel wieder auf die alte Öffnung oder tippe „↺ Neu anfangen“.';
+  else F.zkMsg='Der Bogen schneidet den Hilfsstrahl nicht. Dreh die Mine (↔) so, dass sie zum Hilfsstrahl zeigt, und zieh noch einmal.';}
+/* Nadel wandert in den angetippten Punkt (Öffnung bleibt) */
+function zkMoveNeedle(t,k){const z=t.flags.zk;if(!z)return;const to=markPt(t,k),from=z.n.slice(),off=V.sub(z.p,z.n),T0=performance.now();
+  const step=now=>{const q=Math.min(1,(now-T0)/450);z.n=V.add(from,V.mul(V.sub(to,from),q));z.p=V.add(z.n,off);renderFig();if(q<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+/* ---------- Animation: so hält und benützt man den Zirkel ---------- */
+const ZK_TIPS=['✋ Halte den Zirkel nur oben am <b>Griff</b> – nicht an den Beinen, sonst verstellt er sich.','📍 Stich die <b>Nadel genau in A</b> ein (leicht drücken).',
+  '📏 Öffne den Zirkel am Lineal auf genau <b>__U__</b>: Nadel bei 0, Mine bei __U__.','🔄 Dreh den Zirkel am Griff (zwischen Daumen und Zeigefinger) und zieh einen kleinen <b>Bogen über den Hilfsstrahl</b>. Leicht in Drehrichtung neigen.',
+  '📍 Stich die Nadel in den <b>neuen Schnittpunkt</b> ein und zieh wieder einen Bogen – die Öffnung nicht verändern!','✅ So entstehen gleich lange Stücke. Jetzt du!'];
+function zkDemo(){const t=task,u=t.flags.u;if(!u||ZANIM)return;const D=t.D,UN=D.unit||1,A=gp(...AX),R=UN*CMPX,M=k=>gp(...hPt(u,k*UN)),dirA=Math.atan2(M(1)[1]-A[1],M(1)[0]-A[0]);
+  const start={n:[A[0]+190,A[1]-150],p:[A[0]+190+20,A[1]-150]},T0=performance.now();
+  const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,lerp=(a,b,k)=>V.add(a,V.mul(V.sub(b,a),ease(Math.max(0,Math.min(1,k)))));
+  const box=document.getElementById('zkTip');const tip=i=>{if(box)box.innerHTML=ZK_TIPS[i].replace(/__U__/g,f(UN)+' cm');};
+  const arcs=[];let last=-1;document.querySelectorAll('#fig #zkG,#fig [data-zk]').forEach(el=>el.style.display='none');
+  const frame=now=>{const s=(now-T0)/1000;let z,i,hand=true,press=0;
+    const p1=(c)=>[c[0]+R*Math.cos(dirA),c[1]+R*Math.sin(dirA)];
+    if(s<2){i=0;z=start;}
+    else if(s<3.5){i=1;const n=lerp(start.n,A,(s-2)/1.2);z={n,p:V.add(n,[20,0])};press=s>3.2?3:0;}
+    else if(s<5.5){i=2;const rr=20+(R-20)*ease(Math.min(1,(s-3.5)/1.6));z={n:A,p:[A[0]+rr*Math.cos(dirA),A[1]+rr*Math.sin(dirA)]};}
+    else if(s<7.5){i=3;const k=Math.min(1,(s-5.5)/1.6),aa=dirA-0.45+0.9*ease(k);z={n:A,p:[A[0]+R*Math.cos(aa),A[1]+R*Math.sin(aa)]};arcs[0]={c:A,r:R,a0:dirA-0.45,a1:aa};}
+    else if(s<9){i=4;const n=lerp(A,M(1),(s-7.5)/1.2);z={n,p:p1(n)};}
+    else if(s<11){i=4;const k=Math.min(1,(s-9)/1.6),aa=dirA-0.45+0.9*ease(k),c=M(1);z={n:c,p:[c[0]+R*Math.cos(aa),c[1]+R*Math.sin(aa)]};arcs[1]={c,r:R,a0:dirA-0.45,a1:aa};}
+    else if(s<13){i=5;z={n:M(1),p:p1(M(1))};}
+    else{ZANIM=null;const g=document.getElementById('zkDemoLayer');if(g)g.remove();if(box)box.innerHTML='';renderFig();return;}
+    if(i!==last){tip(i);last=i;}
+    const svg=document.querySelector('#fig svg');if(!svg){ZANIM=null;return;}let g=svg.querySelector('#zkDemoLayer');
+    if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='zkDemoLayer';svg.appendChild(g);}
+    const H=zkHinge(z.n,z.p),top=V.add(H,V.mul(V.norm(V.sub(H,V.mul(V.add(z.n,z.p),.5))),22));
+    g.innerHTML=arcs.filter(Boolean).map(a=>`<path d="${arcPath(a.c,a.r,a.a0,a.a1)}" style="fill:none;stroke:#d97706;stroke-width:1.8"/>`).join('')+
+      zkSVG(t.flags,{n:[z.n[0],z.n[1]+press],p:z.p})+(hand?`<text x="${(top[0]+4).toFixed(1)}" y="${(top[1]-2).toFixed(1)}" style="font:22px system-ui">🤏</text>`:'')+
+      (i===2?(()=>{const e=V.add(A,[Math.cos(dirA)*(R+30),Math.sin(dirA)*(R+30)]),o=[-Math.sin(dirA)*-9,Math.cos(dirA)*-9];return `<line x1="${(A[0]+o[0]).toFixed(1)}" y1="${(A[1]+o[1]).toFixed(1)}" x2="${(e[0]+o[0]).toFixed(1)}" y2="${(e[1]+o[1]).toFixed(1)}" style="stroke:#b8962e;stroke-width:14;stroke-opacity:.35"/>`;})():'');
+    ZANIM=requestAnimationFrame(frame);};
+  ZANIM=requestAnimationFrame(frame);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b||!task)return;const v=b.dataset.tool;
+  if(v==='demo'){zkDemo();return;}
+  if(v==='reset'){const F=task.flags,A=gp(...AX);F.arcs=[];F.r=null;F.zkMsg='';const u=F.u;F.zk={n:A.slice(),p:[A[0]+u[0]*0.8*CMPX,A[1]-u[1]*0.8*CMPX]};const st=task.steps[task.stepIdx];if(st&&st.marks)task.sel=[];renderFig();return;}
+  if(v==='zplus'||v==='zminus'){const F=task.flags,z=F.zk,u=F.u;if(!z||!u)return;const dir=[u[0],-u[1]],r=Math.max(0.3,Math.round((V.len(V.sub(z.p,z.n))/CMPX+(v==='zplus'?0.1:-0.1))*10)/10);z.p=V.add(z.n,V.mul(dir,r*CMPX));renderFig();return;}task.flags.tool=v;if(v==='zk'&&!task.flags.zk){const A=gp(...AX);task.flags.zk={n:[A[0]+230,A[1]-170],p:[A[0]+230+CMPX,A[1]-170]};}renderFig();});
 
 /* Zeichnung */
 function divFig(t,D){
@@ -436,10 +542,10 @@ function divFig(t,D){
   s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${E[0]}" y2="${E[1]}" style="stroke:var(--ink);stroke-width:3;stroke-linecap:round"/>`;
   /* Hilfsstrahl */
   if(u){const R=hPt(u,hAvail(u));s+=G.line(A,gp(...R),'ray');}
-  const UN=D.unit||1,M=k=>gp(...hPt(u,k*UN));            /* k-ter Teilpunkt auf dem Hilfsstrahl */
+  const M=k=>markPt(t,k);                                 /* k-ter Teilpunkt auf dem Hilfsstrahl */
   (F.marks||[]).forEach(k=>{const p=M(k),nv=[-u[1],-u[0]];/* senkrecht zum Strahl (Bildschirm) */
     const pr=[u[1]*7,u[0]*7];s+=`<line x1="${(p[0]-pr[0]).toFixed(1)}" y1="${(p[1]-pr[1]).toFixed(1)}" x2="${(p[0]+pr[0]).toFixed(1)}" y2="${(p[1]+pr[1]).toFixed(1)}" style="stroke:var(--ink);stroke-width:2.2"/>`;
-    s+=G.text([p[0]-u[1]*16,p[1]-u[0]*16+4],String(k),'lbl m');});
+    s+=G.text([p[0]-u[1]*30,p[1]-u[0]*30+4],String(k),'lbl m');});
   /* Verbindung letzter Punkt – Endpunkt */
   const conA=D.conFrom,conB=E;
   if(u){
@@ -456,23 +562,28 @@ function divFig(t,D){
   /* Beschriftung A, Endpunkt */
   s+=xPt(A)+G.text([A[0]-14,A[1]+18],'A','ptn')+xPt(E)+G.text([E[0]+2,E[1]+22],D.endName,'ptn');
   s+=`<text x="${A[0]-8}" y="${A[1]+48}" class="lbl b" style="text-anchor:start"><tspan style="text-decoration:overline">${D.back?'AT':'AB'}</tspan> = ${f(D.given)} cm</text>`;
-  (t.sel||[]).forEach(id=>{let p=null;if(id==='A')p=A;else if(id==='E')p=E;else if(/^H:/.test(id))p=gp(...hPt(u,+id.slice(2)/2));else if(/^g/.test(id)){const m=id.match(/g(\d+)_(\d+)/);p=gp(+m[1],+m[2]);}else if(/^S:/.test(id))p=gp(AX[0]+(+id.slice(2)),AX[1]);if(p)s+=G.dot(p,7,'pts');});
+  (t.sel||[]).forEach(id=>{let p=null;if(id==='A')p=A;else if(id==='E')p=E;else if(/^X:/.test(id))p=M(+id.slice(2));else if(/^g/.test(id)){const m=id.match(/g(\d+)_(\d+)/);p=gp(+m[1],+m[2]);}else if(/^S:/.test(id))p=gp(AX[0]+(+id.slice(2)),AX[1]);if(p)s+=G.dot(p,7,'pts');});
   /* Tipp-Punkte je nach Schritt */
   if(ctype==='tapany'){for(let x=0;x<=GW;x++)for(let y=0;y<=GH;y++)hits+=`<circle cx="${gp(x,y)[0]}" cy="${gp(x,y)[1]}" r="12" class="gpt" data-hit="g${x}_${y}"/>`;}
-  if(u&&ctype==='tap'){const max=Math.floor(hAvail(u)*2);for(let k=1;k<=max;k++){const p=M(k/2);hits+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="11" class="gpt" data-hit="H:${k}"/>`;}}
+  if(u&&ctype==='tap'){const nmax=cur.marks?zkChain(t):D.N;for(let k=1;k<=nmax;k++){const p=M(k);hits+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="11" class="gpt" data-hit="X:${k}"/>`;}}
   /* Schnittpunkt der Parallele mit AB (bzw. der Geraden): genau dort antippen; daneben auf der Linie = falsch */
   if(ctype==='tap'&&cur.par!=null&&t.sel.length){const xr=AX[0]+cur.kk,p=gp(xr,AX[1]),x0=gp(AX[0],AX[1])[0],x1=gp(D.back?GW:AX[0]+D.endK,AX[1])[0];
     hits+=`<rect x="${x0}" y="${p[1]-10}" width="${x1-x0}" height="20" class="gpt" style="fill:transparent" data-hit="ABL"/><circle cx="${p[0].toFixed(1)}" cy="${p[1]}" r="11" class="gpt" data-hit="S:${cur.kk.toFixed(4)}"/>`;}
   hits+=`<circle cx="${A[0]}" cy="${A[1]}" r="14" class="gpt" data-hit="A"/><circle cx="${E[0]}" cy="${E[1]}" r="14" class="gpt" data-hit="E"/>`;
-  let rs='';if(F.ruler){if(!F.rul)F.rul={x:OX+12,y:OY+GH*CS+12,a:0};rs=rulerDrag(F);}
+  let rs='';const zkOn=!!F.ruler;   /* gleich lange Stücke nur mit dem Zirkel */
+  if(zkOn&&!F.zk){const R0=0.8*CMPX;F.zk={n:A.slice(),p:[A[0]+u[0]*R0,A[1]-u[1]*R0]};}   /* Nadel steckt schon in A */
+  s+=arcsSVG(F);
   s+=(ctype==='tap'||ctype==='tapany')?rs+hits:hits+rs;
+  if(zkOn)s+=zkSVG(F);
   if(F.geoOn){if(!F.geo)F.geo={x:OX+GW*CS-GEO_L/2-10,y:OY+14,a:0,lock:false};s+=geoSVG(F);}
   const W=OX*2+GW*CS+40,H=OY*2+GH*CS+TRAY+10,sc=getPPCM()/CMPX;
   let stat='';if(F.geoOn&&ctype==='tap'&&cur.par!=null&&!t.sel.length){const P=M(cur.par);
     const anyK=()=>{for(let q=1;q<=D.N;q++)if(geoThrough(t,M(q)))return q;return 0;};
     stat=!F.geo.lock?'📐 Leg das Geodreieck so hin, dass die Verbindungslinie genau auf der langen Kante oder auf einer Parallellinie liegt.':cur.hide?(anyK()?`✓ Die Kante geht durch den Punkt ${anyK()}. Ist das der richtige? Dann tippe ihn an.`:'✓ Angelegt. Schieb das Geodreieck parallel bis zum richtigen Punkt.'):geoThrough(t,P)?`✓ Die Kante geht durch ${cur.par} – tippe ihn an.`:`✓ Angelegt. Schieb das Geodreieck parallel bis zum Punkt ${cur.par}.`;
     stat=`<div class="fb info" style="margin:0 0 6px">${stat}</div>`;}
-  return calibBar()+stat+`<div class="realscale">`+G.svg(s,W,H,'Kästchenraster mit Strecke').replace('<svg ',`<svg style="width:${(W*sc).toFixed(1)}px" `)+'</div>';}
+  let tools='';if(F.ruler)tools=`<div class="tools" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 6px"><button class="toolbtn" data-tool="demo">▶ So geht's mit dem Zirkel</button><span style="display:inline-flex;align-items:center;gap:4px"><b>Öffnung:</b><button class="toolbtn" data-tool="zminus">−</button><span style="min-width:3.2em;text-align:center;font-weight:700">${F.zk?f(Math.round(V.len(V.sub(F.zk.p,F.zk.n))/CMPX*10)/10)+' cm':''}</span><button class="toolbtn" data-tool="zplus">+</button></span><button class="toolbtn" data-tool="reset">↺ Neu anfangen</button>${F.zkMsg?`<span class="fb info" style="margin:0">${F.zkMsg}</span>`:''}</div>
+    <div id="zkTip" class="fb info" style="margin:0 0 6px;min-height:0"></div>`;
+  return calibBar()+stat+tools+`<div class="realscale">`+G.svg(s,W,H,'Kästchenraster mit Strecke').replace('<svg ',`<svg style="width:${(W*sc).toFixed(1)}px" `)+'</div>';}
 
 /* ---------- gemeinsamer Ablauf ----------
    D: {mode:'equal'|'ratio'|'back', N (Stücke auf dem Hilfsstrahl), endK (Kästchen bis Endpunkt), endName, given (cm),
@@ -496,15 +607,15 @@ function buildSteps(D){
     wrongMsg:()=>ask?'Der Hilfsstrahl soll schräg nach rechts oben gehen – nicht zu flach, nicht zu steil, und lang genug.':`Der Hilfsstrahl soll schräg nach rechts oben gehen (nicht zu flach, nicht zu steil) und Platz für ${f(N*UN)} cm haben.`,
     solveId:'g'+sol[0]+'_'+sol[1],pick:(id,tt)=>{const m=id.match(/^g(\d+)_(\d+)$/);tt.flags.u=hDir([+m[1],+m[2]]);tt.flags.ruler=true;},sumText:'Hilfsstrahl gezeichnet'});
   /* gleich lange Stücke abtragen */
-  steps.push({type:'tap',title:ask?'Gleich lange Stücke abtragen':`${N} gleich lange Stücke`,ordered:true,prompt:ask?`Trage auf dem Hilfsstrahl so viele gleich lange Stücke ab, wie du ausgerechnet hast – jedes <b>${UT}</b>. Leg das Lineal mit der 0 an A und tippe die Punkte der Reihe nach an.`:`Trage auf dem Hilfsstrahl <b>${N} gleich lange Stücke</b> ab – jedes <b>${UT}</b>. Leg das Lineal mit der 0 an A und tippe die Punkte bei ${UT}, ${f(2*UN)} cm, … ${f(N*UN)} cm an.`,
-    targets:Array.from({length:N},(_,i)=>'H:'+2*UN*(i+1)),tapnote:`👆 Tippe der Reihe nach bei ${UT}, ${f(2*UN)} cm, … an.`,
-    orderMsg:`Der Reihe nach: zuerst bei ${UT}, dann ${f(2*UN)} cm, …`,partMsg:sel=>`✓ ${f(sel.length*UN)} cm – weiter.`,wrongMsg:()=>`Jedes Stück ist genau ${UT} lang. Schau aufs Lineal (0 bei A).`,
-    sumText:`${N} Stücke abgetragen`,after:tt=>{tt.flags.marks=Array.from({length:N},(_,i)=>i+1);tt.flags.ruler=false;}});
-  steps.push({type:'confirm',title:'✏️ Im Heft',prompt:`Mach das auch in deinem Heft:<ol style="margin:6px 0 0 1.2em;padding:0"><li>Hilfsstrahl von A aus schräg nach oben zeichnen.</li><li>Mit dem Lineal (oder Zirkel) ${N} gleich lange Stücke abtragen, je ${UT}.</li><li>Die Punkte mit 1, 2, … ${N} beschriften.</li></ol>`,button:'✓ Ist im Heft',way:`Hilfsstrahl: ${N} Stücke zu je ${UT}`});
+  steps.push({type:'tap',title:ask?'Gleich lange Stücke abschlagen':`${N} gleich lange Stücke`,ordered:true,prompt:`<b>Mit dem Zirkel ${ask?'so viele gleich lange Stücke':`${N} gleich lange Stücke`} abschlagen${ask?', wie du ausgerechnet hast':''}:</b><ol style="margin:6px 0 0 1.2em;padding:0"><li>Die Nadel steckt schon in A. Stell mit <b>−</b> / <b>+</b> (oder ↔ ziehen) ein, wie weit der Zirkel offen ist – das darfst du selbst wählen (nicht zu weit, alle Stücke müssen auf den Hilfsstrahl passen).</li><li>Tippe ◠: Der Zirkel schlägt einen kleinen Bogen über den Hilfsstrahl.</li><li>Tippe den Schnittpunkt an – dort sticht der Zirkel die Nadel ein. Dann wieder ◠. Die Öffnung <b>nicht</b> verändern!</li></ol>`,
+    marks:true,targets:Array.from({length:N},(_,i)=>'X:'+(i+1)),tapnote:'👆 Nach jedem Bogen den Schnittpunkt mit dem Hilfsstrahl antippen.',
+    orderMsg:'Der Reihe nach – zuerst den Punkt, der A am nächsten ist.',partMsg:sel=>{zkMoveNeedle(task,sel.length);return `✓ Punkt ${sel.length} – die Nadel steckt jetzt dort. Zieh den nächsten Bogen (◠).`;},wrongMsg:()=>'Tippe den Schnittpunkt deines letzten Bogens mit dem Hilfsstrahl an.',
+    sumText:`${N} Stücke abgetragen`,after:tt=>{if(!tt.flags.r)tt.flags.r=UN;tt.flags.marks=Array.from({length:N},(_,i)=>i+1);tt.flags.ruler=false;tt.flags.zkMsg='';}});
+  steps.push({type:'confirm',title:'✏️ Im Heft',prompt:`Mach das auch in deinem Heft:<ol style="margin:6px 0 0 1.2em;padding:0"><li>Hilfsstrahl von A aus schräg nach oben zeichnen.</li><li>Mit dem Zirkel ${N} gleich lange Stücke abschlagen – die Öffnung nicht verändern.</li><li>Die Punkte mit 1, 2, … ${N} beschriften.</li></ol>`,button:'✓ Ist im Heft',way:`Hilfsstrahl: ${N} gleich lange Stücke (Zirkel)`});
   /* verbinden */
   const k0=D.conFrom;
   steps.push({type:'tap',title:`Mit ${E} verbinden`,con:true,ordered:true,prompt:D.back?`Welcher Punkt auf dem Hilfsstrahl gehört zu <b>T</b>? Denk an das Verhältnis ${D.m} : ${D.n}. Verbinde ihn mit T: Tippe den Punkt an, dann T.`:`Verbinde den <b>letzten Punkt</b> auf dem Hilfsstrahl mit <b>B</b>: Tippe ihn an, dann B.`,
-    targets:['H:'+2*UN*k0,'E'],tapnote:`👆 Erst den Punkt auf dem Hilfsstrahl, dann ${E}.`,orderMsg:D.back?'Tippe zuerst den passenden Punkt auf dem Hilfsstrahl an.':'Tippe zuerst den letzten Punkt auf dem Hilfsstrahl an.',partMsg:()=>`✓ Jetzt ${E} antippen.`,
+    targets:['X:'+k0,'E'],tapnote:`👆 Erst den Punkt auf dem Hilfsstrahl, dann ${E}.`,orderMsg:D.back?'Tippe zuerst den passenden Punkt auf dem Hilfsstrahl an.':'Tippe zuerst den letzten Punkt auf dem Hilfsstrahl an.',partMsg:()=>`✓ Jetzt ${E} antippen.`,
     wrongMsg:()=>task.sel.length?`Tippe jetzt ${E} an.`:(D.back?`AT besteht aus ${D.m} von ${N} Teilen – welcher Punkt ist das?`:'Nimm den letzten Punkt auf dem Hilfsstrahl.'),sumText:`${k0} mit ${E} verbunden`,after:tt=>{tt.flags.conn=true;tt.flags.geoOn=true;}});
   steps.push({type:'confirm',title:'✏️ Im Heft',prompt:`Verbinde auch im Heft den Punkt ${k0} mit ${E}.`,button:'✓ Ist im Heft'});
   /* Parallelen */
@@ -512,9 +623,9 @@ function buildSteps(D){
     const hide=D.mode==='ratio',kTxt=hide?'den richtigen Punkt':`den Punkt <b>${k}</b>`;
     steps.push({type:'tap',title:hide?'Parallele zeichnen':`Parallele durch ${k}`,par:k,hide,ordered:true,
       prompt:i===0?`<b>Parallel verschieben mit dem Geodreieck:</b><ol style="margin:6px 0 0 1.2em;padding:0"><li>Zieh das blaue Geodreieck und dreh es mit ↻, bis die <b>Verbindungslinie genau auf der langen Kante oder auf einer Parallellinie</b> des Geodreiecks liegt. Es rastet ein.</li><li>Jetzt rutscht es nur noch <b>parallel</b> – wie an einem zweiten Lineal. Schieb es bis ${kTxt}${hide?` (welcher Punkt gehört zu T, wenn ${sg('AT')} : ${sg('TB')} = ${D.m} : ${D.n}?)`:''}.</li><li>Tippe den Punkt an: Die Parallele wird gezeichnet. Tippe dann an, wo sie ${D.back?'die verlängerte Gerade':'AB'} schneidet.</li></ol>`:`Schieb das Geodreieck parallel bis ${kTxt}, tippe ihn an und dann den Schnittpunkt.`,
-      guard:(id,tt)=>{if(tt.sel.length||!/^H:/.test(id))return true;const P=gp(...hPt(tt.flags.u,+id.slice(2)/2));if(!tt.flags.geo||!tt.flags.geo.lock)return '📐 Leg zuerst das Geodreieck so hin, dass die Verbindungslinie genau auf der langen Kante oder auf einer Parallellinie liegt.';
+      guard:(id,tt)=>{if(tt.sel.length||!/^X:/.test(id))return true;const P=markPt(tt,+id.slice(2));if(!tt.flags.geo||!tt.flags.geo.lock)return '📐 Leg zuerst das Geodreieck so hin, dass die Verbindungslinie genau auf der langen Kante oder auf einer Parallellinie liegt.';
         if(!geoThrough(tt,P))return '📐 Schieb das Geodreieck parallel, bis seine Kante genau durch diesen Punkt geht.';return true;},
-      kk,targets:['H:'+2*UN*k,'S:'+kk.toFixed(4)],tapnote:hide?'👆 Erst den Punkt auf dem Hilfsstrahl, dann den Schnittpunkt.':`👆 Erst Punkt ${k}, dann den Schnittpunkt.`,orderMsg:hide?'Tippe zuerst den richtigen Punkt auf dem Hilfsstrahl an.':`Tippe zuerst den Punkt ${k} auf dem Hilfsstrahl an.`,
+      kk,targets:['X:'+k,'S:'+kk.toFixed(4)],tapnote:hide?'👆 Erst den Punkt auf dem Hilfsstrahl, dann den Schnittpunkt.':`👆 Erst Punkt ${k}, dann den Schnittpunkt.`,orderMsg:hide?'Tippe zuerst den richtigen Punkt auf dem Hilfsstrahl an.':`Tippe zuerst den Punkt ${k} auf dem Hilfsstrahl an.`,
       partMsg:()=>`✓ Parallele gezeichnet – wo schneidet sie ${D.back?'die Gerade':'AB'}? Tippe den Punkt an.`,
       wrongMsg:()=>task.sel.length?`Folge der strichlierten Parallele bis ${D.back?'zur Geraden':'zur Strecke AB'}.`:(hide?`Das ist nicht der richtige Punkt. ${sg('AT')} hat ${D.m} Teile – zähle von A aus.`:`Tippe zuerst den Punkt ${k} an.`),
       sumText:`Parallele durch ${k}${lab?' → '+lab:''}`,after:tt=>{(tt.flags.pars=tt.flags.pars||[]).push(k);(tt.flags.found=tt.flags.found||[]).push([kk,lab]);}});});
@@ -576,7 +687,11 @@ const TOPIC={id:'streckenteilung',ver:6,short:'Teilung einer Strecke',round:4,no
   gens:{standard:[equalTask,equalTask,ratioTask,ratioTask],ahs:[equalTask,ratioTask,ratioTask,backTask]}};
 
 /* nur für automatische Tests: Geodreieck anlegen und bis Punkt k schieben */
-window.__autoGeo=st=>{if(st.par==null)return;const t=task,D=t.D,c=conLine(t,D),P=gp(...hPt(t.flags.u,st.par*(D.unit||1)));t.flags.geo={x:P[0],y:P[1],a:Math.atan2(c.d[1],c.d[0])*180/Math.PI+180,lock:true};renderFig();};
+window.__autoGeo=st=>{if(st.marks){const t=task,F=t.flags,UN=(t.D.unit||1),u=F.u,ray=Math.atan2(-u[1],u[0]);F.r=UN;F.arcs=[];
+    for(let k=0;k<t.D.N;k++){const c=k===0?gp(...AX):markPt(t,k);F.arcs.push({c,r:UN*CMPX,a0:ray-0.3,a1:ray+0.3});}renderFig();return;}
+  if(st.par==null)return;const t=task,D=t.D,c=conLine(t,D),P=markPt(t,st.par);t.flags.geo={x:P[0],y:P[1],a:Math.atan2(c.d[1],c.d[0])*180/Math.PI+180,lock:true};renderFig();};
+
+(function(){const st=document.createElement('style');st.textContent='.toolbtn{font:inherit;font-weight:700;padding:5px 12px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}.toolbtn.on{background:var(--ink);color:#fff}#zkTip:empty{display:none}';document.head.appendChild(st);})();
 
 /* ================= Geometrie-Übungen: gemeinsame Grundlage =================
    Jede Übung definiert vorher ein Objekt TOPIC = {id, ver, round, merke, gens:{standard:[...], ahs:[...]}}
@@ -678,14 +793,21 @@ $('#fig').addEventListener('click',e=>{
 
 /* ---------- Rechenweg wie im Heft ---------- */
 function addWay(lines){if(!lines)return;(Array.isArray(lines)?lines:[lines]).forEach(l=>{if(typeof l==='string')l={html:l};task.way.push(Object.assign({col:'main'},l));});}
+/* Gelöste Beispiele aus einem gespeicherten Fortschritt haben keinen Rechenweg mehr → dieselbe Aufgabe (gleicher Seed)
+   im Hintergrund mit den Lösungen durchrechnen und den Rechenweg übernehmen */
+function rebuildWay(t,k){const keep=task,orand=Math.random;
+  try{const c=initTask(t._gen,t._seed,k);task=c;
+    for(let g=0;g<300&&c.stepIdx<c.steps.length;g++){const st=c.steps[c.stepIdx];try{if(st.prep&&!st._prepped){st._prepped=true;st.prep(c,st);}}catch(e){}try{if(TYPES[st.type].render)TYPES[st.type].render(st,document.createElement('div'));}catch(e){}if(TYPES[st.type].solve)TYPES[st.type].solve(st);st.done=true;
+      const ins=st.after?st.after(c):null;if(st.way)addWay(typeof st.way==='function'?st.way(c):st.way);
+      if(Array.isArray(ins)&&ins.length)c.steps.splice(c.stepIdx+1,0,...ins);c.sel=[];c.stepIdx++;}
+    t.way=c.way;}catch(e){}finally{task=keep;Math.random=orand;}}
 /* Rechenwege der vorherigen Beispiele weiter sichtbar lassen (TOPIC.prevWays) */
 function renderPrevWays(){
-  if(!TOPIC.prevWays)return;const w=$('#way');let box=document.getElementById('prevWays');
+  if(TOPIC.prevWays===false)return;const w=$('#way');let box=document.getElementById('prevWays');
   if(!box){box=document.createElement('div');box.id='prevWays';w.parentNode.insertBefore(box,w.nextSibling);
     const st=document.createElement('style');st.textContent='#prevWays{margin-top:12px}#prevWays .pw{border:1.5px dashed var(--line,#c9d3e3);border-radius:12px;padding:8px 12px;margin:8px 0;opacity:.9}#prevWays .pwt{font-weight:700;margin-bottom:4px}#prevWays h4{margin:6px 0 2px}';document.head.appendChild(st);}
   /* gelöste Beispiele aus einem gespeicherten Fortschritt haben noch keinen Rechenweg → aus den Schritten neu aufbauen */
-  state.tasks.forEach(t=>{if(t.status==='solved'&&(!t.way||!t.way.length)){t.way=[];t.steps.forEach(st=>{if(!st.way)return;let L;try{L=typeof st.way==='function'?st.way(t):st.way;}catch(e){return;}
-    (Array.isArray(L)?L:[L]).forEach(l=>{if(!l)return;if(typeof l==='string')l={html:l};t.way.push(Object.assign({col:'main'},l));});});}});
+  state.tasks.forEach((t,k)=>{if(t.status==='solved'&&(!t.way||!t.way.length)&&!t._wayTried){t._wayTried=true;rebuildWay(t,k);}});
   const prev=state.tasks.map((t,k)=>({t,k})).filter(o=>o.k!==state.cur&&o.k<state.cur&&o.t.way&&o.t.way.length);
   if(!prev.length){box.innerHTML='';return;}
   const line=l=>`<div class="wline ${l.final?'final':''}">${l.final?'<span class="u">'+l.html+'</span>':l.html}</div>`;
@@ -903,7 +1025,8 @@ function showSummary(){
 }
 
 /* ---------- Fortschritt mitnehmen: Anpassung ---------- */
-let FS_SEED=Math.floor(Math.random()*1048576),FS_ROUND=0,FS_EXTRA={};
+/* neue Speicher-Codes: FS_SEED ≡ 5 (mod 16) markiert die neue Aufgaben-Erzeugung; ältere Fortschritte behalten ihre alten Aufgaben */
+let FS_SEED=Math.floor(Math.random()*65536)*16+5,FS_ROUND=0,FS_EXTRA={},FS_LEGACY_UPTO=0;
 const _nrFS=newRound;newRound=function(){FS_ROUND++;const o=Math.random;Math.random=fsSeeded(FS_SEED+'|'+FS_ROUND+'|'+state.level);try{_nrFS();}finally{Math.random=o;}};
 const FS_ADAPTER={id:TOPIC.id,ver:TOPIC.ver||1,
   started:()=>state.nameLocked,
@@ -913,10 +1036,10 @@ const FS_ADAPTER={id:TOPIC.id,ver:TOPIC.ver||1,
   shortWidths:()=>[1,20,Math.max(6,ROUND),1],
   short(){let m=0;state.tasks.forEach((t,k)=>{if(k<ROUND&&t.status==='solved')m+=2**k;});return [[state.level==='ahs'?1:0,1],[FS_SEED,20],[m,Math.max(6,ROUND)],[state.merkeOk?1:0,1]];},
   totals(){return {err:state.tasks.reduce((a,t)=>a+t.errors,0)+(FS_EXTRA.err||0),ms:state.tasks.reduce((a,t)=>a+(t.ms||0),0)+(FS_EXTRA.ms||0)};},
-  dump(){return {seed:FS_SEED,round:FS_ROUND,level:state.level,merke:state.merkeOk,tasks:state.tasks.map(t=>({rep:t.repOf,status:t.status,errors:t.errors,shown:t.shown,ss:t.shownSteps,es:[...t.errSteps],ms:t.ms||0,ans:t.answerText||null})),extra:FS_EXTRA};},
+  dump(){return {seed:FS_SEED,round:FS_ROUND,level:state.level,merke:state.merkeOk,gen:2,legacyUpto:FS_LEGACY_UPTO,tasks:state.tasks.map(t=>({rep:t.repOf,status:t.status,errors:t.errors,shown:t.shown,ss:t.shownSteps,es:[...t.errSteps],ms:t.ms||0,ans:t.answerText||null})),extra:FS_EXTRA};},
   pre(src){
     const full=src&&src.type==='full'?src.data:null;
-    if(full){FS_SEED=full.seed;FS_ROUND=(full.round||1)-1;}else if(src){FS_SEED=src.vals[1];FS_ROUND=0;}else{FS_ROUND=0;}
+    if(full){FS_SEED=full.seed;FS_ROUND=(full.round||1)-1;FS_LEGACY_UPTO=full.gen>=2?(full.legacyUpto||0):(full.round||1);}else if(src){FS_SEED=src.vals[1];FS_ROUND=0;FS_LEGACY_UPTO=(src.vals[1]%16===5)?0:1;}else{FS_ROUND=0;FS_LEGACY_UPTO=0;}
     if(src){const lvl=full?full.level:(src.vals[0]?'ahs':'standard');state.level=lvl;document.querySelectorAll('#level button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===lvl?'true':'false'));
       }
     newRound();
