@@ -572,7 +572,7 @@ function backTask(lv,ri){
   return {title:'Rückwärts: die ganze Strecke finden',icon:'🔙',
     text:`Gegeben ist nur der Teil <span class="given">${sg('AT')} = ${f(AT)} cm</span>. T teilt die Strecke AB im Verhältnis <span class="given">${m} : ${n}</span> (${sg('AT')} : ${sg('TB')} = ${m} : ${n}). Konstruiere den Punkt B.<br><small>1 Kästchen = 0,5 cm. Mach jeden Schritt auch in deinem Heft.</small>`,
     fig:t=>{t.D=D;return divFig(t,D);},steps,answer:()=>`B konstruiert: ${sg('AB')} ≈ ${f(ABr)} cm`};}
-const TOPIC={id:'streckenteilung',ver:6,short:'Teilung einer Strecke',round:4,fixedOrder:true,
+const TOPIC={id:'streckenteilung',ver:6,short:'Teilung einer Strecke',round:4,noRepeat:true,prevWays:true,fixedOrder:true,
   gens:{standard:[equalTask,equalTask,ratioTask,ratioTask],ahs:[equalTask,ratioTask,ratioTask,backTask]}};
 
 /* nur für automatische Tests: Geodreieck anlegen und bis Punkt k schieben */
@@ -678,7 +678,21 @@ $('#fig').addEventListener('click',e=>{
 
 /* ---------- Rechenweg wie im Heft ---------- */
 function addWay(lines){if(!lines)return;(Array.isArray(lines)?lines:[lines]).forEach(l=>{if(typeof l==='string')l={html:l};task.way.push(Object.assign({col:'main'},l));});}
+/* Rechenwege der vorherigen Beispiele weiter sichtbar lassen (TOPIC.prevWays) */
+function renderPrevWays(){
+  if(!TOPIC.prevWays)return;const w=$('#way');let box=document.getElementById('prevWays');
+  if(!box){box=document.createElement('div');box.id='prevWays';w.parentNode.insertBefore(box,w.nextSibling);
+    const st=document.createElement('style');st.textContent='#prevWays{margin-top:12px}#prevWays .pw{border:1.5px dashed var(--line,#c9d3e3);border-radius:12px;padding:8px 12px;margin:8px 0;opacity:.9}#prevWays .pwt{font-weight:700;margin-bottom:4px}#prevWays h4{margin:6px 0 2px}';document.head.appendChild(st);}
+  /* gelöste Beispiele aus einem gespeicherten Fortschritt haben noch keinen Rechenweg → aus den Schritten neu aufbauen */
+  state.tasks.forEach(t=>{if(t.status==='solved'&&(!t.way||!t.way.length)){t.way=[];t.steps.forEach(st=>{if(!st.way)return;let L;try{L=typeof st.way==='function'?st.way(t):st.way;}catch(e){return;}
+    (Array.isArray(L)?L:[L]).forEach(l=>{if(!l)return;if(typeof l==='string')l={html:l};t.way.push(Object.assign({col:'main'},l));});});}});
+  const prev=state.tasks.map((t,k)=>({t,k})).filter(o=>o.k!==state.cur&&o.k<state.cur&&o.t.way&&o.t.way.length);
+  if(!prev.length){box.innerHTML='';return;}
+  const line=l=>`<div class="wline ${l.final?'final':''}">${l.final?'<span class="u">'+l.html+'</span>':l.html}</div>`;
+  box.innerHTML='<h4>📒 Rechenwege der vorigen Beispiele</h4>'+prev.reverse().map(({t,k})=>`<div class="pw"><div class="pwt">Beispiel ${k+1}: ${t.title}</div>${t.way.map(line).join('')}</div>`).join('');
+}
 function renderWay(){
+  renderPrevWays();
   const w=$('#way'),W=task.way;
   if(task.noWay){$('#wayTitle').hidden=true;w.hidden=true;return;}$('#wayTitle').hidden=false;w.hidden=false;
   const side=W.filter(l=>l.col==='side');w.classList.toggle('two',side.length>0);
@@ -732,7 +746,7 @@ function complete(st,viaSol){
 /* 2 oder mehr Fehler oder Lösung angesehen → genau dieselbe Aufgabe am Schluss noch einmal */
 function makeRepeat(i){const o=state.tasks[i];const t=initTask(o._gen,o._seed,i);t.repOf=i;t.title='🔁 Wiederholung: '+o.title;state.tasks.push(t);return t;}
 function finishTask(){
-  if((task.errors>=2||task.shown>0)&&task.repOf==null&&!state.tasks.some(x=>x.repOf===state.cur)){makeRepeat(state.cur);task.repAdded=true;}
+  if(!TOPIC.noRepeat&&(task.errors>=2||task.shown>0)&&task.repOf==null&&!state.tasks.some(x=>x.repOf===state.cur)){makeRepeat(state.cur);task.repAdded=true;}
   task.status='solved';task.answerText=task.answer?task.answer(task):'Gelöst!';
   $('#done').hidden=false;$('#skipBtn').hidden=true;
   let msg='✓ '+task.answerText+(task.repAdded?'<br><b>🔁 Diese Aufgabe kommt am Schluss noch einmal.</b>':'');
