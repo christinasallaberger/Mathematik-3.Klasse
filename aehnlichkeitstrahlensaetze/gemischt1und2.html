@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1. und 2. Strahlensatz gemischt</title>
+<meta name="uebersicht-kapitel" content="Ähnlichkeit und Strahlensätze">
+<meta name="uebersicht-thema" content="1. und 2. Strahlensatz gemischt – erkennen und lösen">
+<meta name="uebersicht-info" content="Abwechselnd 1. und 2. Strahlensatz: welcher Strahlensatz und warum, allgemeine Formel, Strecken von Punkt zu Punkt antippen, einsetzen, über Kreuz multiplizieren, Gleichung mit Umformungsstrich lösen; Taschenrechner; 4 Beispiele pro Runde">
+<meta name="uebersicht-gruppe" content="3. Klasse">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fdfdf9; --grid:#d6e4f2; --ink:#1b2a4a; --pen:#1d4ed8; --muted:#5b6b85;
+  --red:#c62828; --red-soft:#fdecea; --green:#2e7d32; --green-soft:#e6f4e7;
+  --marker:#ffe36e; --tri:#eaf1fb; --card:#ffffff; --line:#c9d6e6; --btn:#1b2a4a; --btn-ink:#ffffff;
+  --par:#d9480f; --img:#0b7285; --img-soft:#e3f6f8;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#151b26; --grid:#222d3e; --ink:#e6ecf5; --pen:#8fb1ff; --muted:#9aa8bf;
+    --red:#ff7a7a; --red-soft:#3a1e22; --green:#6fd17a; --green-soft:#17301c;
+    --marker:#7a6516; --tri:#1e2a3e; --card:#1b2231; --line:#33415a; --btn:#e6ecf5; --btn-ink:#151b26;
+    --par:#ff9a5c; --img:#5fd3e0; --img-soft:#14303a; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 60px}
+header h1{font-family:"Patrick Hand","Comic Sans MS",cursive;font-weight:400;font-size:clamp(34px,6vw,50px);line-height:1.05;margin:0 0 6px;color:var(--pen)}
+header p{margin:0 0 20px;color:var(--muted);max-width:66ch}
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;margin-bottom:18px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{font:inherit;font-size:15px;border:0;background:transparent;color:var(--ink);padding:7px 14px;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.seg button:disabled{cursor:default;opacity:.5}.seg button[aria-pressed="true"]:disabled{opacity:1}
+.ctl-label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.namein{font:inherit;font-size:16px;padding:7px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);width:240px;max-width:100%}
+.namein.locked{border-color:var(--line);background:transparent;font-weight:700;cursor:default}
+.namerow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.sheet{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:10px}
+@media (max-width:860px){.sheet{position:static}}
+.ttitle{font-size:21px;margin:0 0 6px;font-weight:700}
+.story{margin:0 0 10px}
+.story .given{display:inline-block;background:var(--tri);border-radius:6px;padding:0 6px;margin:1px 0;font-weight:700}
+svg{width:100%;height:auto;display:block}
+#fig svg{max-height:400px}
+.tapping [data-hit]{cursor:pointer}
+.sg{text-decoration:overline;text-decoration-thickness:1.5px;text-underline-offset:2px}
+.way-title{margin:14px 0 4px;font-size:15px;color:var(--muted)}
+.way{display:grid;grid-template-columns:1fr;gap:4px 26px;font-family:"Patrick Hand",cursive;font-size:24px;line-height:1.5;color:var(--pen);min-height:44px;border-left:3px solid var(--red);padding-left:14px}
+.way.two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.way .col h4{margin:0;font-family:"Atkinson Hyperlegible",sans-serif;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.way .side{border-left:2px dashed var(--line);padding-left:12px}
+.way .empty{color:var(--muted);font-size:19px}
+.wline{animation:write .35s ease-out}
+.wline.final span.u{border-bottom:3px double var(--pen)}
+@keyframes write{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.step.cur{border-color:var(--pen)}
+.step.solved{border-color:var(--green);padding:8px 14px}
+.step.solved .sbody{font-size:15px;color:var(--muted)}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.num{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:15px}
+.step.solved .num{background:var(--green);border-color:var(--green);color:var(--card)}
+.step h3{margin:0;font-size:18px}
+.step.solved h3{font-size:16px}
+.step p{margin:0 0 8px}
+.eyetag{font-size:13px;background:var(--marker);color:var(--ink);padding:1px 7px;border-radius:4px;margin-left:auto;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;font-size:17px;min-width:56px;padding:6px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+.opt.big{font-family:"Patrick Hand",cursive;font-size:23px}
+.opt:hover:not(:disabled){background:var(--tri)}
+.opt.good{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.opt.wrongb{background:var(--red-soft);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:"Patrick Hand",cursive;font-size:25px;margin:4px 0}
+.eq .lab{font-family:"Atkinson Hyperlegible",sans-serif;font-size:15px;color:var(--muted);min-width:0}
+.n{font:inherit;font-family:"Patrick Hand",cursive;font-size:24px;width:96px;padding:2px 8px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--pen);text-align:center}
+.n.bad{border-color:var(--red);background:var(--red-soft)}
+.n:disabled{border-color:var(--green);color:var(--green)}
+.check,.next{font:inherit;font-size:16px;font-weight:700;padding:8px 16px;border-radius:10px;border:0;background:var(--btn);color:var(--btn-ink);cursor:pointer}
+.check{margin-top:8px}
+.next:disabled,.check:disabled{opacity:.35;cursor:default}
+.next.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.fb{font-size:15px;margin-top:8px}
+.fb:empty{display:none}
+.fb.bad{color:var(--red);background:var(--red-soft);padding:8px 10px;border-radius:8px}
+.fb.ok{color:var(--green)}
+.fb.info{color:var(--ink);background:var(--tri);padding:8px 10px;border-radius:8px}
+.link{font:inherit;font-size:14px;background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;margin-top:8px;display:inline-block}
+.tapnote{font-weight:700;color:var(--pen);margin:6px 0 0;font-size:15px}
+/* Kärtchen */
+.slots{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:"Patrick Hand",cursive;font-size:28px;margin:6px 0 10px}
+.slot{min-width:78px;height:46px;border:2px dashed var(--ink);border-radius:10px;display:inline-grid;place-items:center;padding:0 8px;cursor:pointer;background:var(--paper);font-size:24px;color:var(--pen)}
+.slot.filled{border-style:solid;border-color:var(--pen);background:var(--tri)}
+.slot.next{box-shadow:0 0 0 3px var(--marker)}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{font:inherit;font-family:"Patrick Hand",cursive;font-size:23px;min-width:60px;padding:4px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.card:hover{background:var(--tri)}
+.card.used{opacity:.4}
+.olist{margin:6px 0 8px 0;padding-left:24px}
+.olist li{margin:3px 0;color:var(--green);font-weight:700}
+.pool{display:flex;flex-direction:column;gap:6px}
+.pool .opt{width:100%}
+/* Navigation */
+.tasknav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tnav{font:inherit;font-size:15px;font-weight:700;min-width:44px;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.tnav.solved{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+.tnav.skipped{background:var(--marker)}
+.tnav.cur{outline:3px solid var(--pen);outline-offset:1px}
+.tnav.eye::after{content:" 👁";font-size:12px}
+.tnav:disabled{opacity:.4;cursor:default}
+.tnav.merk{font-weight:400}
+.score{font-size:15px;color:var(--muted);margin:0 0 12px}
+.done{background:var(--green-soft);border:2px solid var(--green);border-radius:14px;padding:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.done p{margin:0;font-size:18px}
+.skip{font:inherit;font-size:15px;margin-top:12px;background:none;border:2px dashed var(--line);color:var(--muted);border-radius:10px;padding:8px 14px;cursor:pointer}
+.wait{color:var(--muted);background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:16px}
+[hidden]{display:none!important}
+/* Hefteintrag */
+.merke{margin-top:22px;background:var(--card);border:3px solid var(--pen);border-radius:16px;padding:18px 20px}
+.merke.attn{box-shadow:0 0 0 6px var(--marker)}
+.merke h2{font-family:"Patrick Hand",cursive;font-weight:400;font-size:32px;color:var(--pen);margin:0 0 4px}
+.merke .copy{background:var(--marker);color:var(--ink);display:inline-block;padding:4px 10px;border-radius:6px;font-weight:700;margin:0 0 12px}
+.merke .heft{font-family:"Patrick Hand",cursive;font-size:22px;line-height:1.45;border-left:3px solid var(--red);padding-left:14px}
+.merke .heft h3{font-family:"Patrick Hand",cursive;font-weight:400;color:var(--red);font-size:26px;margin:10px 0 2px}
+.merke .heft .box{border:2px solid var(--pen);border-radius:8px;padding:6px 12px;margin:6px 0;color:var(--pen)}
+.merke .heft svg{max-width:440px;margin:6px 0}
+.merke .heft table{border-collapse:collapse;font-size:20px;margin:6px 0}
+.merke .heft td,.merke .heft th{border:1px solid var(--line);padding:2px 10px}
+.merke .mbtn{margin-top:12px}
+/* Auswertung */
+.summary{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:20px;margin-top:18px}
+.summary h2{font-family:"Patrick Hand",cursive;font-weight:400;font-size:32px;line-height:1.1;color:var(--pen);margin:0 0 14px}
+.sumhead,.sumstats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:16px}
+.sumhead span,.sumstats span{display:block;font-size:13px;color:var(--muted)}
+.sumhead b{font-size:18px}
+.sumstats{gap:10px}
+.sumstats div{border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
+.sumstats div.warn{border-color:var(--red)}
+.sumstats b{font-size:26px}
+.tablewrap{overflow-x:auto;margin-bottom:14px}
+table.sum{border-collapse:collapse;width:100%;font-size:15px;min-width:640px}
+table.sum th,table.sum td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.sum th{font-size:13px;color:var(--muted)}
+tr.okrow td:first-child{box-shadow:inset 4px 0 var(--green)}
+tr.errrow td:first-child{box-shadow:inset 4px 0 var(--red)}
+tr.eyerow td{background:var(--red-soft)}
+.eyecell{color:var(--red);font-weight:700}
+.restart{background:var(--red-soft);border:2px solid var(--red);border-radius:14px;padding:18px}
+.restart h2{color:var(--red)}
+.sumbtns{display:flex;flex-wrap:wrap;gap:10px}
+/* Figuren */
+.ray{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;fill:none}
+.rayx{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 5}
+.par{stroke:var(--par);stroke-width:3.4;stroke-linecap:round}
+.dimL{stroke:var(--muted);stroke-width:1.3}
+.dimL.unk{stroke:var(--pen);stroke-width:2}
+.dimT{font-family:"Patrick Hand",cursive;font-size:20px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.dimT.unk,.dimT.calc{fill:var(--pen)}
+.dimT.parT{fill:var(--par)}
+.dimT.parT.unk,.dimT.parT.calc{fill:var(--pen)}
+.ptd{fill:var(--ink)}
+.ptn{font-family:"Atkinson Hyperlegible",sans-serif;font-weight:700;font-size:17px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.pts{fill:var(--marker);stroke:var(--pen);stroke-width:2.5}
+.hitp{fill:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hitl{stroke:transparent;stroke-width:26;stroke-linecap:round;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.flash{animation:flash .6s}
+@keyframes flash{0%,100%{opacity:1}50%{opacity:.2}}
+.tri1{fill:var(--tri);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.tri2{fill:var(--img-soft);stroke:var(--img);stroke-width:2.5;stroke-linejoin:round}
+.side-hl{stroke:var(--pen);stroke-width:5;stroke-linecap:round}
+.arc{fill:none;stroke:var(--red);stroke-width:2}
+.arcf{fill:var(--red);opacity:.15}
+.lbl{font-family:"Patrick Hand",cursive;font-size:20px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.lbl.r{fill:var(--red)}.lbl.b{fill:var(--pen)}.lbl.i{fill:var(--img)}.lbl.m{fill:var(--muted);font-size:16px}
+.gridl{stroke:var(--grid);stroke-width:1}
+.gridL{stroke:var(--line);stroke-width:1}
+.gpt{fill:transparent;cursor:pointer}
+.gdot{fill:var(--muted);opacity:.25}
+.zdot{fill:var(--red)}
+.beam{stroke:var(--muted);stroke-width:1.4;stroke-dasharray:6 5}
+.cmark{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.help{stroke:var(--pen);stroke-width:2;stroke-dasharray:7 5}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.wline,.flash{animation:none}}
+@media print{.controls,.tasknav,.steps,#fsBar,#kpadToggle,#kpad{display:none!important}body{background:none}}
+.merke .heft .calc{color:var(--pen);font-size:24px}
+.merke .heft .ahs{background:var(--tri);border-radius:6px;padding:4px 10px;font-size:19px}
+.merke .heft p{margin:4px 0}
+
+.way .sg,.merke .heft .sg,.slots .sg,.card .sg,.eq .sg{text-decoration:none;position:relative;display:inline-block;line-height:1}
+.way .sg::before,.merke .heft .sg::before,.slots .sg::before,.card .sg::before,.eq .sg::before{content:'';position:absolute;left:0;right:0;top:0.02em;border-top:1.5px solid currentColor}
+
+.tri3{fill:#fde7d9;stroke:var(--par);stroke-width:2.5;stroke-linejoin:round}
+.merke .heft table{font-size:17px}
+
+.merke .heft svg.wide{max-width:560px}
+
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 5px;gap:3px}
+.fr>i.bar{display:block;align-self:stretch;height:2.5px;background:currentColor;border-radius:2px}
+.fr>*{line-height:1.15}
+.way .fr{font-size:22px}
+.opt .fr,.sbody .fr{font-size:16px}
+
+.scene{display:block;width:100%;max-width:420px;height:auto;margin:4px 0 10px;border-radius:12px}
+.fr>span:last-child{padding-top:3px}
+
+/* Pfeile wie im Heft (Monom mal Binom) */
+:root{--arrow:#1D4ED8}
+.arrscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:.2rem 0}
+.arrx{position:relative;display:inline-block;white-space:nowrap;padding:3.2rem .4rem .6rem;font-size:26px}
+.arrx svg.arrows{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.arrx svg.arrows path{fill:none;stroke:var(--arrow);stroke-width:2.6;stroke-linecap:round}
+.arrx .tk{display:inline-block;padding:0 .12em;border-radius:.35rem;border:2px dashed transparent;margin:0 .12em}
+.arrx.picking .tk.fac,.arrx.picking .tk.trm{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.arrx.picking .tk.fac{border-color:var(--ink)}
+.arrx .tk.fac.sel{background:var(--marker);border-style:solid}
+.arrx .tk.trm.got{background:#dbe7ff}
+.arrx .tk.op{padding:0 .1em}
+.wline .arrx{font-size:inherit;padding:2.4rem .2rem .2rem}
+.tilerow{min-height:52px;border:2px dashed var(--ink);border-radius:10px;padding:6px 12px;margin:6px 0 10px;font-size:26px;font-family:"Patrick Hand",cursive;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tilerow .muted{font-size:18px;opacity:.6}
+.wline .arrscroll,.sbody .arrscroll{overflow:visible;margin:0}
+.wline .arrx,.sbody .arrx{font-size:1em;padding:2.2rem 0 0}
+.wline .arrx .tk,.sbody .arrx .tk{background:none!important;border:0;margin:0;padding:0 .06em}
+.wline .arrx .tk.op,.sbody .arrx .tk.op{padding:0 .22em}
+
+.eqline{font-family:Georgia,serif;font-size:28px;margin:8px 0 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}
+.eqline .tk.tap{cursor:pointer;border:2px dashed var(--ink);border-radius:8px;padding:0 6px;-webkit-tap-highlight-color:transparent}
+.eqline .tk.bad{background:#fecaca}
+.eqline .umf{margin-left:.8em}
+.strk{text-decoration:line-through;text-decoration-color:#dc2626;text-decoration-thickness:3px}
+.eqline .tk.strk{border:2px solid transparent;padding:0 6px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>1. und 2. Strahlensatz gemischt</h1>
+    <p>Abwechselnd 1. und 2. Strahlensatz: Erkenne zuerst, welcher Strahlensatz passt und warum. Dann stellst du die Gleichung auf und löst sie Schritt für Schritt – über Kreuz und mit Umformungsstrich, wie im Heft.</p>
+  </header>
+  <div class="controls">
+    <div>
+      <span class="ctl-label">Niveau</span>
+      <div class="seg" id="level">
+        <button data-v="standard" aria-pressed="true">Standard</button>
+        <button data-v="ahs" aria-pressed="false">Standard AHS</button>
+      </div>
+    </div>
+    <div>
+      <label class="ctl-label" for="name">Dein Name</label>
+      <div class="namerow"><input id="name" class="namein" autocomplete="off" placeholder="Vor- und Nachname"><button class="next" id="nameOk">Los geht's</button></div>
+    </div>
+  </div>
+  <div class="tasknav" id="tasknav"></div>
+  <p class="score" id="score"></p>
+  <div id="main">
+    <div class="grid">
+      <div class="sheet">
+        <div id="taskText"></div>
+        <div id="fig"></div>
+        <p class="tapnote" id="tapnote" hidden></p>
+        <p class="way-title" id="wayTitle">✏️ Rechenweg – schreib ihn ins Heft</p>
+        <div class="way" id="way"></div>
+      </div>
+      <div>
+        <div class="steps" id="steps"></div>
+        <button class="skip" id="skipBtn" hidden>⏭ Aufgabe überspringen</button>
+        <div class="done" id="done" hidden><p id="doneText"></p><button class="next" id="nextBtn">Nächste Aufgabe →</button></div>
+      </div>
+    </div>
+  </div>
+  <section class="merke" id="merke" hidden>
+    <h2>📒 Merkhilfe</h2>
+    <div class="heft"><h3>Der 1. Strahlensatz</h3>
+<p>Vom Scheitelpunkt <b>S</b> gehen zwei Strahlen aus. Sie werden von zwei parallelen Strecken <b>g</b> und <b>h</b> geschnitten. Es entstehen zwei ähnliche Dreiecke: SAB ~ SA′B′.</p>
+<svg viewBox="0 0 440 260" xmlns="http://www.w3.org/2000/svg" style="max-width:400px"><line x1="44.0" y1="161.5" x2="335.6" y2="212.9" class="ray" /><line x1="44.0" y1="161.5" x2="396.0" y2="47.1" class="ray" /><line x1="193.7" y1="199.0" x2="235.6" y2="83.8" class="par" /><text x="239.7" y="72.6" text-anchor="middle" dominant-baseline="central" class="lbl r">g</text><line x1="293.4" y1="224.0" x2="363.4" y2="32.1" class="par" /><text x="367.5" y="20.8" text-anchor="middle" dominant-baseline="central" class="lbl r">h</text><line x1="41.6" y1="175.3" x2="195.0" y2="202.3" class="dimL " /><line x1="42.4" y1="170.3" x2="40.7" y2="180.2" class="dimL " /><line x1="195.9" y1="197.4" x2="194.2" y2="207.3" class="dimL " /><text x="115.7" y="203.6" text-anchor="middle" dominant-baseline="central" class="dimT ">a</text><line x1="195.0" y1="202.3" x2="297.4" y2="220.4" class="dimL " /><line x1="195.9" y1="197.4" x2="194.2" y2="207.3" class="dimL " /><line x1="298.2" y1="215.4" x2="296.5" y2="225.3" class="dimL " /><text x="243.6" y="226.1" text-anchor="middle" dominant-baseline="central" class="dimT ">b</text><line x1="39.7" y1="148.2" x2="224.9" y2="88.0" class="dimL " /><line x1="41.2" y1="152.9" x2="38.1" y2="143.4" class="dimL " /><line x1="226.5" y1="92.7" x2="223.4" y2="83.2" class="dimL " /><text x="127.7" y="103.8" text-anchor="middle" dominant-baseline="central" class="dimT ">c</text><line x1="224.9" y1="88.0" x2="348.4" y2="47.8" class="dimL " /><line x1="226.5" y1="92.7" x2="223.4" y2="83.2" class="dimL " /><line x1="350.0" y1="52.6" x2="346.9" y2="43.1" class="dimL " /><text x="282.1" y="53.6" text-anchor="middle" dominant-baseline="central" class="dimT ">d</text><circle cx="44.0" cy="161.5" r="4" class="ptd"/><text x="24.0" y="162.9" text-anchor="middle" dominant-baseline="central" class="ptn">S</text><circle cx="197.5" cy="188.5" r="4" class="ptd"/><text x="215.5" y="172.4" text-anchor="middle" dominant-baseline="central" class="ptn">A</text><circle cx="299.8" cy="206.6" r="4" class="ptd"/><text x="317.9" y="190.5" text-anchor="middle" dominant-baseline="central" class="ptn">A′</text><circle cx="229.3" cy="101.3" r="4" class="ptd"/><text x="249.4" y="114.7" text-anchor="middle" dominant-baseline="central" class="ptn">B</text><circle cx="352.8" cy="61.2" r="4" class="ptd"/><text x="372.9" y="74.6" text-anchor="middle" dominant-baseline="central" class="ptn">B′</text></svg>
+<div class="box">Die Strecken auf einem Strahl stehen zueinander im selben Verhältnis wie die Strecken auf dem zweiten Strahl:<br>
+<b><span class="fr"><span><i>a</i></span><i class="bar"></i><span><i>(a + b)</i></span></span> = <span class="fr"><span><i>c</i></span><i class="bar"></i><span><i>(c + d)</i></span></span></b> &nbsp; bzw. &nbsp; <span class="fr"><span><span class="sg">SA</span></span><i class="bar"></i><span><span class="sg">SA′</span></span></span> = <span class="fr"><span><span class="sg">SB</span></span><i class="bar"></i><span><span class="sg">SB′</span></span></span><br>
+<b><span class="fr"><span><i>a</i></span><i class="bar"></i><span><i>b</i></span></span> = <span class="fr"><span><i>c</i></span><i class="bar"></i><span><i>d</i></span></span></b> &nbsp; bzw. &nbsp; <span class="fr"><span><span class="sg">SA</span></span><i class="bar"></i><span><span class="sg">AA′</span></span></span> = <span class="fr"><span><span class="sg">SB</span></span><i class="bar"></i><span><span class="sg">BB′</span></span></span></div>
+<h3>Beispiel</h3>
+<p>Gegeben: <i>a</i> = 5 cm, <i>b</i> = 2 cm, <i>c</i> = 2,5 cm. Gesucht: <i>d</i></p>
+<p class="calc"><span class="fr"><span>5</span><i class="bar"></i><span>2</span></span> = <span class="fr"><span>2,5</span><i class="bar"></i><span><i>d</i></span></span><br>durch kreuzweises Multiplizieren:<br>5 · <i>d</i> = 2 · 2,5<br>5 · <i>d</i> = 5 &nbsp;| : 5<br><u><i>d</i> = 1 cm</u></p>
+<p><b>So gehst du vor:</b> 1. gesuchte Strecke markieren · 2. allgemeine Formel hinschreiben · 3. Strecken suchen, die du brauchst · 4. Verhältnisgleichung aufstellen · 5. Zahlen einsetzen · 6. kreuzweise multiplizieren · 7. ausrechnen · 8. durch die Zahl vor der Unbekannten dividieren</p><h3>Der 2. Strahlensatz</h3>
+<p>Gleiche Figur: Vom Scheitelpunkt S gehen zwei Strahlen aus, die Parallelen g und h schneiden sie.</p>
+<svg viewBox="0 0 440 260" xmlns="http://www.w3.org/2000/svg" style="max-width:400px"><line x1="44.0" y1="161.5" x2="335.6" y2="212.9" class="ray" /><line x1="44.0" y1="161.5" x2="396.0" y2="47.1" class="ray" /><line x1="193.7" y1="199.0" x2="235.6" y2="83.8" class="par" /><line x1="293.4" y1="224.0" x2="363.4" y2="32.1" class="par" /><text x="241.6" y="155.2" text-anchor="middle" dominant-baseline="central" class="dimT parT ">g</text><text x="354.5" y="144.1" text-anchor="middle" dominant-baseline="central" class="dimT parT ">h</text><line x1="41.6" y1="175.3" x2="195.0" y2="202.3" class="dimL " /><line x1="42.4" y1="170.3" x2="40.7" y2="180.2" class="dimL " /><line x1="195.9" y1="197.4" x2="194.2" y2="207.3" class="dimL " /><text x="115.7" y="203.6" text-anchor="middle" dominant-baseline="central" class="dimT ">a</text><line x1="195.0" y1="202.3" x2="297.4" y2="220.4" class="dimL " /><line x1="195.9" y1="197.4" x2="194.2" y2="207.3" class="dimL " /><line x1="298.2" y1="215.4" x2="296.5" y2="225.3" class="dimL " /><text x="243.6" y="226.1" text-anchor="middle" dominant-baseline="central" class="dimT ">b</text><circle cx="44.0" cy="161.5" r="4" class="ptd"/><text x="24.0" y="162.9" text-anchor="middle" dominant-baseline="central" class="ptn">S</text><circle cx="197.5" cy="188.5" r="4" class="ptd"/><text x="215.5" y="172.4" text-anchor="middle" dominant-baseline="central" class="ptn">A</text><circle cx="299.8" cy="206.6" r="4" class="ptd"/><text x="317.9" y="190.5" text-anchor="middle" dominant-baseline="central" class="ptn">A′</text><circle cx="229.3" cy="101.3" r="4" class="ptd"/><text x="249.4" y="114.7" text-anchor="middle" dominant-baseline="central" class="ptn">B</text><circle cx="352.8" cy="61.2" r="4" class="ptd"/><text x="372.9" y="74.6" text-anchor="middle" dominant-baseline="central" class="ptn">B′</text></svg>
+<div class="box">Die Strecken auf einem Strahl stehen im selben Verhältnis wie die Parallelen:<br>
+<b><span class="fr"><span><i>a</i></span><i class="bar"></i><span><i>(a + b)</i></span></span> = <span class="fr"><span><i>g</i></span><i class="bar"></i><span><i>h</i></span></span></b> &nbsp; bzw. &nbsp; <span class="fr"><span><span class="sg">SA</span></span><i class="bar"></i><span><span class="sg">SA′</span></span></span> = <span class="fr"><span><span class="sg">AB</span></span><i class="bar"></i><span><span class="sg">A′B′</span></span></span></div>
+<div class="box">⚠️ Achtung: Beim 2. Strahlensatz die Strahlenabschnitte immer <b>ab S</b> messen! <span class="fr"><span><i>a</i></span><i class="bar"></i><span><i>b</i></span></span> = <span class="fr"><span><i>g</i></span><i class="bar"></i><span><i>h</i></span></span> ist <b>falsch</b>.</div>
+<h3>Beispiel</h3>
+<p>Gegeben: <i>a</i> = 5 cm, <i>b</i> = 2 cm, <i>h</i> = 6,6 cm. Gesucht: <i>g</i></p>
+<p class="calc"><span class="fr"><span>5</span><i class="bar"></i><span>(5 + 2)</span></span> = <span class="fr"><span><i>g</i></span><i class="bar"></i><span>6,6</span></span><br>durch kreuzweises Multiplizieren:<br>5 · 6,6 = 7 · <i>g</i><br>33 = 7 · <i>g</i> &nbsp;| : 7<br><u><i>g</i> = 33 : 7 ≈ 4,71 cm</u></p></div>
+  </section>
+  <section class="summary" id="summary" hidden></section>
+</div>
+<script>
+const SCENES={"baum": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"150\" width=\"400\" height=\"20\" fill=\"#8bc34a\"/><circle cx=\"360\" cy=\"34\" r=\"16\" fill=\"#fbc02d\"/><line x1=\"360\" y1=\"34\" x2=\"386\" y2=\"34\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"334\" y2=\"34\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"360\" y2=\"60\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"360\" y2=\"8\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"378.2\" y2=\"52.2\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"341.8\" y2=\"52.2\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"378.2\" y2=\"15.8\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"34\" x2=\"341.8\" y2=\"15.8\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><rect x=\"294\" y=\"96.0\" width=\"12\" height=\"54.0\" fill=\"#8d6e63\"/><ellipse cx=\"300\" cy=\"68.39999999999999\" rx=\"33.6\" ry=\"39.6\" fill=\"#43a047\"/><line x1=\"60\" y1=\"151\" x2=\"300\" y2=\"151\" stroke=\"#555\" stroke-width=\"7\" stroke-opacity=\".35\" stroke-linecap=\"round\"/><line x1=\"120\" y1=\"150\" x2=\"120\" y2=\"122\" stroke=\"#8d6e63\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"60\" y1=\"150\" x2=\"340\" y2=\"40\" stroke=\"#fbc02d\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/><text x=\"120\" y=\"115\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Stab</text><text x=\"60\" y=\"166\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Schattenende</text></svg>", "fluss": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"60\" fill=\"#8bc34a\"/><rect x=\"0\" y=\"60\" width=\"400\" height=\"55\" fill=\"#64b5f6\"/><rect x=\"0\" y=\"115\" width=\"400\" height=\"55\" fill=\"#8bc34a\"/><rect x=\"244\" y=\"29.5\" width=\"12\" height=\"22.5\" fill=\"#8d6e63\"/><ellipse cx=\"250\" cy=\"18.0\" rx=\"14.000000000000002\" ry=\"16.5\" fill=\"#43a047\"/><rect x=\"67\" y=\"146\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><rect x=\"177\" y=\"114\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><rect x=\"127\" y=\"146\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><rect x=\"267\" y=\"146\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><circle cx=\"320\" cy=\"132.08\" r=\"4.08\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"1.5\"/><line x1=\"320\" y1=\"136.16\" x2=\"320\" y2=\"148.4\" stroke=\"#5c6bc0\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"148.4\" x2=\"314\" y2=\"162\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"148.4\" x2=\"326\" y2=\"162\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"136.5\" x2=\"311\" y2=\"145.0\" stroke=\"#5c6bc0\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"136.5\" x2=\"329\" y2=\"145.0\" stroke=\"#5c6bc0\" stroke-width=\"3\" stroke-linecap=\"round\"/><text x=\"200\" y=\"90\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"#0d47a1\" text-anchor=\"middle\">≈ ≈ Fluss ≈ ≈</text><text x=\"250\" y=\"15\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Baum</text><text x=\"120\" y=\"150\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Pflöcke</text></svg>", "rampe": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"150\" width=\"400\" height=\"20\" fill=\"#8bc34a\"/><rect x=\"300\" y=\"60\" width=\"90\" height=\"90\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"2\"/><rect x=\"335\" y=\"90\" width=\"26\" height=\"60\" fill=\"#8d6e63\"/><polygon points=\"30,150 300,96 300,104 30,152\" fill=\"#90a4ae\" stroke=\"#37474f\" stroke-width=\"2\"/><line x1=\"90\" y1=\"150\" x2=\"90\" y2=\"138.0\" stroke=\"#37474f\" stroke-width=\"5\"/><line x1=\"180\" y1=\"150\" x2=\"180\" y2=\"120.0\" stroke=\"#37474f\" stroke-width=\"5\"/><line x1=\"290\" y1=\"150\" x2=\"290\" y2=\"98.0\" stroke=\"#37474f\" stroke-width=\"5\"/><text x=\"52\" y=\"166\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Rampenanfang</text><text x=\"345\" y=\"52\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Eingang</text><text x=\"200\" y=\"40\" font-size=\"30\" text-anchor=\"middle\">♿</text></svg>", "loch": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"130\" width=\"400\" height=\"40\" fill=\"#bcaaa4\"/><rect x=\"60\" y=\"88\" width=\"16\" height=\"42\" fill=\"#fff8e1\" stroke=\"#37474f\" stroke-width=\"1.5\"/><path d=\"M68 70 Q60 80 68 88 Q76 80 68 70\" fill=\"#ff9800\"/><rect x=\"210\" y=\"60\" width=\"150\" height=\"70\" fill=\"#455a64\" stroke=\"#37474f\" stroke-width=\"2\"/><circle cx=\"210\" cy=\"95\" r=\"3\" fill=\"#fff\"/><line x1=\"68\" y1=\"72\" x2=\"355\" y2=\"118\" stroke=\"#ffb300\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><line x1=\"68\" y1=\"130\" x2=\"355\" y2=\"70\" stroke=\"#ffb300\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><rect x=\"352\" y=\"80\" width=\"6\" height=\"30\" fill=\"#ffe082\"/><text x=\"68\" y=\"150\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Kerze</text><text x=\"210\" y=\"52\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Loch</text><text x=\"330\" y=\"150\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Rückwand</text></svg>", "fahne": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"150\" width=\"400\" height=\"20\" fill=\"#8bc34a\"/><circle cx=\"40\" cy=\"34\" r=\"16\" fill=\"#fbc02d\"/><line x1=\"40\" y1=\"34\" x2=\"66\" y2=\"34\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"14\" y2=\"34\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"40\" y2=\"60\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"40\" y2=\"8\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"58.2\" y2=\"52.2\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"21.8\" y2=\"52.2\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"58.2\" y2=\"15.8\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"40\" y1=\"34\" x2=\"21.8\" y2=\"15.8\" stroke=\"#fbc02d\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"250\" y1=\"150\" x2=\"250\" y2=\"30\" stroke=\"#37474f\" stroke-width=\"5\"/><polygon points=\"253,32 300,44 253,56\" fill=\"#e53935\"/><line x1=\"250\" y1=\"151\" x2=\"370\" y2=\"151\" stroke=\"#555\" stroke-width=\"7\" stroke-opacity=\".35\" stroke-linecap=\"round\"/><circle cx=\"110\" cy=\"111.28\" r=\"5.279999999999999\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"116.56\" x2=\"110\" y2=\"132.4\" stroke=\"#5c6bc0\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"132.4\" x2=\"104\" y2=\"150\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"132.4\" x2=\"116\" y2=\"150\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"117.0\" x2=\"101\" y2=\"128.0\" stroke=\"#5c6bc0\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"117.0\" x2=\"119\" y2=\"128.0\" stroke=\"#5c6bc0\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"151\" x2=\"150\" y2=\"151\" stroke=\"#555\" stroke-width=\"7\" stroke-opacity=\".35\" stroke-linecap=\"round\"/></svg>", "daumen": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"150\" width=\"400\" height=\"20\" fill=\"#8bc34a\"/><rect x=\"300\" y=\"50\" width=\"80\" height=\"100\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"2\"/><polygon points=\"295,50 340,20 385,50\" fill=\"#d84315\"/><circle cx=\"50\" cy=\"95\" r=\"20\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"1.5\"/><circle cx=\"45\" cy=\"90\" r=\"2.5\" fill=\"#37474f\"/><circle cx=\"57\" cy=\"90\" r=\"2.5\" fill=\"#37474f\"/><line x1=\"66\" y1=\"105\" x2=\"130\" y2=\"95\" stroke=\"#ffcc80\" stroke-width=\"8\" stroke-linecap=\"round\"/><line x1=\"130\" y1=\"95\" x2=\"130\" y2=\"82\" stroke=\"#ffcc80\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"45\" y1=\"90\" x2=\"320\" y2=\"70\" stroke=\"#37474f\" stroke-width=\"1.3\" stroke-dasharray=\"4 4\"/><line x1=\"57\" y1=\"90\" x2=\"300\" y2=\"110\" stroke=\"#37474f\" stroke-width=\"1.3\" stroke-dasharray=\"4 4\"/><text x=\"130\" y=\"74\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Daumen</text><text x=\"340\" y=\"166\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Haus</text></svg>", "laterne": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"150\" width=\"400\" height=\"20\" fill=\"#8bc34a\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"150\" fill=\"#283593\" opacity=\".25\"/><line x1=\"290\" y1=\"150\" x2=\"290\" y2=\"35\" stroke=\"#37474f\" stroke-width=\"6\"/><line x1=\"290\" y1=\"35\" x2=\"265\" y2=\"35\" stroke=\"#37474f\" stroke-width=\"5\"/><circle cx=\"262\" cy=\"40\" r=\"8\" fill=\"#ffee58\"/><circle cx=\"190\" cy=\"111.28\" r=\"5.279999999999999\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"1.5\"/><line x1=\"190\" y1=\"116.56\" x2=\"190\" y2=\"132.4\" stroke=\"#ab47bc\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"190\" y1=\"132.4\" x2=\"184\" y2=\"150\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"190\" y1=\"132.4\" x2=\"196\" y2=\"150\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"190\" y1=\"117.0\" x2=\"181\" y2=\"128.0\" stroke=\"#ab47bc\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"190\" y1=\"117.0\" x2=\"199\" y2=\"128.0\" stroke=\"#ab47bc\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"151\" x2=\"190\" y2=\"151\" stroke=\"#555\" stroke-width=\"7\" stroke-opacity=\".35\" stroke-linecap=\"round\"/><line x1=\"262\" y1=\"40\" x2=\"110\" y2=\"150\" stroke=\"#fdd835\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/><text x=\"110\" y=\"166\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Schattenende</text><text x=\"290\" y=\"166\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Laterne</text></svg>", "dach": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"80\" y=\"100\" width=\"240\" height=\"60\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"2\"/><polygon points=\"70,100 200,20 330,100\" fill=\"#ffab91\" stroke=\"#d84315\" stroke-width=\"4\"/><line x1=\"135\" y1=\"60\" x2=\"265\" y2=\"60\" stroke=\"#6d4c41\" stroke-width=\"6\"/><text x=\"200\" y=\"52\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#6d4c41\" text-anchor=\"middle\">Querbalken</text><text x=\"110\" y=\"72\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#d84315\" text-anchor=\"middle\">Sparren</text></svg>", "foerster": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"150\" width=\"400\" height=\"20\" fill=\"#8bc34a\"/><rect x=\"324\" y=\"93.75\" width=\"12\" height=\"56.25\" fill=\"#8d6e63\"/><ellipse cx=\"330\" cy=\"65.0\" rx=\"35.0\" ry=\"41.25\" fill=\"#43a047\"/><circle cx=\"70\" cy=\"109.52\" r=\"5.52\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"1.5\"/><line x1=\"70\" y1=\"115.03999999999999\" x2=\"70\" y2=\"131.6\" stroke=\"#2e7d32\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"70\" y1=\"131.6\" x2=\"64\" y2=\"150\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"70\" y1=\"131.6\" x2=\"76\" y2=\"150\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"70\" y1=\"115.5\" x2=\"61\" y2=\"127.0\" stroke=\"#2e7d32\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"70\" y1=\"115.5\" x2=\"79\" y2=\"127.0\" stroke=\"#2e7d32\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"100\" y1=\"96\" x2=\"100\" y2=\"122\" stroke=\"#fdd835\" stroke-width=\"5\"/><line x1=\"72\" y1=\"110\" x2=\"330\" y2=\"30\" stroke=\"#37474f\" stroke-width=\"1.3\" stroke-dasharray=\"4 4\"/><line x1=\"72\" y1=\"110\" x2=\"330\" y2=\"110\" stroke=\"#37474f\" stroke-width=\"1.3\" stroke-dasharray=\"4 4\"/><text x=\"100\" y=\"90\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Lineal</text></svg>", "fluss2": "<svg class=\"scene\" viewBox=\"0 0 400 170\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bild zur Aufgabe\"><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"12\" fill=\"#e8f4fd\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"60\" fill=\"#8bc34a\"/><rect x=\"0\" y=\"60\" width=\"400\" height=\"55\" fill=\"#64b5f6\"/><rect x=\"0\" y=\"115\" width=\"400\" height=\"55\" fill=\"#8bc34a\"/><rect x=\"244\" y=\"29.5\" width=\"12\" height=\"22.5\" fill=\"#8d6e63\"/><ellipse cx=\"250\" cy=\"18.0\" rx=\"14.000000000000002\" ry=\"16.5\" fill=\"#43a047\"/><rect x=\"67\" y=\"146\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><rect x=\"177\" y=\"114\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><rect x=\"127\" y=\"146\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><rect x=\"267\" y=\"146\" width=\"6\" height=\"16\" fill=\"#8d6e63\"/><circle cx=\"320\" cy=\"132.08\" r=\"4.08\" fill=\"#ffcc80\" stroke=\"#37474f\" stroke-width=\"1.5\"/><line x1=\"320\" y1=\"136.16\" x2=\"320\" y2=\"148.4\" stroke=\"#5c6bc0\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"148.4\" x2=\"314\" y2=\"162\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"148.4\" x2=\"326\" y2=\"162\" stroke=\"#37474f\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"136.5\" x2=\"311\" y2=\"145.0\" stroke=\"#5c6bc0\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"320\" y1=\"136.5\" x2=\"329\" y2=\"145.0\" stroke=\"#5c6bc0\" stroke-width=\"3\" stroke-linecap=\"round\"/><text x=\"200\" y=\"90\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"#0d47a1\" text-anchor=\"middle\">≈ ≈ Fluss ≈ ≈</text><text x=\"250\" y=\"15\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Baum</text><text x=\"120\" y=\"150\" font-family=\"Atkinson Hyperlegible,Arial,sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#37474f\" text-anchor=\"middle\">Pflöcke</text></svg>"};
+/* ---------- Zeichenhilfen ---------- */
+const V={add:(a,b)=>[a[0]+b[0],a[1]+b[1]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1]],mul:(a,k)=>[a[0]*k,a[1]*k],
+  len:a=>Math.hypot(a[0],a[1]),norm:a=>{const l=Math.hypot(a[0],a[1])||1;return[a[0]/l,a[1]/l];},perp:a=>[-a[1],a[0]],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1],mid:(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],
+  dir:deg=>[Math.cos(deg*Math.PI/180),-Math.sin(deg*Math.PI/180)],
+  rot:(a,deg)=>{const r=-deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return[a[0]*c-a[1]*s,a[0]*s+a[1]*c];},
+  lerp:(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]};
+const P2=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
+const G={
+  svg:(inner,w=520,h=340,label='Zeichnung')=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inner}</svg>`,
+  line:(p,q,cls='ray',extra='')=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" class="${cls}" ${extra}/>`,
+  text:(p,s,cls='lbl',anchor='middle')=>`<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" text-anchor="${anchor}" dominant-baseline="central" class="${cls}">${s}</text>`,
+  dot:(p,r=4,cls='ptd')=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" class="${cls}"/>`,
+  poly:(pts,cls)=>`<polygon points="${pts.map(P2).join(' ')}" class="${cls}"/>`,
+  hitPt:(p,id,r=19)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" class="hitp" data-hit="${id}"/>`,
+  hitLine:(p,q,id)=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" class="hitl" data-hit="${id}"/>`,
+  /* Maßlinie neben der Strecke pq, um off Pixel in Richtung n verschoben */
+  dim(p,q,n,off,txt,cls=''){
+    const a=V.add(p,V.mul(n,off)),b=V.add(q,V.mul(n,off)),t1=V.mul(n,5);
+    const tp=V.add(V.mid(a,b),V.mul(n,15));
+    return G.line(a,b,'dimL '+cls)+G.line(V.sub(a,t1),V.add(a,t1),'dimL '+cls)+G.line(V.sub(b,t1),V.add(b,t1),'dimL '+cls)+G.text(tp,txt,'dimT '+cls);
+  },
+  /* Winkelbogen bei C zwischen CA und CB */
+  arc(C,A,B,r=26,cls='arc',label='',lcls='lbl r'){
+    const u1=V.norm(V.sub(A,C)),u2=V.norm(V.sub(B,C)),p1=V.add(C,V.mul(u1,r)),p2=V.add(C,V.mul(u2,r));
+    const cr=u1[0]*u2[1]-u1[1]*u2[0],sw=cr>0?1:0,bis=V.norm(V.add(u1,u2));
+    const path=`<path d="M${P2(C)} L${P2(p1)} A${r} ${r} 0 0 ${sw} ${P2(p2)} Z" class="arcf"/><path d="M${P2(p1)} A${r} ${r} 0 0 ${sw} ${P2(p2)}" class="${cls}"/>`;
+    return path+(label?G.text(V.add(C,V.mul(bis,r+10+label.length*4.2)),label,lcls):'');
+  },
+  /* Punkte in den Rahmen einpassen */
+  fit(pts,W=520,H=340,pad=44){
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const s=Math.min((W-2*pad)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1)),ox=(W-(x1-x0)*s)/2-x0*s,oy=(H-(y1-y0)*s)/2-y0*s;
+    const m=p=>[p[0]*s+ox,p[1]*s+oy];m.s=s;return m;
+  }
+};
+
+/* ================= Strahlensätze: Modell, Figur, Rechenschritte ================= */
+/* o = {ts:[…] Lage der Punkte auf Strahl 1 (mit Vorzeichen: negativ = hinter Z, X-Figur),
+        lam: Verhältnis Strahl 2 : Strahl 1, mu: Verhältnis Parallele : Abstand von Z,
+        n1:['A','C'], n2:['B','D'], unit:'cm',
+        draw:{a1:Winkel Strahl 1, w:Winkel der Parallelen, mu:Öffnung, ts:Zeichen-Lagen},
+        letters:{segId:'s'} (Textaufgaben), given:[segIds] }                                  */
+function SModel(o){
+  const C=o.c||'Z',M={o,c:C,unit:o.unit||'cm',pts:{[C]:{ray:0,t:0}},segs:[],byId:{}};
+  o.n1.forEach((n,i)=>M.pts[n]={ray:1,t:o.ts[i],i});
+  o.n2.forEach((n,i)=>M.pts[n]={ray:2,t:o.ts[i],i});
+  const add=(a,b,kind)=>{const s={id:a+b,p:[a,b],kind,name:a+b};M.segs.push(s);M.byId[s.id]=s;};
+  const r1=[C,...o.n1],r2=[C,...o.n2];
+  for(let i=0;i<r1.length;i++)for(let j=i+1;j<r1.length;j++)add(r1[i],r1[j],'r1');
+  for(let i=0;i<r2.length;i++)for(let j=i+1;j<r2.length;j++)add(r2[i],r2[j],'r2');
+  o.n1.forEach((n,i)=>add(n,o.n2[i],'par'));
+  M.lenP=(id,pr)=>{const s=M.byId[id],T=n=>n===C?0:pr.ts[M.pts[n].i];
+    if(s.kind==='r1')return Math.abs(T(s.p[0])-T(s.p[1]));
+    if(s.kind==='r2')return pr.lam*Math.abs(T(s.p[0])-T(s.p[1]));
+    return pr.mu*Math.abs(T(s.p[0]));};
+  M.val=id=>M.lenP(id,o);
+  M.rand=()=>{const ts=o.ts.map(()=>0);[1,-1].forEach(sgn=>{const idx=o.ts.map((t,i)=>i).filter(i=>Math.sign(o.ts[i])===sgn).sort((a,b)=>Math.abs(o.ts[a])-Math.abs(o.ts[b]));
+      let c=0;idx.forEach(i=>{c+=0.5+Math.random()*3;ts[i]=sgn*c;});});return {ts,lam:0.4+Math.random()*2.2,mu:0.3+Math.random()*2.4};};
+  M.validProp=ids=>{for(let k=0;k<5;k++){const pr=k?M.rand():o,L=ids.map(id=>M.lenP(id,pr));if(Math.abs(L[0]*L[3]-L[1]*L[2])>1e-6*Math.max(1,L[0]*L[3]))return false;}return true;};
+  M.disp=id=>(o.letters&&o.letters[id])?`<i>${o.letters[id]}</i>`:sg(M.byId[id].name);
+  M.plain=id=>(o.letters&&o.letters[id])?o.letters[id]:M.byId[id].name;
+  /* Strecke aus zwei bekannten Strecken auf demselben Strahl ableiten */
+  M.derive=(id,known)=>{const s=M.byId[id];if(s.kind==='par')return null;const ray=s.kind==='r1'?[C,...o.n1]:[C,...o.n2];
+    const T=n=>n===C?0:o.ts[M.pts[n].i],key=(x,y)=>M.byId[x+y]?x+y:y+x;
+    for(const W of ray){if(W===s.p[0]||W===s.p[1])continue;const a=key(s.p[0],W),b=key(W,s.p[1]);
+      if(known.has(a)&&known.has(b)){const tw=T(W),t0=T(s.p[0]),t1=T(s.p[1]),between=(tw-t0)*(tw-t1)<0;
+        const va=M.val(a),vb=M.val(b);if(between)return {a,b,op:'+',val:va+vb};return va>=vb?{a,b,op:'−',val:va-vb}:{a:b,b:a,op:'−',val:vb-va};}}
+    return null;};
+  return M;
+}
+
+/* ---------- Figur ---------- */
+function sFig(t){
+  const M=t.M,o=M.o,d=o.draw||{},u=V.dir(d.a1!=null?d.a1:-10);
+  const lam=d.lam!=null?d.lam:o.lam,mu=d.mu!=null?d.mu:o.mu;let cphi=(1+lam*lam-mu*mu)/(2*lam);
+  if(!(Math.abs(cphi)<0.995))cphi=Math.cos((d.phi||30)*Math.PI/180);
+  const phi=Math.acos(cphi)*180/Math.PI,ts=d.ts||o.ts,r2=V.mul(V.rot(u,d.flip?-phi:phi),lam);
+  const C=M.c,raw={[C]:[0,0]};o.n1.forEach((n,i)=>raw[n]=V.mul(u,ts[i]));o.n2.forEach((n,i)=>raw[n]=V.mul(r2,ts[i]));
+  const tmax=Math.max(...ts),tmin=Math.min(0,...ts),ext=(tmax-tmin)*0.14;
+  const e1=[V.mul(u,tmin<0?tmin-ext:0),V.mul(u,tmax+ext)],e2=[V.mul(r2,tmin<0?tmin-ext:0),V.mul(r2,tmax+ext)];
+  const W=d.W||520,H=d.H||350,m=G.fit([...Object.values(raw),...e1,...e2],W,H,d.pad||80),pt={};for(const k in raw)pt[k]=m(raw[k]);
+  let s='';
+  if(d.ground)s+=G.line(m(V.mul(u,tmin<0?tmin-ext:-ext*0.5)),m(V.mul(u,tmax+ext*1.3)),'beam');
+  s+=G.line(m(e1[0]),m(e1[1]),'ray')+G.line(m(e2[0]),m(e2[1]),'ray');
+  const PN=['g','h','k'];
+  o.n1.forEach((n,i)=>{const P=pt[n],Q=pt[o.n2[i]],dq=V.sub(Q,P);s+=G.line(V.sub(P,V.mul(dq,0.12)),V.add(Q,V.mul(dq,0.2)),'par');
+    if(!d.noGH)s+=G.text(V.add(V.add(Q,V.mul(dq,0.2)),V.mul(V.norm(dq),12)),PN[i],'lbl r');});
+  /* Beschriftungen */
+  const lab=[];
+  (o.given||[]).forEach(id=>lab.push({id,txt:o.letters&&o.letters[id]?o.letters[id]:f(M.val(id))+' '+M.unit,cls:''}));
+  (t.flags.calc||[]).forEach(id=>{if(!lab.some(l=>l.id===id))lab.push({id,txt:(o.letters&&o.letters[id]?o.letters[id]+' = ':'')+f(M.val(id))+' '+M.unit,cls:'calc'});});
+  if(t.flags.unk&&!lab.some(l=>l.id===t.flags.unk))lab.push({id:t.flags.unk,txt:o.letters&&o.letters[t.flags.unk]?o.letters[t.flags.unk]:'x',cls:'unk'});
+  (t.flags.show||[]).forEach(id=>{if(!lab.some(l=>l.id===id))lab.push({id,txt:o.letters[id],cls:''});});
+  const U=V.norm(V.sub(pt[o.n1[0]],pt[C])),R2=V.norm(V.sub(pt[o.n2[0]],pt[C]));
+  const T=n=>n===C?0:o.ts[M.pts[n].i];
+  lab.forEach(l=>{const sgm=M.byId[l.id];l.lo=Math.min(T(sgm.p[0]),T(sgm.p[1]));l.hi=Math.max(T(sgm.p[0]),T(sgm.p[1]));});
+  lab.forEach(l=>{const sgm=M.byId[l.id],P=pt[sgm.p[0]],Q=pt[sgm.p[1]];
+    if(sgm.kind==='par'){const md=V.mid(P,Q),dirp=V.norm(V.sub(Q,P));let n=V.perp(dirp);const away=V.mul(U,Math.sign(T(sgm.p[0]))||1);if(V.dot(n,away)<0)n=V.mul(n,-1);
+      l.pos=V.add(md,V.mul(n,30));l.d1=P;l.d2=Q;s+=G.text(l.pos,l.txt,'dimT parT '+l.cls);return;}
+    const base=sgm.kind==='r1'?U:R2,other=sgm.kind==='r1'?R2:U;let n=V.perp(base);
+    const side=(l.lo+l.hi)/2>=0?1:-1;if(V.dot(n,V.mul(other,side))>0)n=V.mul(n,-1);
+    const lvl=1+lab.filter(k=>k!==l&&M.byId[k.id].kind===sgm.kind&&k.lo>=l.lo-1e-9&&k.hi<=l.hi+1e-9&&(k.hi-k.lo)<(l.hi-l.lo)-1e-9).length;
+    const off=14+(lvl-1)*34;l.d1=V.add(P,V.mul(n,off));l.d2=V.add(Q,V.mul(n,off));l.pos=V.add(V.mid(l.d1,l.d2),V.mul(n,15));
+    s+=G.dim(P,Q,n,off,l.txt,l.cls);});
+  (t.flags&&t.flags.tsegs||[]).forEach(id=>{const sg2=M.byId[id];if(!sg2)return;const P=pt[sg2.p[0]],Q=pt[sg2.p[1]];
+    s=`<line x1="${P[0].toFixed(1)}" y1="${P[1].toFixed(1)}" x2="${Q[0].toFixed(1)}" y2="${Q[1].toFixed(1)}" style="stroke:var(--marker);stroke-width:11;stroke-linecap:round;opacity:.9"/>`+s;});
+  const selL=(t.sel||[]).filter(x=>x.startsWith('L:'));
+  /* Markieren: Zahl UND Maßlinie (bzw. Parallele) werden gelb hinterlegt */
+  const tw=l=>Math.max(30,String(l.txt).replace(/<[^>]+>/g,'').length*8+14);
+  lab.forEach(l=>{if(selL.includes('L:'+l.id))s=`<rect x="${(l.pos[0]-tw(l)/2).toFixed(1)}" y="${(l.pos[1]-14).toFixed(1)}" width="${tw(l)}" height="28" rx="8" style="fill:var(--marker);opacity:.85"/>`+
+    (l.d1?`<line x1="${l.d1[0].toFixed(1)}" y1="${l.d1[1].toFixed(1)}" x2="${l.d2[0].toFixed(1)}" y2="${l.d2[1].toFixed(1)}" style="stroke:var(--marker);stroke-width:12;stroke-linecap:round;opacity:.8"/>`:'')+s;});
+  /* Antippen: die Zahl (Rechteck in Textgröße – überlappt nicht mehr mit der Nachbarzahl) und beim Strecken-Antippen auch die ganze Maßlinie */
+  const cs=t.steps&&t.steps[t.stepIdx],inSet=cs&&cs.type==='tapset';
+  const labHits=lab.filter(l=>l.cls!=='unk').map(l=>(inSet&&l.d1?`<line x1="${l.d1[0].toFixed(1)}" y1="${l.d1[1].toFixed(1)}" x2="${l.d2[0].toFixed(1)}" y2="${l.d2[1].toFixed(1)}" class="hitp" data-hit="L:${l.id}" style="stroke:transparent;stroke-width:20;pointer-events:stroke"/>`:'')+
+    `<rect x="${(l.pos[0]-tw(l)/2-2).toFixed(1)}" y="${(l.pos[1]-15).toFixed(1)}" width="${tw(l)+4}" height="30" class="hitp" data-hit="L:${l.id}"/>`).join('');
+  /* Punkte */
+  const inward=n=>{const p=M.pts[n];const base=p.ray===1?U:R2,other=p.ray===1?R2:U;let v=V.perp(base);const sd=Math.sign(p.t)||1;if(V.dot(v,V.mul(other,sd))<0)v=V.mul(v,-1);return V.add(V.mul(v,19),V.mul(base,15*sd));};
+  for(const k in pt){const sel=t.sel&&t.sel.includes(k);
+    s+=sel?G.dot(pt[k],8,'pts'):G.dot(pt[k],4.5);
+    const off=k===C?V.mul(V.norm(V.add(U,R2)),o.ts.some(x=>x<0)?0:-20):inward(k);
+    s+=G.text(k===C&&o.ts.some(x=>x<0)?V.add(pt[k],V.mul(V.norm(V.sub(U,R2)),20)):V.add(pt[k],off),k,'ptn');}
+  for(const k in pt)s+=G.hitPt(pt[k],k);
+  s+=labHits;
+  if(d.extra)s+=d.extra(pt,m);
+  const ps=lab.filter(l=>l.pos).map(l=>l.pos);let x0=0,y0=0,x1=W,y1=H;ps.forEach(p=>{x0=Math.min(x0,p[0]-40);x1=Math.max(x1,p[0]+40);y0=Math.min(y0,p[1]-16);y1=Math.max(y1,p[1]+16);});
+  return `<svg viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${(x1-x0).toFixed(0)} ${(y1-y0).toFixed(0)}" role="img" aria-label="Strahlensatz-Figur">${s}</svg>`;
+}
+
+/* ---------- Rechenschritte für eine gesuchte Strecke ---------- */
+const SS_OPTS=['1. Strahlensatz<br><small>(nur Abschnitte auf den Strahlen)</small>','2. Strahlensatz<br><small>(Parallelen und Strahlenabschnitte ab Z)</small>'];
+function nebenSteps(t,S,dv,col){
+  const M=t.M,D=M.disp,u=M.unit;
+  /* Kärtchen: die beiden richtigen Strecken + ein paar andere aus der Zeichnung, dazu + und − */
+  const others=shuffle(M.segs.map(x=>x.id).filter(id=>id!==S&&id!==dv.a&&id!==dv.b&&M.byId[id].kind!=='par')).slice(0,3);
+  const tiles=shuffle([dv.a,dv.b,...others]).map(id=>({id,html:D(id)}));tiles.push({id:'+',html:'+'},{id:'−',html:'−'});
+  const opc=dv.op==='+'?'+':'−',sol=[dv.a,opc,dv.b];
+  return [
+    {type:'tiles',title:(col==='side'?'Nebenrechnung: ':'Berechne ')+D(S),prompt:col==='side'?`${D(S)} ist nicht gegeben. Wie rechnest du ${D(S)} aus? Tippe die Kärtchen an.`:`Wie berechnest du ${D(S)}? Tippe die Kärtchen an.`,
+     tiles,prefix:`<span>${D(S)} =</span>`,solution:sol,
+     check:seq=>{if(seq.length!==3||!['+','−'].includes(seq[1])||['+','−'].includes(seq[0])||['+','−'].includes(seq[2]))return 'Schreib zwei Strecken mit einem Rechenzeichen dazwischen.';
+       const ok=(seq[0]===dv.a&&seq[1]===opc&&seq[2]===dv.b)||(opc==='+'&&seq[1]==='+'&&seq[0]===dv.b&&seq[2]===dv.a);if(ok)return true;
+       if(new Set([seq[0],seq[2]]).size===2&&[seq[0],seq[2]].every(x=>x===dv.a||x===dv.b))return seq[1]!==opc?'Ist die Strecke länger oder kürzer als die anderen? Schau genau in die Zeichnung.':'Achte auf die Reihenfolge: zuerst die längere Strecke.';
+       return 'Welche zwei Strecken ergeben zusammen '+D(S)+'? Schau genau in die Zeichnung.';},
+     way:{col,html:`${D(S)} = ${D(dv.a)} ${dv.op} ${D(dv.b)}`}},
+    {type:'num',title:'Ausrechnen: '+D(S),prompt:'Setze die Längen ein und rechne aus.',rows:[[`${D(S)} =`,{ans:M.val(dv.a),w:80},dv.op,{ans:M.val(dv.b),w:80},'=',{ans:dv.val,w:86},u]],
+     validate:dv.op==='+'?(v=>{const A=M.val(dv.a),B=M.val(dv.b);return ((near(v[0],A)&&near(v[1],B))||(near(v[0],B)&&near(v[1],A)))&&near(v[2],dv.val)?true:'Das stimmt noch nicht.';}):null,
+     way:{col,html:`${D(S)} = ${f(M.val(dv.a))} ${dv.op} ${f(M.val(dv.b))} = ${f(dv.val)} ${u}`,final:true},
+     after:tt=>{tt.known.add(S);(tt.flags.calc=tt.flags.calc||[]).push(S);}}
+  ];
+}
+/* kleine Skizze mit a, b, c, d (Strahlen) und g, h (Parallelen) */
+const LEGEND=(()=>{const Z=[18,118],u=V.dir(-6),v=V.dir(20),A=V.add(Z,V.mul(u,110)),C=V.add(Z,V.mul(u,215)),B=V.add(Z,V.mul(v,105)),D=V.add(Z,V.mul(v,205));
+  let s=G.line(Z,V.add(Z,V.mul(u,245)),'ray')+G.line(Z,V.add(Z,V.mul(v,235)),'ray')+G.line(A,B,'par')+G.line(C,D,'par');
+  const it=t=>'<tspan font-style="italic">'+t+'</tspan>',lab=(p,q,t,o,c)=>G.text(V.add(V.mid(p,q),o),it(t),'lbl '+(c||'b'));
+  s+=lab(Z,A,'a',[0,16])+lab(A,C,'b',[0,16])+lab(Z,B,'c',[-4,-14])+lab(B,D,'d',[-4,-14])+lab(A,B,'g',[-11,0],'r')+lab(C,D,'h',[11,0],'r');
+  [[Z,'Z',[-8,4]],[A,'A',[6,16]],[C,'C',[6,16]],[B,'B',[-4,-13]],[D,'D',[-4,-13]]].forEach(([p,n,o])=>{s+=G.dot(p,3)+G.text(V.add(p,o),n,'ptn');});
+  return '<div style="max-width:300px;margin:6px 0">'+G.svg(s,270,172,'Skizze mit a, b, c, d, g, h')+'</div>';})();
+/* Skizze wie im Schulbuch: Scheitelpunkt S, A und A′ auf dem einen, B und B′ auf dem anderen Strahl */
+const LEGEND_B=(()=>{const Z=[18,118],u=V.dir(-6),v=V.dir(20),A=V.add(Z,V.mul(u,110)),C=V.add(Z,V.mul(u,215)),B=V.add(Z,V.mul(v,105)),D=V.add(Z,V.mul(v,205));
+  let s=G.line(Z,V.add(Z,V.mul(u,245)),'ray')+G.line(Z,V.add(Z,V.mul(v,235)),'ray')+G.line(A,B,'par')+G.line(C,D,'par');
+  const it=t=>'<tspan font-style="italic">'+t+'</tspan>',lab=(p,q,t,o,c)=>G.text(V.add(V.mid(p,q),o),it(t),'lbl '+(c||'b'));
+  s+=lab(Z,A,'a',[0,16])+lab(A,C,'b',[0,16])+lab(Z,B,'c',[-4,-14])+lab(B,D,'d',[-4,-14])+lab(A,B,'g',[-11,0],'r')+lab(C,D,'h',[11,0],'r');
+  [[Z,'S',[-8,4]],[A,'A',[6,16]],[C,'A′',[6,16]],[B,'B',[-4,-13]],[D,'B′',[-4,-13]]].forEach(([p,n,o])=>{s+=G.dot(p,3)+G.text(V.add(p,o),n,'ptn');});
+  return '<div style="max-width:300px;margin:6px 0">'+G.svg(s,270,172,'Skizze mit a, b, c, d, g, h')+'</div>';})();
+function ssBlock(t,target,cfg={}){
+  const M=t.M,D=M.disp,u=M.unit,tg=M.byId[target],steps=[];
+  const unkTxt=M.o.letters&&M.o.letters[target]?M.o.letters[target]:'x';
+  if(cfg.tap!==false)steps.push({type:'tap',title:'Gesuchte Strecke finden',
+    prompt:`Gesucht ist ${D(target)}. Tippe in der Zeichnung die <b>beiden Endpunkte</b> dieser Strecke an.`,targets:[...tg.p],
+    wrongMsg:id=>`Der Punkt ${id} ist kein Endpunkt von ${D(target)}.`,partMsg:()=>'✓ Richtig! Jetzt noch der zweite Endpunkt.',sumText:`gesucht: ${D(target)} = ${unkTxt}`,
+    after:tt=>{tt.flags.unk=target;}});
+  else if(!cfg.noFind)steps.push({type:'confirm',title:'Gesuchte Strecke',prompt:`Gesucht ist ${D(target)}. Sie ist jetzt in der Zeichnung blau markiert.`,button:'OK',after:tt=>{tt.flags.unk=target;}});
+  if(cfg.ss)steps.push({type:'choice',title:'Welcher Strahlensatz?',prompt:'Welchen Strahlensatz brauchst du hier?',options:(typeof TOPIC!=='undefined'&&TOPIC.ssWhy)?['1. Strahlensatz','2. Strahlensatz']:SS_OPTS.map(x=>x.replace('ab Z','ab '+M.c)),correct:cfg.ss-1,
+    hints:cfg.ss===2?{0:'Die gesuchte oder eine gegebene Strecke liegt auf einer <b>Parallelen</b>. Dann brauchst du den 2. Strahlensatz.'}:{1:'Es kommen keine Parallelen-Stücke vor – nur Abschnitte auf den Strahlen.'}});
+  if(cfg.ss&&typeof TOPIC!=='undefined'&&TOPIC.ssWhy){const R1='Alle Strecken, die ich brauche, liegen auf den <b>Strahlen</b> – ab dem '+(M.o.book?'Scheitelpunkt ':'Zentrum ')+M.c+' gemessen.',
+      R2='Eine <b>Parallele</b> ('+(M.o.book?'g oder h':'z. B. '+sg('AB'))+') ist gesucht oder gegeben – und ich brauche sie.';
+    const opts=shuffle([R1,R2,'Die beiden Parallelen sind gleich lang.','Die beiden Strahlen sind gleich lang.']);
+    steps.push({type:'choice',title:'Warum dieser Strahlensatz?',prompt:'Warum brauchst du hier den '+cfg.ss+'. Strahlensatz?',options:opts,correct:opts.indexOf(cfg.ss===1?R1:R2)});}
+  const J=a=>FR(a[0],a[1])+' = '+FR(a[2],a[3]);
+  const kd=x=>M.byId[x].kind,sameSide=q=>kd(q[0])===kd(q[1])&&kd(q[2])===kd(q[3]);
+  const findSol=(pool,known)=>{const all=[];
+    for(const a of pool)for(const b of pool)for(const c of pool)for(const d of pool){const q=[a,b,c,d];if(q.filter(x=>x===target).length!==1||new Set(q).size<4||!M.validProp(q)||!sameSide(q))continue;
+      all.push({q,unknown:q.filter(x=>x!==target&&!known.has(x))});}
+    const pref=x=>(x.q[0]===target?0:1);
+    const good=all.filter(x=>!x.unknown.length).sort((a,b)=>pref(a)-pref(b));
+    const der=all.filter(x=>x.unknown.length===1&&M.derive(x.unknown[0],known)).sort((a,b)=>pref(a)-pref(b));
+    return good.length?good[0].q:der.length?der[0].q:null;};
+  const rest=q=>{const extra=[];
+    q.filter(x=>x!==target&&!t.known.has(x)).forEach(S=>extra.push(...nebenSteps(t,S,M.derive(S,t.known),'side')));
+    const vals=q.map(x=>x===target?null:M.val(x)),xi=q.indexOf(target),partner=3-xi,others=[0,1,2,3].filter(k=>k!==xi&&k!==partner);
+    const xv=M.val(target);
+    const it=k=>q[k]===target?unkTxt:{ans:vals[k],w:86};
+    extra.push({type:'num',title:'Zahlen einsetzen',prompt:'Setze die Längen ein.',rows:[[{frac:[it(0),it(1)]},'=',{frac:[it(2),it(3)]}]],
+      way:{html:J(q.map((x,k)=>x===target?unkTxt:f(vals[k])))}});
+    const crossV=[vals[partner],vals[others[0]],vals[others[1]]];
+    extra.push({type:'num',title:'Über Kreuz multiplizieren',prompt:'Multipliziere über Kreuz.',rows:[[unkTxt+' ·',{w:80},'=',{w:80},'·',{w:80}]],solution:crossV,
+      validate:(v)=>{const same=(a,b)=>Math.abs(a-b)<1e-6;if(!same(v[0],vals[partner]))return `Welche Zahl steht schräg gegenüber von ${unkTxt}?`;
+        const r=[vals[others[0]],vals[others[1]]];for(const x of [v[1],v[2]]){const i=r.findIndex(y=>same(x,y));if(i<0)return 'Welche zwei Zahlen stehen schräg gegenüber?';r.splice(i,1);}return true;},
+      way:tt=>{const st=tt.steps[tt.stepIdx],V3=st._vals||crossV;return {html:`${unkTxt} · ${f(V3[0])} = ${f(V3[1])} · ${f(V3[2])}`};}});
+    if(M.o.book){/* wie im Schulbuch: 5 · d = 2 · 2,5 → 5 · d = 5 → d = 5 : 5 = 1 */
+      const last=extra[extra.length-1];last.rows=[[{w:80},'· '+unkTxt+' =',{w:80},'·',{w:80}]];
+      last.way=tt=>{const st=tt.steps[tt.stepIdx],V3=st._vals||crossV;return {html:`${f(V3[0])} · ${unkTxt} = ${f(V3[1])} · ${f(V3[2])}`};};
+      const prod=R(vals[others[0]]*vals[others[1]],6),pv=vals[partner];
+      extra.push({type:'num',title:'Ausmultiplizieren',prompt:'Rechne die rechte Seite aus.',rows:[[`${f(pv)} · ${unkTxt} =`,{ans:prod}]],way:{html:`${f(pv)} · ${unkTxt} = ${f(prod)}`}});
+      extra.push({type:'num',title:'Durch '+f(pv)+' dividieren',prompt:`Damit ${unkTxt} allein steht, dividierst du durch ${f(pv)}.`+(isNice(xv,3)?'':' Runde auf 2 Dezimalstellen.'),
+        rows:[[unkTxt+' =',{ans:prod,w:80},':',{ans:pv,w:80},'=',{ans:isNice(xv,3)?xv:R(xv,2),w:90},u]],
+        way:{html:`${unkTxt} = ${f(prod)} : ${f(pv)} ${isNice(xv,3)?'=':'≈'} ${f(isNice(xv,3)?xv:R(xv,2))} ${u}`,final:true},
+        after:tt=>{tt.known.add(target);tt.flags.unk=null;(tt.flags.calc=tt.flags.calc||[]).push(target);}});
+      return extra;}
+    const solV=[vals[others[0]],vals[others[1]],vals[partner]];
+    extra.push({type:'num',title:'Nach '+unkTxt+' umformen',prompt:`Forme nach ${unkTxt} um.`,rows:[[unkTxt+' =',{w:80},'·',{w:80},':',{w:80}]],solution:solV,
+      validate:(v)=>{const pool=vals.filter(x=>x!=null).map(x=>R(x,4));const used=[...pool];for(const x of v){const i=used.findIndex(y=>Math.abs(y-x)<1e-6);if(i<0)return 'Verwende nur die Zahlen aus deiner Gleichung.';used.splice(i,1);}
+        return Math.abs(v[0]*v[1]/v[2]-xv)<1e-6*Math.max(1,xv)?true:`Durch welche Zahl musst du dividieren, damit ${unkTxt} allein steht?`;},
+      way:tt=>{const st=tt.steps[tt.stepIdx],V3=st._vals||solV;return {html:`${unkTxt} = ${f(V3[0])} · ${f(V3[1])} : ${f(V3[2])}`};}});
+    extra.push({type:'num',title:'Ausrechnen',prompt:'Rechne aus.',rows:[[unkTxt+' =',{ans:xv},u]],
+      way:{html:`${unkTxt} = ${f(xv)} ${u}`,final:true},
+      after:tt=>{tt.known.add(target);tt.flags.unk=null;(tt.flags.calc=tt.flags.calc||[]).push(target);}});
+    return extra;};
+  const errPar=q=>q.some(x=>M.byId[x].kind==='par')&&q.some(x=>M.byId[x].kind!=='par'&&!M.byId[x].p.includes(M.c));
+  const allProps=(known)=>{const pool=M.segs.map(x=>x.id).filter(id=>id===target||known.has(id)||M.derive(id,known));const out=[];
+    for(const a of pool)for(const b of pool)for(const c of pool)for(const d of pool){const q=[a,b,c,d];if(q.filter(x=>x===target).length!==1||new Set(q).size<4||!M.validProp(q)||!sameSide(q))continue;
+      const unk=q.filter(x=>x!==target&&!known.has(x));if(unk.length>1)continue;out.push(q);}return out;};
+  const candSets=(tt)=>{const res=new Map();allProps(tt.known).forEach(q=>{const used=new Set();q.forEach(x=>{if(x===target)return;if(tt.known.has(x))used.add(x);else{const dv=M.derive(x,tt.known);used.add(dv.a);used.add(dv.b);}});
+      const k=[...used].sort();res.set(k.join('|'),k);});return [...res.values()].sort((a,b)=>a.length-b.length);};
+  const solKind=(tt)=>{const ps=allProps(tt.known);const noPar=ps.filter(q=>!q.some(x=>M.byId[x].kind==='par'));return noPar.length?1:2;};
+  const GEN=M.o.book?[[['a','(a + b)','c','(c + d)'],1],[['a','(a + b)','g','h'],2],[['a','b','g','h'],0],[['a','(a + b)','d','(c + d)'],0]]   /* wie im Schulbuch */
+    :[[['a','a + b','c','c + d'],1],[['g','h','a','a + b'],2],[['g','h','a','b'],0],[['a','a + b','d','c + d'],0]];
+  const genTxt=g=>FR('<i>'+g[0]+'</i>','<i>'+g[1]+'</i>')+' = '+FR('<i>'+g[2]+'</i>','<i>'+g[3]+'</i>');
+  const genOpts=shuffle(GEN);
+  steps.push({type:'choice',title:'Allgemeine Formel',prompt:'Wie lautet der Strahlensatz allgemein? Schreib ihn als erste Zeile ins Heft.'+(M.o.book?LEGEND_B:LEGEND),options:genOpts.map(g=>genTxt(g[0])),correct:0,big:true,
+    prep:(tt)=>{const me=tt.steps[tt.stepIdx];const kind=cfg.ss||solKind(tt);me.correct=genOpts.findIndex(g=>g[1]===kind);tt.flags.ssKind=kind;me.way={html:'allgemein: '+genTxt(genOpts[me.correct][0])};},
+    wrongMsg:'Schau in die kleine Skizze: Welche Strecken gehören zusammen – und werden sie ab '+M.c+' gemessen?'});
+  const useSegs=!(M.o.letters&&!M.o.lettersPart)&&!cfg.cards;
+  if(useSegs){
+    const C=M.c,thruC=id=>M.byId[id].kind==='par'||M.byId[id].p.includes(C);
+    /* Strecke als Ausdruck in x: {c,k} = c·x + k (c ∈ −1,0,1); dv = Nebenrechnung ohne x */
+    const lin=(id,known)=>{if(id===target)return {c:1,k:0};if(known.has(id))return {c:0,k:M.val(id)};
+      const dv=M.derive(id,known);if(dv)return {c:0,k:dv.val,dv};
+      const kx=new Set([...known,target]),d2=M.derive(id,kx);if(!d2||(d2.a!==target&&d2.b!==target))return null;
+      const o=d2.a===target?d2.b:d2.a,v=M.val(o);
+      if(d2.op==='+')return {c:1,k:v,o,form:'x+'};if(d2.a===target)return {c:1,k:-v,o,form:'x-'};return {c:-1,k:v,o,form:'-x'};};
+    const fitKind=(q,kind)=>{const np=q.filter(x=>M.byId[x].kind==='par').length;return kind===1?np===0:(np===2&&sameSide(q));};
+    const analyse=(q,known,kind,strict)=>{
+      if(new Set(q).size<4)return {msg:'Verwende vier verschiedene Strecken.'};
+      if(!sameSide(q))return {msg:'Schreib Strecken, die auf <b>demselben Strahl</b> (oder auf den Parallelen) liegen, gemeinsam in einen Bruch – oben und unten.'};
+      if(strict){if(!q.every(thruC))return {msg:`Laut deiner Formel misst du die Strecken auf den Strahlen immer <b>vom ${M.o.book?'Scheitelpunkt':'Zentrum'} ${C} aus</b>.`};
+        if(!fitKind(q,kind))return {msg:kind===1?'In deiner Formel kommen keine Parallelen vor – nur Strecken auf den Strahlen.':'In deiner Formel kommen die Parallelen <i>g</i> und <i>h</i> vor. Tippe sie auch an.'};}
+      if(!M.validProp(q)){if(errPar(q))return {msg:`Achtung, typischer Fehler! Beim <b>2. Strahlensatz</b> misst du die Strahlenabschnitte immer <b>vom ${M.o.book?'Scheitelpunkt':'Zentrum'} ${C} aus</b>.`};
+        return {msg:'Diese Strecken passen nicht zusammen. Schau in die Formel: Welche Strecke steht oben, welche unten?'};}
+      const L=q.map(x=>lin(x,known));const bad=q.find((x,i)=>!L[i]);
+      if(bad)return {msg:`Die Strecke ${D(bad)} kennst du nicht – und du kannst sie auch nicht ausrechnen. Nimm andere Strecken.`};
+      if(!L.some(l=>l.c))return {msg:`Die gesuchte Strecke ${D(target)} kommt in deiner Gleichung nicht vor.`};
+      if((L[0].c&&L[3].c)||(L[1].c&&L[2].c))return {msg:'So wird die Rechnung zu schwierig. Nimm andere Strecken.'};
+      return {ok:true,L,eq:L.some((l,i)=>l.c&&q[i]!==target)};};
+    const findQ=(known,kind,strict)=>{const pool=M.segs.map(x=>x.id).filter(id=>!strict||thruC(id));let best=null,bs=1e9;
+      for(const a of pool)for(const b of pool){if(a===b||M.byId[a].kind!==M.byId[b].kind)continue;for(const c of pool)for(const d of pool){const q=[a,b,c,d];
+        if(strict&&!fitKind(q,kind))continue;const r=analyse(q,known,kind,strict);if(!r.ok)continue;
+        let sc=(r.eq?100:0)+(M.val(a)<M.val(b)?0:10)+(M.val(c)<M.val(d)?0:10)+r.L.filter(l=>l.dv).length*3;
+        if(kind===2&&strict){const parFirst=M.byId[a].kind==='par';sc+=(M.o.book?parFirst:!parFirst)?20:0;}
+        if(sc<bs){bs=sc;best=q;}}}return best;};
+    const eqRest=(q,L)=>{const ex=[],u2=M.unit,X=unkTxt,sgn=v=>v<0?'−':'+',STRIKE=typeof TOPIC!=='undefined'&&!!TOPIC.eqStrike;
+      const it_=t=>`<i>${t}</i>`,term=(a,b)=>({a:R(a,6),b:R(b,6)}),key=t=>t.a+'|'+t.b;
+      const xH=a=>(Math.abs(Math.abs(a)-1)<1e-9?'':f(Math.abs(a)))+it_(X),tH=t=>t.a?xH(t.a):f(Math.abs(t.b));
+      const termsOf=S=>[...(Math.abs(S.a)>1e-9?[term(Math.abs(S.a),0)]:[]),...(Math.abs(S.b)>1e-9?[term(0,Math.abs(S.b))]:[])];
+      const sideH=S=>{const a=Math.abs(S.a)>1e-9,b=Math.abs(S.b)>1e-9;if(!a&&!b)return '0';if(!a)return (S.b<0?'− ':'')+f(Math.abs(S.b));
+        if(!b)return (S.a<0?'− ':'')+xH(S.a);return S.a>0?`${xH(S.a)} ${S.b<0?'−':'+'} ${f(Math.abs(S.b))}`:`${S.b<0?'− ':''}${f(Math.abs(S.b))} − ${xH(S.a)}`;};
+      const eqH=(A,B)=>sideH(A)+' = '+sideH(B);
+      const mkTiles=(goodT,badT,ops)=>{const seen=new Set(goodT.map(key)),gd=goodT.filter((t,i)=>goodT.findIndex(u=>key(u)===key(t))===i);
+        const dis=shuffle(badT.filter(t=>t.a>=0&&t.b>=0&&(t.a||t.b)&&!seen.has(key(t))&&(seen.add(key(t)),true))).slice(0,4);
+        const tiles=shuffle([...gd,...dis]).map((t,i)=>({id:'t'+i,html:tH(t),t}));ops.forEach(o=>tiles.push({id:o,html:o}));return {tiles,gd};};
+      const lineStep=(title,prompt,LS,RS,badT,badMsg)=>{const {tiles,gd}=mkTiles([...termsOf(LS),...termsOf(RS)],badT,['+','−','=']);
+        const tid=t=>tiles.find(x=>x.t&&key(x.t)===key(t)).id;
+        const sideSeq=S=>{const a=Math.abs(S.a)>1e-9,b=Math.abs(S.b)>1e-9,xa=a&&tid(term(Math.abs(S.a),0)),bb=b&&tid(term(0,Math.abs(S.b)));
+          if(!a)return S.b<0?['−',bb]:[bb];if(!b)return S.a<0?['−',xa]:[xa];return S.a>0?[xa,S.b<0?'−':'+',bb]:[...(S.b<0?['−']:[]),bb,'−',xa];};
+        const parse=seq=>{const sides=[[]];for(const id of seq){if(id==='=')sides.push([]);else sides[sides.length-1].push(id);}
+          if(sides.length!==2)return {err:sides.length<2?'Vergiss das <b>=</b> nicht.':'Es darf nur ein = vorkommen.'};
+          const out=[];for(const sd of sides){if(!sd.length)return {err:'Auf beiden Seiten vom = muss etwas stehen.'};let a=0,b=0,sg=1,want=true,usedBad=false;
+            for(let j=0;j<sd.length;j++){const id=sd[j];if(id==='+'||id==='−'){if(!want){want=true;sg=id==='−'?-1:1;continue;}if(j===0&&id==='−'){sg=-1;continue;}return {err:'Zwischen zwei Rechenzeichen fehlt ein Glied.'};}
+              if(!want)return {err:'Zwischen zwei Gliedern fehlt ein + oder −.'};const t=tiles.find(x=>x.id===id).t;if(!gd.some(g2=>key(g2)===key(t)))usedBad=true;a+=sg*t.a;b+=sg*t.b;sg=1;want=false;}
+            if(want)return {err:'Am Ende steht noch ein Rechenzeichen.'};out.push({a:R(a,6),b:R(b,6),usedBad});}
+          return {out};};
+        const same=(A,B)=>Math.abs(A.a-B.a)<1e-6&&Math.abs(A.b-B.b)<1e-6;
+        return {type:'tiles',title,prompt,tiles,solution:[...sideSeq(LS),'=',...sideSeq(RS)],
+          check:seq=>{const r=parse(seq);if(r.err)return r.err;const [A,B]=r.out;if((same(A,LS)&&same(B,RS))||(same(A,RS)&&same(B,LS)))return true;
+            if(r.out.some(o=>o.usedBad))return badMsg;return 'Das stimmt noch nicht. Schau beide Seiten vom = genau an.';},
+          way:{html:eqH(LS,RS)}};};
+      const umfStep=(A,B,op,t,title)=>{const goodT=[t],badT=[...termsOf(A),...termsOf(B)];if(op===':')badT.push(term(0,Math.abs(A.b||B.b)));
+        const {tiles}=mkTiles(goodT,badT,['+','−','·',':']);const tid=tiles.find(x=>x.t&&key(x.t)===key(t)).id;
+        const pre=`<span>${eqH(A,B)}</span><span style="margin:0 .4em 0 .8em;font-weight:700">|</span>`;
+        return {type:'tiles',title,prompt:'Mach einen Strich | und schreib dahinter, was du auf <b>beiden</b> Seiten rechnest.',tiles,prefix:pre,solution:[op,tid],
+          check:seq=>{if(seq.length!==2||!['+','−','·',':'].includes(seq[0])||['+','−','·',':','='].includes(seq[1]))return 'Hinter den Strich gehören ein Rechenzeichen und ein Glied.';
+            const tt=tiles.find(x=>x.id===seq[1]).t;if(seq[0]===op&&key(tt)===key(t))return true;
+            if(op!==':'&&t.a&&!tt.a)return `Zuerst alle ${X} auf eine Seite.`;
+            if(op==='−'&&t.a&&tt.a&&seq[0]==='−')return `So bleibt ein ${X} mit Minus übrig. Nimm das andere ${X}-Glied.`;
+            if(key(tt)===key(t))return 'Welches Rechenzeichen macht dieses Glied weg?';
+            return 'Das bringt dich nicht weiter. Schau, was weg muss.';},
+          after:STRIKE?null:tt=>{const m=tt.way.filter(w=>w.col!=='side').pop();if(m)m.html+=`<span style="margin-left:1em">| ${op} ${tH(t)}</span>`;}};};
+      const sideTok=(S,k,split)=>{const a=Math.abs(S.a)>1e-9,b=Math.abs(S.b)>1e-9,out=[];
+        const xT=()=>split&&Math.abs(Math.abs(S.a)-1)>1e-9?[{id:k+'c',html:f(Math.abs(S.a))},{html:it_(X)}]:[{id:k+'x',html:xH(S.a)}],bT=()=>({id:k+'b',html:f(Math.abs(S.b))});
+        if(a&&b){if(S.a>0)out.push(...xT(),{html:S.b<0?'−':'+'},bT());else{if(S.b<0)out.push({html:'−'});out.push(bT(),{html:'−'},...xT());}}
+        else if(a){if(S.a<0)out.push({html:'−'});out.push(...xT());}else{if(S.b<0)out.push({html:'−'});out.push(bT());}return out;};
+      const strikeStep=(A,B,op,t)=>{const split=op===':',tokens=[...sideTok(A,'L',split),{html:'='},...sideTok(B,'R',split)];
+        const xsK=Math.abs(A.a)>1e-9&&!(Math.abs(B.a)>1e-9&&A.a>B.a)?'L':'R';let ans;
+        if(op===':')ans=(Math.abs(A.a)>1e-9?'L':'R')+'c';
+        else if(t.a){const k=op==='+'?(A.a<0?'L':'R'):(Math.abs(A.a-t.a)<1e-9?'L':'R');ans=k+'x';}
+        else ans=(Math.abs(A.a)>1e-9?'L':'R')+'b';
+        const umf=`${op} ${tH(t)}`,html=tokens.map(k=>k.id===ans?`<span class="strk">${k.html}</span>`:k.html).join(' ')+`<span style="margin-left:1em">| ${umf}</span>`;
+        return {type:'strike',title:'Durchstreichen',prompt:'Streich durch, was durch die Umformung wegfällt.',tokens,answer:ans,umf,way:{html}};};
+      q.forEach((S,i)=>{if(L[i].dv&&!t.known.has(S))ex.push(...nebenSteps(t,S,L[i].dv,'side'));});
+      const xT=l=>l.form==='x+'?`(${X} + ${f(l.k)})`:l.form==='x-'?`(${X} − ${f(-l.k)})`:l.form==='-x'?`(${f(l.k)} − ${X})`:X;
+      q.forEach((S,i)=>{const l=L[i];if(!l.c||S===target)return;const k=Math.abs(l.k);
+        const nums=[...new Set([k,...[...t.known].map(id=>M.val(id)).filter(v=>Math.abs(v-k)>1e-9)])].slice(0,3);
+        const tl=shuffle([{id:'x',html:X},...nums.map((v,n)=>({id:'n'+n,html:f(v)}))]);tl.push({id:'+',html:'+'},{id:'−',html:'−'});
+        const sol=l.form==='x+'?['x','+','n0']:l.form==='x-'?['x','−','n0']:['n0','−','x'],txt=l.form==='x+'?`${X} + ${f(k)}`:l.form==='x-'?`${X} − ${f(k)}`:`${f(k)} − ${X}`;
+        ex.push({type:'tiles',title:'Nebenrechnung: '+D(S),prompt:`${D(S)} kennst du nicht. Schreib ${D(S)} mit ${X} (das ist ${D(target)}) und einer Länge aus der Zeichnung.`,
+          tiles:tl,prefix:`<span>${D(S)} =</span>`,solution:sol,
+          check:seq=>{if(seq.join()===sol.join()||(l.form==='x+'&&seq.join()==='n0,+,x'))return true;
+            if(seq.length!==3)return 'Schreib zwei Glieder mit einem Rechenzeichen dazwischen.';
+            return seq.includes('x')&&seq.includes('n0')?'Ist '+D(S)+' länger oder kürzer als '+D(target)+'? Schau in die Zeichnung.':'Welche Länge gehört noch zu '+D(S)+'? Schau in die Zeichnung.';},
+          way:{col:'side',html:`${D(S)} = ${txt}`}});});
+      const vals=q.map((x,i)=>L[i].c?null:L[i].k),tx=k=>L[k].c?xT(L[k]):f(vals[k]);
+      const xIn=l=>{const K={ans:Math.abs(l.k),w:76};return l.form==='x+'?['(',X,' + ',K,')']:l.form==='x-'?['(',X,' − ',K,')']:l.form==='-x'?['(',K,' − ',X,')']:X;};
+      const it=k=>L[k].c?xIn(L[k]):{ans:vals[k],w:86};
+      ex.push({type:'num',title:'Zahlen einsetzen',prompt:'Setze die Längen ein.',rows:[[{frac:[it(0),it(1)]},'=',{frac:[it(2),it(3)]}]],way:{html:J([0,1,2,3].map(tx))}});
+      /* über Kreuz: q0·q3 = q1·q2 – Zahl vor die Klammer */
+      const side=(i,j)=>{const xi=L[i].c?i:L[j].c?j:-1,ci=[i,j].filter(k=>k!==xi);const p=R(ci.reduce((a,k)=>a*vals[k],1),6);return {xi,ci,p};};
+      const SL=side(0,3),SR=side(1,2);
+      const crossRow=Sd=>Sd.xi<0?[{ans:vals[Sd.ci[0]],w:80},'·',{ans:vals[Sd.ci[1]],w:80}]:[{ans:vals[Sd.ci[0]],w:80},'· '+xT(L[Sd.xi])];
+      const crossTx=Sd=>Sd.xi<0?`${f(vals[Sd.ci[0]])} · ${f(vals[Sd.ci[1]])}`:`${f(vals[Sd.ci[0]])} · ${xT(L[Sd.xi])}`;
+      const cv=Sd=>Sd.ci.map(k=>vals[k]),msEq=(a,b)=>a.length===b.length&&a.every((v,i)=>Math.abs(v-[...b].sort((x,y)=>x-y)[i])<1e-6)&&true;
+      ex.push({type:'num',title:'Über Kreuz multiplizieren',prompt:'Multipliziere über Kreuz.',rows:[[...crossRow(SL),'=',...crossRow(SR)]],way:{html:crossTx(SL)+' = '+crossTx(SR)},
+        /* Reihenfolge der Faktoren egal (6 · 4 = 4 · 6) */
+        validate:v=>{const nl=SL.ci.length,A=v.slice(0,nl).map(Number).sort((x,y)=>x-y),B=v.slice(nl).map(Number).sort((x,y)=>x-y);
+          return msEq(A,cv(SL))&&msEq(B,cv(SR))?true:'Das stimmt noch nicht. Welche Zahlen stehen über Kreuz?';}});
+      /* ausmultiplizieren: Seite = a·x + b */
+      const ab=Sd=>{if(Sd.xi<0)return {a:0,b:Sd.p};const l=L[Sd.xi];return {a:R(Sd.p*l.c,6),b:R(Sd.p*l.k,6),l};};
+      const AL=ab(SL),AR=ab(SR);
+      const expRow=A=>{if(!A.a)return [{ans:A.b,w:86}];const xa=[{ans:Math.abs(A.a),w:80},X];if(!A.b)return xa;
+        return A.a>0?[...xa,sgn(A.b),{ans:Math.abs(A.b),w:86}]:[{ans:A.b,w:86},'−',...xa];};
+      const expTx=A=>{if(!A.a)return f(A.b);const xa=`${f(Math.abs(A.a))}${X}`;if(!A.b)return xa;return A.a>0?`${xa} ${sgn(A.b)} ${f(Math.abs(A.b))}`:`${f(A.b)} − ${xa}`;};
+      if((AL.a&&AL.b)||(AR.a&&AR.b)){
+        /* 1) Pfeile zeichnen – wie im Heft */
+        const expr=[],need=[];let g=0;const it_=t=>`<i>${t}</i>`;
+        const sideExpr=Sd=>{if(Sd.xi<0||!L[Sd.xi].k){expr.push({t:'op',html:crossTx(Sd).replace(/x/g,it_(X))});return;}
+          const l=L[Sd.xi],k=Math.abs(l.k),T=l.form==='x+'?[it_(X),'+ '+f(k)]:l.form==='x-'?[it_(X),'− '+f(k)]:[f(k),'− '+it_(X)];
+          expr.push({t:'fac',g,html:f(vals[Sd.ci[0]])},{t:'op',html:'·'},{t:'op',html:'('});
+          T.forEach((h,i)=>{expr.push({t:'trm',g,i,html:h});need.push([g,i]);});expr.push({t:'op',html:')'});g++;};
+        sideExpr(SL);expr.push({t:'op',html:'='});sideExpr(SR);
+        ex.push({type:'arrows',title:'Pfeile zeichnen',prompt:'Zeichne die Pfeile wie im Heft: Tippe auf den <b>Faktor vor der Klammer</b> und dann auf <b>jedes Glied</b> in der Klammer.',expr,need,
+          after:tt=>{const ln=crossTx(SL)+' = '+crossTx(SR),w=tt.way.find(x=>x.html===ln);if(w)w.html=arrExprHTML(expr,need,false);}});
+        /* 1b) freiwilliger Zwischenschritt: 3 · x + 3 · 2,5 = 5 · x */
+        {const nv=[...new Set([...[SL,SR].flatMap(Sd=>Sd.ci.map(k=>vals[k])),...L.filter(l=>l.c&&l.k).map(l=>Math.abs(l.k))].map(v=>R(v,6)))];
+          const tl=[...nv.map((v,n)=>({id:'n'+n,html:f(v),v})),{id:'x',html:it_(X)}];['·','+','−','='].forEach(o=>tl.push({id:o,html:o}));
+          const nid=v=>tl.find(x=>x.v!=null&&Math.abs(x.v-v)<1e-9).id;
+          const sideSol=Sd=>{if(Sd.xi<0)return Sd.ci.length>1?[nid(vals[Sd.ci[0]]),'·',nid(vals[Sd.ci[1]])]:[nid(vals[Sd.ci[0]])];
+            const l=L[Sd.xi],c=nid(vals[Sd.ci[0]]);if(!l.k)return [c,'·','x'];const kk=nid(Math.abs(l.k));
+            return l.form==='x+'?[c,'·','x','+',c,'·',kk]:l.form==='x-'?[c,'·','x','−',c,'·',kk]:[c,'·',kk,'−',c,'·','x'];};
+          const pside=sd=>{let a=0,b=0,sg=1,want=true,fac=[];const flush=()=>{if(!fac.length)return 'Zwischen zwei Zeichen fehlt etwas.';let pr=1,nx=0;for(const id of fac){if(id==='x')nx++;else pr*=tl.find(x=>x.id===id).v;}
+              if(nx>1)return 'Das x darf in einem Glied nur einmal vorkommen.';if(nx)a+=sg*pr;else b+=sg*pr;fac=[];return null;};
+            for(let j=0;j<sd.length;j++){const id=sd[j];if(id==='+'||id==='−'){if(j===0&&id==='−'){sg=-1;continue;}const e=flush();if(e)return {err:e};sg=id==='−'?-1:1;continue;}
+              if(id==='·'){if(!fac.length||sd[j+1]==null||['·','+','−'].includes(sd[j+1]))return {err:'Neben dem Malpunkt fehlt etwas.'};continue;}
+              if(fac.length&&sd[j-1]!=='·')return {err:'Zwischen zwei Zahlen fehlt ein Rechenzeichen.'};fac.push(id);}
+            const e=flush();if(e)return {err:e};return {a:R(a,6),b:R(b,6)};};
+          const same=(A,B)=>Math.abs(A.a-B.a)<1e-6&&Math.abs(A.b-B.b)<1e-6;
+          const txt=seq=>seq.map(id=>tl.find(x=>x.id===id).html).join(' ');
+          ex.push({type:'tiles',title:'Zwischenschritt (freiwillig)',optional:'Gleich ausrechnen',
+            prompt:'Wenn du willst, schreib zuerst jeden Pfeil als Malrechnung an. Sonst tippe auf „Gleich ausrechnen“.',
+            tiles:tl,solution:[...sideSol(SL),'=',...sideSol(SR)],
+            check:seq=>{const k=seq.indexOf('=');if(k<0||seq.indexOf('=',k+1)>=0)return 'Schreib die ganze Zeile mit einem = an.';
+              const A=pside(seq.slice(0,k)),B=pside(seq.slice(k+1));if(A.err)return A.err;if(B.err)return B.err;if(!seq.slice(0,k).length||!seq.slice(k+1).length)return 'Auf beiden Seiten vom = muss etwas stehen.';
+              if((same(A,AL)&&same(B,AR))||(same(A,AR)&&same(B,AL))){st_ref.way={html:txt(seq)};return true;}
+              return 'Schau dir jeden Pfeil an: Faktor · Glied.';},
+            way:{html:''}});const st_ref=ex[ex.length-1];}
+        /* 2) Ergebnis mit Kärtchen anschreiben (ein paar falsche dabei) */
+        const good=[],bad=[];
+        [SL,SR].forEach(Sd=>{if(Sd.xi<0){good.push(term(0,Sd.p));bad.push(term(Sd.p,0));return;}const l=L[Sd.xi],p=Sd.p,k=Math.abs(l.k);
+          good.push(term(p,0));if(k){good.push(term(0,p*k));bad.push(term(0,R(p+k,6)),term(k,0),term(R(p*k,6),0),term(0,p));}else bad.push(term(0,p));});
+        ex.push(lineStep('Klammer auflösen','Rechne jeden Pfeil aus und schreib die ganze Zeile mit den Kärtchen an.',AL,AR,bad,
+          'Schau dir jeden Pfeil genau an: Faktor <b>mal</b> Glied. Ein Kärtchen passt nicht.'));}
+      if(STRIKE&&!((AL.a&&AL.b)||(AR.a&&AR.b))&&(SL.ci.length>1||SR.ci.length>1||SL.xi>=0||SR.xi>=0)){const bad=[];
+        [SL,SR].forEach(Sd=>{if(Sd.xi<0&&Sd.ci.length>1)bad.push(term(0,R(vals[Sd.ci[0]]+vals[Sd.ci[1]],6)),term(Sd.p,0));else if(Sd.xi>=0)bad.push(term(0,Sd.p));});
+        ex.push(lineStep('Ausrechnen','Rechne aus und schreib die neue Zeile an.',AL,AR,bad,'Rechne genau nach: Hier wird <b>multipliziert</b>.'));}
+      /* 3) Gleichung lösen wie im Heft: Strich | und Umformung, dann neue Zeile */
+      let cL={a:AL.a,b:AL.b},cR={a:AR.a,b:AR.b};
+      for(let guard=0;guard<4;guard++){let op=null,t=null;
+        const neg=[cL,cR].find(S=>S.a<-1e-9);
+        if(neg){op='+';t=term(-neg.a,0);}
+        else if(Math.abs(cL.a)>1e-9&&Math.abs(cR.a)>1e-9){op='−';t=term(Math.min(cL.a,cR.a),0);}
+        else{const xs=Math.abs(cL.a)>1e-9?cL:cR;if(Math.abs(xs.b)>1e-9){op=xs.b>0?'−':'+';t=term(0,Math.abs(xs.b));}}
+        if(!op)break;
+        const sg=op==='+'?1:-1,nL={a:R(cL.a+sg*t.a,6),b:R(cL.b+sg*t.b,6)},nR={a:R(cR.a+sg*t.a,6),b:R(cR.b+sg*t.b,6)};
+        ex.push(umfStep(cL,cR,op,t,t.a?`Alle ${X} auf eine Seite`:'Zahlen auf die andere Seite'));
+        if(STRIKE)ex.push(strikeStep(cL,cR,op,t));
+        const wrong=[];[cL,cR].forEach(S=>{if(t.a&&S.a)wrong.push(term(Math.abs(R(S.a-sg*t.a,6)),0));if(t.b&&S.b)wrong.push(term(0,Math.abs(R(S.b-sg*t.b,6))));});
+        ex.push(lineStep('Neu anschreiben',`Schreib die neue Zeile an.<br><span style="font-family:Georgia,serif;font-size:1.3em">${eqH(cL,cR)}<span style="margin-left:1em">| ${op} ${tH(t)}</span></span>`,nL,nR,[...termsOf(cL),...termsOf(cR),...wrong],
+          'Rechne auf <b>beiden</b> Seiten genau das, was hinter dem Strich steht.'));
+        cL=nL;cR=nR;}
+      const xs=Math.abs(cL.a)>1e-9?cL:cR,os=xs===cL?cR:cL,P=xs.a,Q=os.b;
+      if(Math.abs(P-1)>1e-9)ex.push(umfStep(cL,cR,':',term(0,P),`${X} allein`));
+      const xv=M.val(target),nice=isNice(xv,3);
+      if(STRIKE){const xr=nice?xv:R(xv,2);
+        if(Math.abs(P-1)>1e-9)ex.push(strikeStep(cL,cR,':',term(0,P)));
+        ex.push({type:'num',title:`${X} ausrechnen`,prompt:(Math.abs(P-1)>1e-9?`Rechne ${f(Q)} : ${f(P)} aus.`:'Schreib die Lösung an.')+(nice?'':' Runde auf 2 Dezimalstellen.'),
+          rows:[[X+' =',{ans:xr,w:90},u2]],way:{html:`${X} ${nice?'=':'≈'} ${f(xr)} ${u2}`,final:true},
+          after:tt=>{tt.known.add(target);tt.flags.unk=null;(tt.flags.calc=tt.flags.calc||[]).push(target);}});
+        return ex;}
+      ex.push({type:'num',title:'Ausrechnen',prompt:(Math.abs(P-1)>1e-9?'Schreib die Rechnung an und rechne aus.':'Rechne aus.')+(nice?'':' Runde auf 2 Dezimalstellen.'),
+        rows:[Math.abs(P-1)>1e-9?[X+' =',{ans:Q,w:80},':',{ans:P,w:80},'=',{ans:nice?xv:R(xv,2),w:90},u2]:[X+' =',{ans:nice?xv:R(xv,2),w:90},u2]],
+        way:{html:Math.abs(P-1)>1e-9?`${X} = ${f(Q)} : ${f(P)} ${nice?'=':'≈'} ${f(nice?xv:R(xv,2))} ${u2}`:`${X} = ${f(xv)} ${u2}`,final:true},
+        after:tt=>{tt.known.add(target);tt.flags.unk=null;(tt.flags.calc=tt.flags.calc||[]).push(target);}});
+      return ex;};
+    const finish=(q,r)=>(r.eq||(typeof TOPIC!=='undefined'&&TOPIC.eqStrike))?eqRest(q,r.L):rest(q);
+    steps.push({type:'tapsegs',title:'Verhältnisgleichung antippen',
+      prompt:'Tippe in der Zeichnung die Strecken <b>in der Reihenfolge deiner Formel</b> an – jede Strecke mit Anfangs- und Endpunkt (z. B. erst '+C+', dann '+M.o.n1[0]+').',
+      tapnote:'👆 Tippe Anfangs- und Endpunkt jeder Strecke an – in der Reihenfolge der Formel.',
+      disp:id=>D(id),segOf:(a,b)=>M.byId[a+b]?a+b:M.byId[b+a]?b+a:null,
+      prep:(tt)=>{const me=tt.steps[tt.stepIdx];const kind=tt.flags.ssKind||cfg.ss||solKind(tt);me._kind=kind;
+        let q=findQ(tt.known,kind,true);me.strict=!!q;if(!q)q=findQ(tt.known,kind,false);me.solution=q;
+        const r=q&&analyse(q,tt.known,kind,me.strict);me.solveAfter=r&&r.ok?()=>finish(q,r):null;},
+      check:(q,tt)=>{const me=tt.steps[tt.stepIdx];if(!q.includes(target)&&!q.some(x=>{const l=lin(x,tt.known);return l&&l.c;}))return {msg:`Die gesuchte Strecke ${D(target)} muss in deiner Gleichung vorkommen.`};
+        const r=analyse(q,tt.known,me._kind,me.strict);if(!r.ok)return r;return {ok:true,insert:finish(q,r)};},
+      way:tt=>{const st=tt.steps[tt.stepIdx];return {html:J(st._ids.map(D))};}});
+    return steps;}
+  steps.push({type:'tapset',title:'Welche Strecken brauchst du?',prompt:'Tippe in der Zeichnung die gegebenen Strecken an, die du für die Rechnung brauchst. Dann „Prüfen“.',
+    tapnote:'👆 Tippe auf die Zahlen (oder die Maßlinien) der Strecken, die du brauchst. Nochmal tippen = abwählen.',
+    check:(sel,tt)=>{const cand=candSets(tt);const S=[...sel].sort().join('|');if(cand.some(c=>c.join('|')===S))return true;
+      const minL=Math.min(...cand.map(c=>c.length));if(sel.length<minL)return 'Da fehlt noch eine Strecke.';
+      if(cand.some(c=>c.every(x=>sel.includes(x))))return 'Eine Strecke brauchst du nicht.';return 'Diese Strecken passen nicht zusammen. Schau, wo die gesuchte Strecke liegt.';},
+    disp:id=>M.disp(id),solveSel:tt=>candSets(tt)[0]});
+  steps.push({type:'cards',frac:true,title:'Verhältnisgleichung aufstellen',
+    prompt:`Lege mit den Kärtchen eine Verhältnisgleichung, in der ${D(target)} vorkommt. Nimm Strecken, die zusammengehören.`,
+    prep:(tt,st)=>{const me=tt.steps[tt.stepIdx];let pool=cfg.cards||[...new Set([...(M.o.given||[]),...tt.known,target,...M.segs.filter(s=>!tt.known.has(s.id)&&M.derive(s.id,tt.known)).map(s=>s.id)])];
+      if(!cfg.cards)pool=pool.concat(shuffle(M.segs.filter(s=>!pool.includes(s.id)).map(s=>s.id)).slice(0,2));
+      if(M.o.letters&&!M.o.lettersPart)pool=pool.filter(id=>M.o.letters[id]);
+      pool=shuffle(pool);me.cards=pool.map(id=>({id,html:D(id)}));
+      const sol=findSol(pool,tt.known);me.solution=sol;me.solveAfter=sol?()=>rest(sol):null;},
+    check:(q,tt)=>{
+      if(q.filter(x=>x===target).length!==1)return {msg:`Die gesuchte Strecke ${D(target)} muss genau einmal vorkommen.`};
+      if(new Set(q).size<4)return {msg:'Verwende vier verschiedene Strecken.'};
+      if(!sameSide(q))return {msg:'Schreib die Strecken, die auf <b>demselben Strahl</b> (oder auf den Parallelen) liegen, gemeinsam auf eine Seite – oben und unten im selben Bruch.'};
+      if(!M.validProp(q)){
+        if(errPar(q)){const c=M.c,a1=M.o.n1[0],a2=M.o.n1[1];return {msg:`Achtung, typischer Fehler! Beim <b>2. Strahlensatz</b> musst du die Strahlenabschnitte immer <b>vom ${M.o.book?'Scheitelpunkt':'Zentrum'} ${c} aus</b> messen (z. B. ${sg(c+a1)} und ${sg(c+a2)}), nicht ${sg(a1+a2)}.`};}
+        return {msg:'Diese Verhältnisgleichung stimmt nicht. Tipp: Links und rechts muss dasselbe Verhältnis stehen – z. B. „kurz : lang“ auf dem einen Strahl = „kurz : lang“ auf dem anderen Strahl (oder bei den Parallelen).'};}
+      const unknown=q.filter(x=>x!==target&&!tt.known.has(x));
+      for(const S of unknown)if(!M.derive(S,tt.known))return {msg:`Die Strecke ${D(S)} kennst du nicht – und du kannst sie auch nicht einfach ausrechnen. Nimm andere Strecken.`};
+      if(unknown.length>1)return {msg:'Da fehlen zu viele Strecken. Nimm Strecken, die du kennst.'};
+      return {ok:true,insert:rest(q)};},
+    way:tt=>{const st=tt.steps[tt.stepIdx];return {html:J(st._ids.map(D))};}});
+  return steps;
+}
+/* Kärtchen-Verhältnis als Text: a : b = c : d */
+
+/* ================= Aufgaben zu den Strahlensätzen ================= */
+const HALF=(a,b)=>rr(a,b,0.5);
+function retry(fn,n=3000){for(let i=0;i<n;i++){const r=fn();if(r)return r;}return null;}
+const angZ=(ZA,ZB,AB)=>Math.acos((ZA*ZA+ZB*ZB-AB*AB)/(2*ZA*ZB))*180/Math.PI;
+/* Modell bauen: ZA, ZA2 (=ZC), ZB, AB (optional), X-Figur */
+/* Beschriftung wie im Schulbuch (CUR_LAB gesetzt): alte Namen Z,A,C,E / B,D,F → z. B. S, A, A′, A″ / B, B′, B″ */
+let CUR_LAB=null;
+const LAB_S={Z:'S',A:'A',C:'A′',E:'A″',B:'B',D:'B′',F:'B″'};
+const LAB_AE={Z:'A',A:'E',C:'D',E:'F',B:'B',D:'C',F:'G'};      /* wie Aufgabe 811/813: Scheitel A, Punkte E, D und B, C */
+const trId=(L,id)=>L?id.split('').map(ch=>L[ch]||ch).join(''):id;
+function mk(o){
+  const ts=o.ts||[o.ZA,o.x?-o.ZA2:o.ZA2];if(o.ZA3)ts.push(o.ZA3);
+  const lam=o.ZB/o.ZA,phi=o.phi||22+rnd(16);
+  const mu=o.AB!=null?o.AB/o.ZA:Math.sqrt(1+lam*lam-2*lam*Math.cos(phi*Math.PI/180));
+  let n1=ts.length===3?['A','C','E']:['A','C'],n2=ts.length===3?['B','D','F']:['B','D'];
+  const L=CUR_LAB,tr=id=>trId(L,id);
+  let given=o.given,letters=o.letters;
+  if(L){n1=n1.map(tr);n2=n2.map(tr);given=given&&given.map(tr);if(letters){const l2={};for(const k in letters)l2[tr(k)]=letters[k];letters=l2;}}
+  const M=SModel({ts,lam,mu,n1,n2,c:L?L.Z:'Z',book:!!L,unit:o.unit||'cm',given,letters,lettersPart:o.lettersPart,draw:Object.assign({phi,a1:o.a1!=null?o.a1:-8-rnd(8)},o.draw||{})});
+  M.tr=tr;return M;
+}
+/* Aufgabe aus Modell + gesuchten Strecken */
+function ssTask(o){
+  if(o.M&&o.M.o.book&&o.title)o.title=o.title.replace(/Zentrum Z/g,'Scheitelpunkt '+o.M.c).replace(/\bZ\b/g,o.M.c).replace(/\bB\b/g,o.M.tr('B'));
+  if(o.M&&o.M.tr&&o.M.o.book){o.targets=o.targets.map(tg=>typeof tg==='string'?o.M.tr(tg):Object.assign({},tg,{id:o.M.tr(tg.id)}));}
+  if(o.sketch)o.M.o.draw=Object.assign(o.M.o.draw||{},{noGH:true});
+  /* a + b nie fertig angeben: ist SA gegeben, wird statt SA′ das Stück AA′ angegeben – SA′ rechnen die Kinder selbst aus */
+  if(o.M&&!o.sketch&&!(o.M.o.letters&&!o.M.o.lettersPart)){const M0=o.M,C=M0.c,G=[...M0.o.given],tgs=o.targets.map(tg=>typeof tg==='string'?tg:tg.id);
+    G.forEach((id,gi)=>{const sg=M0.byId[id];if(!sg||sg.kind==='par'||!sg.p.includes(C))return;const P=sg.p.find(x=>x!==C);
+      for(const inner of G){const si=M0.byId[inner];if(inner===id||!si||si.kind!==sg.kind||!si.p.includes(C))continue;const Q=si.p.find(x=>x!==C);
+        const piece=M0.byId[Q+P]?Q+P:M0.byId[P+Q]?P+Q:null;if(!piece||G.includes(piece)||tgs.includes(piece))continue;
+        if(Math.abs(M0.val(inner)+M0.val(piece)-M0.val(id))>1e-6)continue;G[gi]=piece;break;}});
+    M0.o.given=G;}
+  /* eine zusätzliche, nicht benötigte Angabe – damit die Kinder auswählen müssen, welche Strecken sie brauchen */
+  if(!o.ss&&o.targets.length===1&&!o.sketch&&o.extra!==false){
+    const M0=o.M,tg=typeof o.targets[0]==='string'?o.targets[0]:o.targets[0].id,K0=new Set(M0.o.given);
+    const props=K=>{const pool=M0.segs.map(x=>x.id).filter(id=>id===tg||K.has(id)||M0.derive(id,K));const out=[];
+      for(const a of pool)for(const b of pool)for(const c of pool)for(const d of pool){const q=[a,b,c,d];if(q.filter(x=>x===tg).length!==1||new Set(q).size<4||!M0.validProp(q))continue;if(q.filter(x=>x!==tg&&!K.has(x)).length>1)continue;out.push(q);}return out;};
+    const kindOf=q=>q.some(x=>M0.byId[x].kind==='par')?2:1;
+    const base=props(K0),kinds0=new Set(base.map(kindOf));
+    const cands=shuffle(M0.segs.map(x=>x.id).filter(id=>id!==tg&&!K0.has(id)&&isNice(M0.val(id),2)&&M0.val(id)>0.4));
+    /* Buchform: keine Zusatzangabe, die man aus den Angaben ausrechnen kann (z. B. SA′ = SA + AA′) – das rechnen die Kinder selbst */
+    for(let j=cands.length-1;j>=0;j--)if(M0.derive(cands[j],K0))cands.splice(j,1);
+    for(const e of cands){const K=new Set([...K0,e]);if(M0.derive(tg,K))continue;const ks=new Set(props(K).map(kindOf));
+      if([...ks].every(k=>kinds0.has(k))){M0.o.given=[...M0.o.given,e];break;}}
+  }
+  const M=o.M,t={title:o.title,icon:o.icon||'📐',M,known:new Set(M.o.given),fig:o.fig||sFig,flags:{}};
+  const K=new Set(M.o.given);t.steps=[];
+  if(o.sketch){t.steps.push({type:'confirm',title:'Skizze anfertigen',prompt:'Lies die Angabe genau. Fertige <b>im Heft eine Skizze</b> an und beschrifte sie mit den Buchstaben aus der Angabe. Tippe dann auf „Skizze fertig“ und vergleiche mit der Skizze links.',button:'✏️ Skizze fertig',after:tt=>{tt.flags.sketch=true;const t0=o.targets[0];tt.flags.unk=typeof t0==='string'?t0:t0.id;}});}
+  o.targets.forEach((tg,i)=>{
+    const id=typeof tg==='string'?tg:tg.id;
+    if(tg.derive){const dv=M.derive(id,K);
+      t.steps.push({type:'tap',title:'Nächste gesuchte Strecke',prompt:`Jetzt ist ${M.disp(id)} gesucht. Tippe ihre beiden Endpunkte an.`,targets:[...M.byId[id].p],
+        wrongMsg:p=>`Der Punkt ${p} ist kein Endpunkt von ${M.disp(id)}.`,partMsg:()=>'✓ Richtig! Jetzt noch der zweite Endpunkt.',sumText:`gesucht: ${M.disp(id)}`,after:tt=>{tt.flags.unk=id;}});
+      t.steps.push(...nebenSteps(t,id,dv,'main').map(s=>{if(s.after){const a=s.after;s.after=tt=>{a(tt);tt.flags.unk=null;};}return s;}));}
+    else t.steps.push(...ssBlock(t,id,{ss:o.ss?(Array.isArray(o.ss)?o.ss[i]:o.ss):0,tap:o.tap!==false&&!o.sketch,noFind:o.sketch&&i===0}));
+    K.add(id);M.segs.forEach(s=>{if(!K.has(s.id)&&M.derive(s.id,K)){}});
+  });
+  const unit=M.unit;
+  const sceneHTML=o.scene&&typeof SCENES!=='undefined'?SCENES[o.scene]:'';
+  t.text=o.text||(`${o.parTxt||(M.o.n1.length===3?'Die Geraden g, h und k sind parallel.':'Die Geraden g und h sind parallel.')}<br>Gegeben: `+M.o.given.map(id=>`<span class="given">${M.disp(id)} = ${f(M.val(id))} ${unit}</span>`).join(' ')+
+    `<br>Gesucht: `+o.targets.map(tg=>M.disp(typeof tg==='string'?tg:tg.id)).join(', '));
+  if(sceneHTML)t.text=sceneHTML+t.text;
+  t.answer=tt=>o.answerText?o.answerText(tt):o.targets.map(tg=>{const id=typeof tg==='string'?tg:tg.id;return `${M.plain(id)} = ${f(M.val(id))} ${unit}`;}).join(', ');
+  if(o.sketch){const base=t.fig;t.fig=tt=>tt.flags.sketch?base(tt):`<div class="wait">✏️ Zuerst fertigst du im Heft deine eigene Skizze an. Danach erscheint hier die Vergleichs-Skizze.</div>`;}
+  return t;
+}
+/* ---------- 1. Strahlensatz ---------- */
+const S1={
+  A:(lv,i,ss)=>retry(()=>{const ZA=HALF(2,6),AA=HALF(1,5),ZB=HALF(2.5,7);const BB=ZB*AA/ZA;if(!isNice(BB)||Math.abs(ZB-ZA)<0.6)return null;
+    return ssTask({title:'Abschnitte auf den Strahlen',M:mk({ZA,ZA2:ZA+AA,ZB,given:['ZA','AC','ZB']}),targets:['BD'],ss});}),
+  B:(lv,i,ss)=>retry(()=>{const ZA=HALF(2,5),ZA2=ZA+HALF(1.5,4),ZB2=HALF(4,9);const ZB=ZA*ZB2/ZA2;if(!isNice(ZB)||ZB<1.5)return null;
+    return ssTask({title:'Strecke ab dem Zentrum Z',M:mk({ZA,ZA2,ZB,given:['ZA','ZC','ZD']}),targets:['ZB'],ss});}),
+  C:(lv,i,ss)=>retry(()=>{const ZA=HALF(2,6),AA=HALF(1.5,4.5),BB=HALF(1.5,5);const ZB=ZA*BB/AA;if(!isNice(ZB)||ZB<2||ZB>9)return null;
+    return ssTask({title:'Wie weit ist B von Z entfernt?',M:mk({ZA,ZA2:ZA+AA,ZB,given:['ZA','AC','BD']}),targets:['ZB'],ss});}),
+  D:(lv,i,ss)=>retry(()=>{const ZB=HALF(2,5),ZB2=ZB+HALF(1.5,4),ZA=HALF(2,6);const ZA2=ZA*ZB2/ZB;if(!isNice(ZA2))return null;
+    return ssTask({title:'Den äußeren Punkt finden',M:mk({ZA,ZA2,ZB,given:['ZA','ZB','ZD']}),targets:['ZC'],ss});}),
+  /* AHS */
+  E:(lv,i,ss)=>retry(()=>{const ZA=HALF(2,6),AA=HALF(1,4),ZB2=rr(4,10,0.5);const ZB=ZA*ZB2/(ZA+AA);if(!isNice(ZB)||ZB<1.5)return null;
+    return ssTask({title:'Mit Nebenrechnung',M:mk({ZA,ZA2:ZA+AA,ZB,given:['ZA','AC','ZD']}),targets:['ZB'],ss});}),
+  F:(lv,i,ss)=>retry(()=>{const ZA=HALF(2.5,6),ZA2=HALF(1.5,4),ZB=HALF(2.5,7);const ZB2=ZB*ZA2/ZA;if(!isNice(ZB2))return null;
+    return ssTask({title:'X-Figur (Zentrum in der Mitte)',M:mk({x:true,ZA,ZA2,ZB,given:['ZA','ZC','ZB'],a1:-15}),targets:['ZD'],ss});}),
+  G:(lv,i,ss)=>retry(()=>{const ZA=HALF(2.5,6),ZA2=HALF(1.5,4),ZB2=HALF(1.5,5);const ZB=ZA*ZB2/ZA2;if(!isNice(ZB))return null;
+    return ssTask({title:'X-Figur mit Nebenrechnung',M:mk({x:true,ZA,ZA2,ZB,given:['ZA','AC','ZD'],a1:-15}),targets:['ZB'],ss});}),
+  H:(lv,i,ss)=>retry(()=>{const ZA=HALF(2,5),AA=HALF(1,4),ZB=HALF(2.5,6);const BB=ZB*AA/ZA;if(!isNice(BB))return null;
+    return ssTask({title:'Zwei Berechnungen',M:mk({ZA,ZA2:ZA+AA,ZB,given:['ZA','AC','ZB']}),targets:['BD',{id:'ZD',derive:true}],ss:ss?[ss,0]:0});})
+};
+/* ---------- 1. Strahlensatz, abwechslungsreicher (ab Ära 5): alle Strecken können gesucht sein, viele natürliche Zahlen ---------- */
+function s1Nums(){return retry(()=>{
+  const nat=()=>Math.random()<0.7;const val=(a,b)=>nat()?rr(a,b,1):rr(a,b,0.5);
+  const ZA=val(1.5,6),ZB=val(1.5,7),k=pick([1.5,2,2.5,3,4/3,5/3,5/4,7/4,3/2,2,8/5,6/5,7/5,9/5]);
+  const ZC=R(ZA*k,6),ZD=R(ZB*k,6);
+  if(![ZC,ZD].every(v=>isNice(v,1)))return null;if(ZC>10.5||ZD>10.5||ZC-ZA<1||ZD-ZB<1||Math.abs(ZA-ZB)<0.5)return null;
+  const all=[ZA,ZB,ZC,ZD,ZC-ZA,ZD-ZB];if(all.filter(v=>Math.abs(v-Math.round(v))<1e-9).length<3)return null;
+  return {ZA,ZB,ZC,ZD};});}
+const s1V=(title,given,target)=>(lv,i,ss)=>retry(()=>{const n=s1Nums();if(!n)return null;
+  return ssTask({title,M:mk({ZA:n.ZA,ZA2:n.ZC,ZB:n.ZB,given}),targets:[target],ss});});
+/* ---------- 2. Strahlensatz ---------- */
+function triOK(ZA,ZB,AB){const a=angZ(ZA,ZB,AB);return a>18&&a<55;}
+const S2={
+  A:(lv,i,ss)=>retry(()=>{const ZA=HALF(2,5),ZA2=ZA+HALF(1.5,4),AB=HALF(1.5,4.5);const A2=AB*ZA2/ZA;if(!isNice(A2))return null;
+    const ZB=retry(()=>{const z=HALF(2,7);return triOK(ZA,z,AB)?z:null;},60);if(!ZB||!triOK(ZA,ZB,AB))return null;
+    return ssTask({title:'Länge der Parallelen',M:mk({ZA,ZA2,ZB,AB,given:['ZA','ZC','AB']}),targets:['CD'],ss});}),
+  B:(lv,i,ss)=>retry(()=>{const AB=HALF(1.5,4),A2=AB+HALF(1,4),ZB=HALF(2,6);const ZB2=ZB*A2/AB;if(!isNice(ZB2))return null;
+    const ZA=retry(()=>{const z=HALF(2,7);return triOK(z,ZB,AB)?z:null;},60);if(!ZA||!triOK(ZA,ZB,AB))return null;
+    return ssTask({title:'Strahlenabschnitt über die Parallelen',M:mk({ZA,ZA2:ZA*A2/AB,ZB,AB,given:['AB','CD','ZB']}),targets:['ZD'],ss});}),
+  C:(lv,i,ss)=>retry(()=>{const ZB=HALF(2,5),ZB2=ZB+HALF(1.5,4),A2=HALF(3,7);const AB=A2*ZB/ZB2;if(!isNice(AB))return null;
+    const ZA=retry(()=>{const z=HALF(2,6);return triOK(z,ZB,AB)?z:null;},60);if(!ZA||!triOK(ZA,ZB,AB))return null;
+    return ssTask({title:'Die kürzere Parallele',M:mk({ZA,ZA2:ZA*ZB2/ZB,ZB,AB,given:['ZB','ZD','CD']}),targets:['AB'],ss});}),
+  D:(lv,i,ss)=>retry(()=>{const AB=HALF(1.5,4),A2=AB+HALF(1.5,4),ZA2=HALF(5,10);const ZA=ZA2*AB/A2;if(!isNice(ZA)||ZA<1.5)return null;
+    const ZB=retry(()=>{const z=HALF(2,7);return triOK(ZA,z,AB)?z:null;},60);if(!ZB||!triOK(ZA,ZB,AB))return null;
+    return ssTask({title:'Zentrum Z – wie weit weg?',M:mk({ZA,ZA2,ZB,AB,given:['AB','CD','ZC']}),targets:['ZA'],ss});}),
+  /* AHS */
+  E:(lv,i,ss)=>retry(()=>{const ZA=HALF(2,5),AA=HALF(1,4),AB=HALF(1.5,4);const A2=AB*(ZA+AA)/ZA;if(!isNice(A2))return null;
+    const ZB=retry(()=>{const z=HALF(2,7);return triOK(ZA,z,AB)?z:null;},60);if(!ZB||!triOK(ZA,ZB,AB))return null;
+    return ssTask({title:'Achtung Falle: ab Z messen!',M:mk({ZA,ZA2:ZA+AA,ZB,AB,given:['ZA','AC','AB']}),targets:['CD'],ss});}),
+  F:(lv,i,ss)=>retry(()=>{const ZA=HALF(2.5,6),ZA2=HALF(1.5,4),AB=HALF(2,5);const A2=AB*ZA2/ZA;if(!isNice(A2))return null;
+    const ZB=retry(()=>{const z=HALF(2,7);return triOK(ZA,z,AB)?z:null;},60);if(!ZB||!triOK(ZA,ZB,AB))return null;
+    return ssTask({title:'X-Figur: Parallele berechnen',M:mk({x:true,ZA,ZA2,ZB,AB,given:['ZA','ZC','AB'],a1:-15}),targets:['CD'],ss});}),
+  G:(lv,i,ss)=>retry(()=>{const ZA=HALF(2,5),AB=HALF(1.5,4),A2=AB+HALF(1,4);const ZA2=ZA*A2/AB;if(!isNice(ZA2)||ZA2-ZA<1)return null;
+    const ZB=retry(()=>{const z=HALF(2,7);return triOK(ZA,z,AB)?z:null;},60);if(!ZB||!triOK(ZA,ZB,AB))return null;
+    return ssTask({title:'Zwei Berechnungen',M:mk({ZA,ZA2,ZB,AB,given:['ZA','AB','CD']}),targets:['ZC',{id:'AC',derive:true}],ss:ss?[ss,0]:0});})
+};
+/* ---------- Komplexe Aufgaben (2–3 Berechnungen) ---------- */
+const SK={
+  std1:(lv,i,ss)=>retry(()=>{const ZA=HALF(2,5),AA=HALF(1,4),ZB=HALF(2,6),AB=HALF(1.5,4);const BB=ZB*AA/ZA,A2=AB*(ZA+AA)/ZA;
+    if(!isNice(BB)||!isNice(A2)||!triOK(ZA,ZB,AB))return null;
+    return ssTask({title:'Zwei Strecken gesucht',M:mk({ZA,ZA2:ZA+AA,ZB,AB,given:['ZA','AC','ZB','AB']}),targets:['BD','CD'],ss:[1,2]});}),
+  std2:(lv,i,ss)=>retry(()=>{const ZA=HALF(2,4),AA=HALF(1,3),A23=HALF(1,3),BB=HALF(1.5,4);const k=BB/AA,ZB=ZA*k,B23=A23*k;
+    if(!isNice(ZB)||!isNice(B23)||ZB<1.5||ZB>8)return null;
+    return ssTask({title:'Drei Parallelen',M:mk({ZA,ZA2:ZA+AA,ZA3:ZA+AA+A23,ZB,given:['ZA','AC','CE','BD']}),targets:['ZB','DF'],ss:[1,1],parName:sg('AB')+' ∥ '+sg('CD')+' ∥ '+sg('EF')});}),
+  ahs1:(lv,i,ss)=>retry(()=>{const ZA=HALF(2,5),AB=HALF(1.5,4),A2=AB+HALF(1,4),BB=HALF(1,4);const ZA2=ZA*A2/AB,AA=ZA2-ZA,ZB=ZA*BB/AA;
+    if(!isNice(ZA2)||!isNice(ZB)||AA<0.8||!triOK(ZA,ZB,AB))return null;
+    return ssTask({title:'Drei Berechnungen',M:mk({ZA,ZA2,ZB,AB,given:['ZA','AB','CD','BD']}),targets:['ZC',{id:'AC',derive:true},'ZB'],ss:[2,0,1]});}),
+  ahs2:(lv,i,ss)=>retry(()=>{const ZA=HALF(2.5,6),ZB=HALF(2.5,6),AB=HALF(2,5),A2=HALF(1,4);const ZA2=ZA*A2/AB,ZB2=ZB*A2/AB;
+    if(!isNice(ZA2)||!isNice(ZB2)||!triOK(ZA,ZB,AB)||A2>=AB)return null;
+    return ssTask({title:'X-Figur: drei Berechnungen',M:mk({x:true,ZA,ZA2,ZB,AB,given:['ZA','ZB','AB','CD'],a1:-15}),targets:['ZC','ZD',{id:'AC',derive:true}],ss:[2,1,0]});}),
+  ahs3:(lv,i,ss)=>retry(()=>{const ZA=HALF(1.5,3),AB=HALF(1,2.5),A2=AB+HALF(0.5,2),A3=A2+HALF(1,2.5);const ZA2=ZA*A2/AB,ZA3=ZA*A3/AB,ZB=retry(()=>{const z=HALF(1.5,5);return triOK(ZA,z,AB)?z:null;},60);
+    if(!isNice(ZA2)||!isNice(ZA3)||!ZB||!triOK(ZA,ZB,AB))return null;
+    return ssTask({title:'Drei Parallelen – Abstand berechnen',M:mk({ZA,ZA2,ZA3,ZB,AB,given:['ZA','AB','CD','EF']}),targets:['ZC','ZE',{id:'CE',derive:true}],ss:[2,2,0],parName:sg('AB')+' ∥ '+sg('CD')+' ∥ '+sg('EF')});})
+};
+/* ---------- Textaufgaben ---------- */
+const TX={
+  baum:()=>retry(()=>{const s=rr(1,2,0.25),t=rr(1.2,2.4,0.2),T=rr(9,24,0.5);const h=s*T/t;if(!isNice(h))return null;
+    return ssTask({title:'Wie hoch ist der Baum?',scene:'baum',icon:'🌳',sketch:true,ss:2,
+      M:mk({ZA:t,ZA2:T,ZB:Math.hypot(t,s),AB:s,unit:'m',given:['ZA','ZC','AB'],letters:{'ZA':'t','ZC':'T','AB':'s','CD':'h'},a1:0,draw:{phi:Math.atan(s/t)*180/Math.PI}}),
+      text:`Lisa möchte wissen, wie hoch der Baum vor der Schule ist. Sie stellt einen Stab senkrecht so auf, dass das Ende seines Schattens genau dort liegt, wo auch der Schatten des Baumes endet.<br><span class="given">s = ${f(s)} m</span> (Länge des Stabes) <span class="given">t = ${f(t)} m</span> (Schatten des Stabes) <span class="given">T = ${f(T)} m</span> (Schatten des Baumes)<br>Wie hoch ist der Baum (h)?`,
+      targets:['CD'],answerText:()=>`Der Baum ist ${f(h)} m hoch.`});}),
+  fluss:()=>retry(()=>{const a=rr(4,10,1),b=rr(5,12,1),c=rr(8,30,1);const x=a*c/b;if(!isNice(x)||x<6||x>40)return null;
+    return ssTask({title:'Wie breit ist der Fluss?',scene:'fluss',icon:'🏞️',sketch:true,ss:1,
+      M:mk({ZA:a,ZA2:a+x,ZB:b,unit:'m',given:['ZA','ZB','BD'],letters:{'ZA':'a','AC':'x','ZB':'b','BD':'c'},phi:32}),
+      text:`Die Klasse will die Breite eines Flusses bestimmen, ohne ihn zu überqueren. Am Ufer steckt sie Pflöcke Z, A, B und D so ab, dass A am Ufer liegt, der Baum C am anderen Ufer genau in der Verlängerung von Z über A liegt und AB parallel zu CD ist.<br><span class="given">a = ${a} m</span> (Z bis A) <span class="given">b = ${b} m</span> (Z bis B) <span class="given">c = ${c} m</span> (B bis D)<br>Wie breit ist der Fluss (x)?`,
+      targets:['AC'],answerText:()=>`Der Fluss ist ${f(x)} m breit.`});}),
+  rampe:()=>retry(()=>{const a=rr(1,3,0.5),h=rr(0.2,0.6,0.1),b=rr(4,10,0.5);const H=h*b/a;if(!isNice(H)||H>2.5)return null;
+    return ssTask({title:'Stützen für eine Rampe',scene:'rampe',icon:'♿',sketch:true,ss:2,
+      M:mk({ZA:a,ZA2:b,ZB:Math.hypot(a,h),AB:h,unit:'m',given:['ZA','ZC','AB'],letters:{'ZA':'a','ZC':'b','AB':'h','CD':'x'},a1:0,draw:{phi:Math.max(8,Math.atan(h/a)*180/Math.PI)}}),
+      text:`Für den Schuleingang wird eine gerade Rampe gebaut. Sie beginnt am Boden im Punkt Z und wird durch senkrechte Stützen getragen.<br>Die erste Stütze steht <span class="given">a = ${f(a)} m</span> von Z entfernt und ist <span class="given">h = ${f(h)} m</span> hoch. Die letzte Stütze steht <span class="given">b = ${f(b)} m</span> von Z entfernt.<br>Wie hoch muss die letzte Stütze sein (x)?`,
+      targets:['CD'],answerText:()=>`Die letzte Stütze muss ${f(H)} m hoch sein.`});}),
+  loch:()=>retry(()=>{const G=rr(20,60,5),g=rr(50,150,10),b=rr(10,25,5);const B=G*b/g;if(!isNice(B))return null;
+    return ssTask({title:'Die Lochkamera',scene:'loch',icon:'📷',sketch:true,ss:2,
+      M:mk({ts:[g,-b],ZA:g,ZB:Math.hypot(g,G),AB:G,unit:'cm',given:['ZA','ZC','AB'],letters:{'ZA':'g','ZC':'b','AB':'G','CD':'B'},a1:0,draw:{ts:[3,-1.9],lam:Math.hypot(1,0.6),mu:0.6,phi:Math.atan(0.6)*180/Math.PI}}),
+      text:`Im Physikunterricht baut Tim eine Lochkamera. Eine Kerze steht vor dem kleinen Loch Z, auf der Rückwand entsteht ein (verkehrtes) Bild der Kerze.<br><span class="given">G = ${G} cm</span> (Höhe der Kerze) <span class="given">g = ${g} cm</span> (Abstand Kerze – Loch) <span class="given">b = ${b} cm</span> (Abstand Loch – Rückwand)<br>Wie groß ist das Bild der Kerze (B)?`,
+      targets:['CD'],answerText:()=>`Das Bild ist ${f(B)} cm groß.`});}),
+  /* AHS */
+  daumen:()=>retry(()=>{const a=rr(55,70,5),e=rr(6,7,0.5),w=rr(6,20,1);const D=w*a/e;if(!isNice(D))return null;
+    return ssTask({title:'Der Daumensprung',scene:'daumen',icon:'👍',sketch:true,ss:2,
+      M:mk({ts:[D,-a],ZA:D,ZB:Math.hypot(D,w),AB:w,unit:'m',given:['ZC','AB','CD'],letters:{'ZA':'d','ZC':'a','AB':'w','CD':'e'},a1:0,draw:{ts:[3.2,-1.9],lam:Math.hypot(1,0.55),mu:0.55,phi:Math.atan(0.55)*180/Math.PI}}),
+      text:`Daumensprung: Paul streckt den Arm aus und peilt mit dem linken Auge über den Daumen eine Hausecke an. Dann schließt er das linke und öffnet das rechte Auge – der Daumen „springt“ an der Hauswand entlang.<br><span class="given">a = ${a} cm</span> (Auge bis Daumen) <span class="given">e = ${f(e)} cm</span> (Abstand der Augen) <span class="given">w = ${w} m</span> (so weit springt der Daumen an der Wand)<br>Wie weit ist Paul vom Haus entfernt (d)? <i>Tipp: a und e haben dieselbe Einheit – sie kürzen sich weg.</i>`,
+      targets:['ZA'],answerText:()=>`Paul ist ${f(D)} m vom Haus entfernt.`});}),
+  laterne:()=>retry(()=>{const h=rr(1.5,1.9,0.1),s=rr(1.5,4,0.5),d=rr(2,6,0.5);const H=h*(s+d)/s;if(!isNice(H))return null;
+    return ssTask({title:'Wie hoch ist die Laterne?',scene:'laterne',icon:'💡',sketch:true,ss:2,
+      M:mk({ZA:s,ZA2:s+d,ZB:Math.hypot(s,h),AB:h,unit:'m',given:['ZA','AC','AB'],letters:{'ZA':'s','AC':'d','AB':'h','CD':'H','ZC':'L'},a1:0,draw:{phi:Math.atan(h/s)*180/Math.PI}}),
+      text:`Am Abend steht Emma <span class="given">d = ${f(d)} m</span> von einer Straßenlaterne entfernt. Emma ist <span class="given">h = ${f(h)} m</span> groß, ihr Schatten ist <span class="given">s = ${f(s)} m</span> lang.<br>Wie hoch hängt die Lampe der Laterne (H)? <i>(L = Abstand vom Schattenende bis zur Laterne)</i>`,
+      targets:['CD'],answerText:()=>`Die Lampe hängt in ${f(H)} m Höhe.`});}),
+  dach:()=>retry(()=>{const s=rr(5,9,0.5),u=rr(1.5,3.5,0.5),b=rr(7,12,0.5);const q=b*(s-u)/s;if(!isNice(q)||b>=1.8*s)return null;
+    return ssTask({title:'Der Querbalken im Dach',scene:'dach',icon:'🏠',sketch:true,ss:2,
+      M:mk({ZA:s-u,ZA2:s,ZB:s-u,AB:b*(s-u)/s,unit:'m',given:['ZC','AC','CD'],letters:{'ZC':'s','AC':'u','CD':'b','AB':'q','ZA':'o'},a1:270-Math.asin(b/(2*s))*180/Math.PI}),
+      text:`Ein Satteldach hat zwei gleich lange Dachsparren mit <span class="given">s = ${f(s)} m</span>. Unten sind die Sparren <span class="given">b = ${f(b)} m</span> voneinander entfernt. Ein waagrechter Querbalken wird <span class="given">u = ${f(u)} m</span> (entlang des Sparrens gemessen) oberhalb der Sparren-Enden eingebaut.<br>Wie lang muss der Querbalken sein (q)? <i>(o = oberes Stück des Sparrens)</i>`,
+      targets:['AB'],answerText:()=>`Der Querbalken muss ${f(q)} m lang sein.`});}),
+  fluss2:()=>retry(()=>{const a=rr(3,8,1),m=rr(4,10,1),n=m+rr(6,30,1);const ZA2=a*n/m,x=ZA2-a;if(!isNice(ZA2)||x<5)return null;
+    return ssTask({title:'Flussbreite mit zwei Rechnungen',scene:'fluss2',icon:'🏞️',sketch:true,ss:[2,0],
+      M:mk({ZA:a,ZA2,ZB:retry(()=>{const z=rr(a*0.8,a*1.6,0.5);return triOK(a,z,m)?z:null;},60)||a,AB:m,unit:'m',given:['ZA','AB','CD'],letters:{'ZA':'a','AC':'x','AB':'m','CD':'n','ZC':'e'}}),
+      text:`Um die Breite x eines Flusses zu bestimmen, wird vom Punkt Z aus gepeilt: A liegt am diesseitigen Ufer, C (ein Baum) am anderen Ufer, beide auf einer Linie mit Z. Die Strecken AB und CD sind parallel.<br><span class="given">a = ${a} m</span> (Z bis A) <span class="given">m = ${m} m</span> (A bis B) <span class="given">n = ${n} m</span> (C bis D)<br>Berechne zuerst e (Z bis C) und dann die Flussbreite x.`,
+      targets:['ZC',{id:'AC',derive:true}],answerText:()=>`Der Fluss ist ${f(x)} m breit (e = ${f(ZA2)} m).`});})
+};
+
+/* ================= Neu (wie im Schulbuch): Scheitelpunkt S, Punkte A, A′ und B, B′ – manchmal Buchstaben wie in Aufg. 811/813 ================= */
+const withLab=(fn,fix)=>(lv,i,ss)=>{const o=CUR_LAB;CUR_LAB=fix||(Math.random()<0.75?LAB_S:LAB_AE);try{return fn(lv,i,ss);}finally{CUR_LAB=o;}};
+const S1N={standard:[S1.A,S1.B,S1.C,S1.D].map(g=>withLab(g)),ahs:[S1.E,S1.H,S1.C,S1.B,S1.A,S1.D].map(g=>withLab(g))};
+const S2N={standard:[S2.A,S2.B,S2.C,S2.D].map(g=>withLab(g)),ahs:[S2.E,S2.G,S2.B,S2.D,S2.A].map(g=>withLab(g))};
+/* 2. Strahlensatz, alle Möglichkeiten: x auf g, auf h, auf jedem Strahl (ab S) oder als Stück (mit Klammer) */
+const s2V=(title,given,target)=>(lv,i,ss)=>retry(()=>{const n=s1Nums();if(!n)return null;const k=n.ZC/n.ZA;
+  const g=retry(()=>{const v=Math.random()<0.7?rr(1.5,6,1):rr(1.5,6,0.5);return isNice(v*k,1)&&v*k<=11&&triOK(n.ZA,n.ZB,v)?v:null;},60);if(!g)return null;
+  return ssTask({title,M:mk({ZA:n.ZA,ZA2:n.ZC,ZB:n.ZB,AB:g,given}),targets:[target],ss});});
+const S2V={
+  par:[s2V('Länge der Parallelen',['ZA','ZC','AB'],'CD'),s2V('Länge der Parallelen',['ZA','ZC','CD'],'AB'),
+       s2V('Länge der Parallelen',['ZB','ZD','AB'],'CD'),s2V('Länge der Parallelen',['ZB','ZD','CD'],'AB')].map(g=>withLab(g)),
+  parNR:[s2V('Länge der Parallelen',['ZA','AC','AB'],'CD'),s2V('Länge der Parallelen',['ZB','BD','CD'],'AB')].map(g=>withLab(g)),
+  ray:[s2V('Strecke auf dem Strahl',['ZC','AB','CD'],'ZA'),s2V('Strecke auf dem Strahl',['ZA','AB','CD'],'ZC'),
+       s2V('Strecke auf dem Strahl',['ZD','AB','CD'],'ZB'),s2V('Strecke auf dem Strahl',['ZB','AB','CD'],'ZD')].map(g=>withLab(g)),
+  piece:[s2V('Ein Stück auf dem Strahl',['ZA','AB','CD'],'AC'),s2V('Ein Stück auf dem Strahl',['ZB','AB','CD'],'BD')].map(g=>withLab(g))
+};
+const S1V={
+  standard:[s1V('Abschnitte auf den Strahlen',['ZA','AC','ZB'],'BD'),s1V('Strecke ab dem Zentrum Z',['ZA','ZC','ZD'],'ZB'),
+    s1V('Den äußeren Punkt finden',['ZA','ZB','ZD'],'ZC'),s1V('Den inneren Punkt finden',['ZC','ZB','ZD'],'ZA'),
+    s1V('Ein Stück auf dem Strahl',['ZA','ZB','BD'],'AC'),s1V('Die ganze Strecke auf dem zweiten Strahl',['ZA','ZC','ZB'],'ZD')].map(g=>withLab(g)),
+  ahs:[s1V('Wie weit ist B von Z entfernt?',['ZA','AC','BD'],'ZB'),s1V('Den inneren Punkt finden',['AC','ZB','BD'],'ZA'),
+    s1V('Mit Nebenrechnung',['ZA','AC','ZD'],'ZB'),s1V('Mit Nebenrechnung',['ZC','ZD','BD'],'ZA'),
+    s1V('Ein Stück auf dem Strahl',['ZC','ZB','BD'],'AC'),S1.H].map(g=>withLab(g))
+};
+/* Rechteck mit Diagonale (wie Aufgabe 812): kleines Rechteck in der Ecke S, seine Ecke liegt auf der Diagonale */
+function rectTask(lv,i,ss,unkWidth){return retry(()=>{
+  const W=pick([4,5,6,7,8]),H=pick([2.5,3,3.5,4,4.5,5,5.5]);if(H>=W)return null;
+  let w,a;if(!unkWidth){w=HALF(1.5,W-1);a=H*w/W;if(!isNice(a,2)||a<1||a>H-0.5)return null;}
+  else{a=HALF(1,H-0.5);w=W*a/H;if(!isNice(w,2)||w<1.5||w>W-0.8)return null;}
+  const phi=Math.atan(H/W)*180/Math.PI,dg=Math.hypot(W,H)/W;
+  const extra=(pt)=>{const S=pt['S'],A=pt['A'],A2=pt['A′'],B=pt['B'],B2=pt['B′'],TL=V.add(S,V.sub(B2,A2)),tl=V.add(S,V.sub(B,A));
+    return `<polygon points="${[S,tl,B,A].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" style="fill:#fde68a;fill-opacity:.45;stroke:none"/>`+
+      [[S,TL],[TL,B2]].map(([p,q])=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" style="stroke:var(--ink);stroke-width:2"/>`).join('')+`<line x1="${tl[0].toFixed(1)}" y1="${tl[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" style="stroke:var(--ink);stroke-width:1.6;stroke-dasharray:6 4"/>`;};
+  const o=CUR_LAB;CUR_LAB=LAB_S;let M;
+  try{M=mk({ZA:w,ZA2:W,ZB:w*dg,AB:a,phi,a1:0,given:unkWidth?['AB','ZC','CD']:['ZA','ZC','CD'],letters:unkWidth?{ZA:'b'}:{AB:'a'},lettersPart:true,draw:{phi,noGH:true,extra}});}finally{CUR_LAB=o;}
+  const t=ssTask({title:'Rechteck mit Diagonale',M,targets:[unkWidth?'ZA':'AB'],ss:ss||0,extra:false,
+    parTxt:`Das große und das kleine (gelbe) Rechteck haben die Ecke S gemeinsam, die Ecke des kleinen Rechtecks liegt auf der Diagonale.`});
+  const L=unkWidth?'b':'a',v=unkWidth?w:a,o2=unkWidth?a:w;
+  t.text+=`<br>Berechne ${L}. Berechne dann den <b>Flächeninhalt</b> und den <b>Umfang</b> des kleinen Rechtecks.`;
+  t.steps.push(calcStep('Flächeninhalt','A',[o2,v],['·'],R(o2*v,4),'cm²',{prompt:'Flächeninhalt des kleinen Rechtecks: A = Länge · Breite.'}));
+  t.steps.push(calcStep('Umfang: Länge + Breite','',[o2,v],['+'],R(o2+v,4),'cm',{prompt:'Umfang: u = 2 · (Länge + Breite). Rechne zuerst die Klammer.'}));
+  t.steps.push(calcStep('Umfang','u',[2,R(o2+v,4)],['·'],R(2*(o2+v),4),'cm',{final:true}));
+  t.answer=()=>`${L} = ${f(v)} cm, A = ${f(R(o2*v,4))} cm², u = ${f(R(2*(o2+v),4))} cm`;
+  return t;});}
+/* zwei gesuchte Strecken wie Aufgabe 813 (Scheitel A, Maße in mm) */
+const T813=(lv,i,ss)=>retry(()=>{const ZB=rr(20,40,2),BD=rr(10,24,2),AC=rr(12,30,2),CD=rr(30,64,2);const ZA=ZB*AC/BD,AB=CD*ZB/(ZB+BD);
+  if(!Number.isInteger(ZA)||!isNice(AB,1)||ZA<15||ZA>70||!triOK(ZA,ZB,AB))return null;
+  const o=CUR_LAB;CUR_LAB=LAB_AE;let M;try{M=mk({ZA,ZA2:ZA+AC,ZB,AB,unit:'mm',given:['AC','CD','BD','ZB']});}finally{CUR_LAB=o;}
+  return ssTask({title:'Zwei Strecken berechnen (Maße in mm)',M,targets:['ZA','AB'],ss:[1,2]});});
+const SKN={standard:[withLab(SK.std1),(l,i)=>rectTask(l,i,2,false),T813,withLab((l,i)=>S1.A(l,i,1)),withLab((l,i)=>S2.A(l,i,2)),withLab((l,i)=>S2.C(l,i,2))],
+  ahs:[withLab(SK.ahs1),(l,i)=>rectTask(l,i,2,Math.random()<.5),T813,withLab(SK.std1),withLab((l,i)=>S2.E(l,i,2)),withLab(SK.std2)]};
+
+/* 1. und 2. Strahlensatz abwechselnd: zuerst erkennen, welcher Strahlensatz und warum – dann lösen wie im Heft (über Kreuz, Umformungsstrich) */
+const ssPick=(L,ss)=>(lv,i)=>{for(let k=0;k<40;k++){const t=pick(L[lv]||L.ahs||L.standard)(lv,i,ss);if(!t)continue;
+  /* beim 1. Strahlensatz keine Parallele in den Angaben – sonst wäre das Erkennen unfair */
+  if(ss===1&&t.M.o.given.some(id=>t.M.byId[id]&&t.M.byId[id].kind==='par'))continue;
+  t.title='Welcher Strahlensatz passt?';return t;}return null;};
+const MIX_OLD={standard:[ssPick(S1V,1),ssPick(S2N,2),ssPick(S1V,1),ssPick(S2N,2)],ahs:[ssPick(S1V,1),ssPick(S2N,2),ssPick(S1V,1),ssPick(S2N,2)]};
+/* ab Ära 6: Beispiel 1 ohne Klammer, Beispiel 3 immer mit Klammer (Monom mal Binom, z. B. a/(a + x)) */
+const sub=(L,ix)=>({standard:ix.standard.map(i=>L.standard[i]),ahs:ix.ahs.map(i=>L.ahs[i])});
+const S1_FLAT=sub(S1V,{standard:[1,2,3,5],ahs:[2,3]}),S1_BRACKET=sub(S1V,{standard:[0,4],ahs:[0,1,4]});
+const MIX_NEW={standard:[ssPick(S1_FLAT,1),ssPick(S2N,2),ssPick(S1_BRACKET,1),ssPick(S2N,2)],ahs:[ssPick(S1_FLAT,1),ssPick(S2N,2),ssPick(S1_BRACKET,1),ssPick(S2N,2)]};
+/* ab Ära 7: in jeder Runde x einmal auf einer Parallelen, einmal auf einem Strahl ab S und einmal als Stück auf einem Strahl (Klammer) */
+const L2=a=>({standard:a,ahs:a});
+const S1_ALLFLAT={standard:S1V.standard.filter((g,i)=>[1,2,3,5].includes(i)),ahs:[...S1V.standard.filter((g,i)=>[1,2,3,5].includes(i)),S1V.ahs[2],S1V.ahs[3]]};
+const MIX7={standard:[ssPick(S1_ALLFLAT,1),ssPick(L2(S2V.par),2),ssPick(S1_BRACKET,1),ssPick(L2(S2V.ray),2)],
+  ahs:[ssPick(S1_ALLFLAT,1),ssPick(L2([...S2V.par,...S2V.parNR]),2),ssPick({ahs:[...S1_BRACKET.ahs,...S1_BRACKET.standard]},1),ssPick(L2([...S2V.ray,...S2V.piece]),2)]};
+const TOPIC={id:'strahlensatzmix',ver:1,short:'1. und 2. Strahlensatz gemischt',round:4,fixedOrder:true,prevWays:true,eqStrike:true,ssWhy:true,genAt:e=>2,
+  get gens(){return FS_isPre6()?MIX_OLD:FS_isPre7()?MIX_NEW:MIX7;}};
+
+/* ================= Geometrie-Übungen: gemeinsame Grundlage =================
+   Jede Übung definiert vorher ein Objekt TOPIC = {id, ver, round, merke, gens:{standard:[...], ahs:[...]}}
+   Jeder Generator liefert eine Aufgabe {title, text, fig(t), steps:[...], answer(t)}            */
+const $=s=>document.querySelector(s);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const R=(x,d=2)=>Math.round((x+(x>=0?1:-1)*1e-9)*10**d)/10**d;
+const f=(x,d=2)=>String(R(x,d)).replace('.',',').replace('-','−');
+const isNice=(x,d=2)=>Math.abs(R(x,d)-x)<1e-7;
+const rr=(a,b,st)=>R(a+rnd(Math.round((b-a)/st)+1)*st,3);
+function parseNum(s){s=String(s).trim().replace(/\s/g,'').replace(/,/g,'.').replace(/−/g,'-');if(s==='')return NaN;
+  const m=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(m)return +m[1]/+m[2];return /^-?\d*\.?\d+$/.test(s)?Number(s):NaN;}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+const sg=n=>`<span class="sg">${n}</span>`;
+const FR=(a,b)=>`<span class="fr"><span>${a}</span><i class="bar"></i><span>${b}</span></span>`;   /* Bruch mit langem Bruchstrich */           /* Streckenname mit Strich darüber */
+function near(v,ans,tol){if(tol==null)tol=isNice(ans,3)?1e-6:0.0051;return Math.abs(v-ans)<=tol+1e-9;}
+function fsHash(s){let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function fsSeeded(seed){let a=fsHash(seed);return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+const ROUND=TOPIC.round||6;
+const state={level:'standard',nameLocked:false,cur:0,tasks:[],merkeShown:false,merkeOk:false};
+let task=null;
+
+/* ---------- Runde ---------- */
+function newRound(){
+  const gens=TOPIC.gens[state.level];let list=[];
+  while(list.length<ROUND)list.push(...(TOPIC.fixedOrder?gens:shuffle(gens)));
+  list=list.slice(0,ROUND);
+  if(!TOPIC.fixedOrder)for(let i=1;i<list.length;i++)if(list[i]===list[i-1]){const j=list.findIndex((g,k)=>k>i&&g!==list[i]&&g!==list[i-1]);if(j>0)[list[i],list[j]]=[list[j],list[i]];}
+  state.tasks=list.map((g,i)=>initTask(g,Math.floor(Math.random()*1e9),i));
+  state.cur=0;$('#summary').hidden=true;$('#summary').innerHTML='';$('#main').hidden=false;
+  showTask(0);
+}
+function genTask(g,seed,i){const o=Math.random;Math.random=fsSeeded('task'+seed);try{return g(state.level,i);}finally{Math.random=o;}}
+function initTask(g,seed,i){const t=genTask(g,seed,i);t._gen=g;t._seed=seed;return Object.assign(t,{status:'open',errors:0,shown:0,shownSteps:[],errSteps:new Set(),errKeys:new Set(),ms:0,
+    stepIdx:0,flags:t.flags||{},sel:[],way:[],wasSkipped:false,answerText:''});}
+
+/* ---------- Navigation ---------- */
+function renderNav(){
+  const nav=$('#tasknav');
+  nav.innerHTML=state.tasks.map((t,i)=>`<button class="tnav ${t.status==='solved'?'solved':''} ${t.status==='skipped'?'skipped':''} ${i===state.cur?'cur':''} ${t.shown?'eye':''}" data-i="${i}" ${state.nameLocked?'':'disabled'}>${i+1}</button>`).join('')+
+    (state.nameLocked?'<button class="tnav merk" id="navMerke">📒 Merkhilfe</button>':'');
+  nav.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>showTask(+b.dataset.i));
+  const m=$('#navMerke');if(m)m.onclick=()=>{const mm=$('#merke');mm.hidden=!mm.hidden;if(!mm.hidden)mm.scrollIntoView({behavior:'smooth'});};
+  const solved=state.tasks.filter(t=>t.status==='solved').length;
+  $('#score').textContent=state.nameLocked?`Aufgabe ${state.cur+1} von ${state.tasks.length} · gelöst: ${solved}`:'';
+}
+function showTask(i){
+  state.cur=i;task=state.tasks[i];renderNav();
+  if(task.status!=='solved'&&task.stepIdx===0&&repFocus(task))autoSkip();
+  $('#taskText').innerHTML=`<p class="ttitle">${task.icon?task.icon+' ':''}Beispiel ${i+1}: ${task.title}</p>${repFocus(task)?'<p class="tapnote">🔁 Du wiederholst nur die Schritte, bei denen du Fehler hattest. Der Rest ist schon ausgefüllt.</p>':''}<div class="story">${task.text}</div>`;
+  renderFig();renderWay();renderSteps();
+  $('#skipBtn').hidden=!state.nameLocked||task.status==='solved';
+  const d=$('#done');
+  if(task.status==='solved'){d.hidden=false;$('#doneText').innerHTML='✓ '+(task.answerText||'Gelöst!');setNext();}else d.hidden=true;
+}
+function nextOpen(){const L=state.tasks;for(let k=1;k<=L.length;k++){const j=(state.cur+k)%L.length;if(L[j].status!=='solved')return j;}return -1;}
+function setNext(){const j=nextOpen(),b=$('#nextBtn');b.textContent=j>=0?'Nächste Aufgabe →':'Zur Auswertung →';
+  b.disabled=false;}
+
+/* ---------- Figur ---------- */
+function renderFig(){
+  const el=$('#fig');el.innerHTML=task.fig?task.fig(task):'';
+  const st=task.steps[task.stepIdx];
+  el.classList.toggle('tapping',!!(state.nameLocked&&st&&(st.type==='tap'||st.type==='tapany'||st.type==='tapset'||st.type==='tapsegs'||st.type==='pairs')&&task.status!=='solved'));
+  const n=$('#tapnote');n.hidden=!el.classList.contains('tapping');if(!n.hidden)n.textContent=st.tapnote||'👆 Tippe in der Zeichnung.';
+}
+$('#fig').addEventListener('click',e=>{
+  const h=e.target.closest('[data-hit]');if(!h||!state.nameLocked||!task||task.status==='solved')return;
+  const st=task.steps[task.stepIdx];if(!st)return;
+  if(st.type==='pairs'){const id=h.dataset.hit;if(!id.startsWith('P:'))return;const f=task.flags.found=task.flags.found||[];if(f.includes(id))return;
+    const card=document.querySelector('.step.cur');
+    if(!task.sel.length){task.sel=[id];renderFig();return;}
+    if(task.sel[0]===id){task.sel=[];renderFig();return;}
+    const a=task.sel[0],g=st.groups.find(x=>x.includes(a));task.sel=[];
+    if(g&&g.includes(id)){f.push(a,id);(task.flags.pairNo=task.flags.pairNo||{})[a]=task.flags.pairNo[id]=f.length/2;renderFig();
+      if(st.groups.every(x=>x.every(y=>f.includes(y))))complete(st,false);else{const fb=card.querySelector('.fb');fb.className='fb ok';fb.textContent='✓ Richtig! Weiter so.';}}
+    else{renderFig();fail(st,card,st.wrongMsg||'Diese beiden passen nicht zusammen.');}
+    return;}
+  if(st.type==='tapsegs'){const id=h.dataset.hit;if(id.startsWith('L:'))return;const card=document.querySelector('.step.cur');st._segs=st._segs||[null,null,null,null];
+    if(!st._segs.includes(null))return;
+    if(!task.sel.length){task.sel=[id];renderFig();hint(card,`${id} ✓ – jetzt den zweiten Endpunkt.`);return;}
+    if(task.sel[0]===id){task.sel=[];renderFig();clrFb(card);return;}
+    const a=task.sel[0];task.sel=[];const sid=st.segOf(a,id);
+    if(!sid){renderFig();hint(card,`Zwischen ${a} und ${id} gibt es keine Strecke auf einem Strahl oder einer Parallelen. Tippe neu.`);return;}
+    st._segs[st._segs.indexOf(null)]=sid;task.flags.tsegs=st._segs.filter(Boolean);renderFig();if(st._draw)st._draw();
+    if(st._segs.includes(null)){hint(card,'✓ '+st.disp(sid)+' – weiter mit der nächsten Strecke.');return;}
+    const r=st.check(st._segs.slice(),task);
+    if(r&&r.ok){st._ids=st._segs.slice();task.flags.tsegs=[];if(r.insert){const prev=st.after;st.after=t=>{const x=prev?prev(t):null;return [...(Array.isArray(x)?x:[]),...r.insert];};}complete(st,false);}
+    else{st._segs=[null,null,null,null];task.flags.tsegs=[];renderFig();if(st._draw)st._draw();fail(st,card,((r&&r.msg)||'Das stimmt noch nicht.')+' Tippe die Strecken noch einmal an.');}
+    return;}
+  if(st.type==='tapset'){const id=h.dataset.hit;if(!id.startsWith('L:'))return;const i=task.sel.indexOf(id);if(i>=0)task.sel.splice(i,1);else task.sel.push(id);renderFig();if(st._upd)st._upd();return;}
+  if(st.type==='tapany'){const id=h.dataset.hit,card=document.querySelector('.step.cur'),ok=m=>{const fb=card.querySelector('.fb');fb.className='fb ok';fb.textContent=m;};
+    if(st.first&&!task.sel.length){if(id===st.first){task.sel=[id];renderFig();ok(st.partMsg||'✓ Richtig! Weiter so.');}else fail(st,card,st.orderMsg||'Tippe zuerst den richtigen Startpunkt an.');return;}
+    if(id===st.first)return;
+    if(st.ok(id,task)){task.sel.push(id);if(st.pick)st.pick(id,task);complete(st,false);}
+    else{h.classList.add('flash');setTimeout(()=>h.classList.remove('flash'),700);fail(st,card,st.wrongMsg?st.wrongMsg(id):'Das passt nicht.');}
+    return;}
+  if(st.type!=='tap')return;
+  const id=h.dataset.hit,card=document.querySelector('.step.cur');
+  if(st.guard&&!task.sel.includes(id)){const g=st.guard(id,task);if(g!==true){const fb=card.querySelector('.fb');fb.className='fb info';fb.innerHTML=g;return;}}
+  if(st.targets.includes(id)&&!task.sel.includes(id)){
+    if(st.ordered&&st.targets[task.sel.length]!==id){fail(st,card,st.orderMsg||'Die Reihenfolge stimmt nicht.');return;}
+    task.sel.push(id);renderFig();
+    if(st.targets.every(x=>task.sel.includes(x)))complete(st,false);
+    else{const fb=card.querySelector('.fb');fb.className='fb ok';fb.textContent=st.partMsg?st.partMsg(task.sel):'✓ Richtig! Weiter so.';}
+  }else if(task.sel.includes(id)){return;}
+  else{h.classList.add('flash');setTimeout(()=>h.classList.remove('flash'),700);fail(st,card,st.wrongMsg?st.wrongMsg(id):'Das passt nicht. Schau genau hin!');}
+});
+
+/* ---------- Rechenweg wie im Heft ---------- */
+function addWay(lines){if(!lines)return;(Array.isArray(lines)?lines:[lines]).forEach(l=>{if(typeof l==='string')l={html:l};task.way.push(Object.assign({col:'main'},l));});}
+/* Gelöste Beispiele aus einem gespeicherten Fortschritt haben keinen Rechenweg mehr → dieselbe Aufgabe (gleicher Seed)
+   im Hintergrund mit den Lösungen durchrechnen und den Rechenweg übernehmen */
+function rebuildWay(t,k){const keep=task,orand=Math.random;
+  try{const c=initTask(t._gen,t._seed,k);task=c;
+    for(let g=0;g<300&&c.stepIdx<c.steps.length;g++){const st=c.steps[c.stepIdx];try{if(st.prep&&!st._prepped){st._prepped=true;st.prep(c,st);}}catch(e){}try{if(TYPES[st.type].render)TYPES[st.type].render(st,document.createElement('div'));}catch(e){}if(TYPES[st.type].solve)TYPES[st.type].solve(st);st.done=true;
+      const ins=st.after?st.after(c):null;if(st.way)addWay(typeof st.way==='function'?st.way(c):st.way);
+      if(Array.isArray(ins)&&ins.length)c.steps.splice(c.stepIdx+1,0,...ins);c.sel=[];c.stepIdx++;}
+    t.way=c.way;}catch(e){}finally{task=keep;Math.random=orand;}}
+/* Rechenwege der vorherigen Beispiele weiter sichtbar lassen (TOPIC.prevWays) */
+/* ---------- Pfeile (Monom mal Binom) wie im Heft ---------- */
+/* expr: [{t:'fac',g,html} | {t:'trm',g,i,html} | {t:'op',html}] ; arr: [[g,i],…] */
+function arrExprHTML(expr,arr,picking,selF){
+  return `<div class="arrscroll"><div class="arrx ${picking?'picking':''}" data-arr='${JSON.stringify(arr||[])}'>`+expr.map(k=>k.t==='fac'?`<span class="tk fac ${selF===k.g?'sel':''}" data-g="${k.g}">${k.html}</span>`:
+    k.t==='trm'?`<span class="tk trm ${(arr||[]).some(a=>a[0]===k.g&&a[1]===k.i)?'got':''}" data-g="${k.g}" data-i="${k.i}">${k.html}</span>`:`<span class="tk op">${k.html}</span>`).join('')+'</div></div>';}
+function drawArrows(wrap){
+  const arr=JSON.parse(wrap.dataset.arr||'[]');const old=wrap.querySelector('svg.arrows');if(old)old.remove();if(!arr.length||wrap.offsetParent===null)return;
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('class','arrows');svg.setAttribute('width',wrap.scrollWidth);svg.setAttribute('height',wrap.offsetHeight);
+  const mid='ah'+Math.random().toString(36).slice(2,8);
+  svg.innerHTML=`<defs><marker id="${mid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--arrow);stroke:none"/></marker></defs>`;
+  const box=wrap.getBoundingClientRect(),fs=parseFloat(getComputedStyle(wrap).fontSize)||24;
+  arr.forEach(([g,i])=>{const f=wrap.querySelector(`.tk.fac[data-g="${g}"]`),tm=wrap.querySelector(`.tk.trm[data-g="${g}"][data-i="${i}"]`);if(!f||!tm)return;
+    const fr=f.getBoundingClientRect(),tr=tm.getBoundingClientRect(),x1=fr.left+fr.width/2-box.left,x2=tr.left+tr.width/2-box.left,y=Math.min(fr.top,tr.top)-box.top-2;
+    const lift=fs*0.8+Math.min(fs*1.25,Math.abs(x2-x1)*0.22),pth=document.createElementNS(ns,'path');
+    pth.setAttribute('d',`M${x1},${y} C${x1},${y-lift} ${x2},${y-lift} ${x2},${y}`);pth.setAttribute('marker-end',`url(#${mid})`);svg.appendChild(pth);});
+  wrap.prepend(svg);}
+function drawAllArrows(){requestAnimationFrame(()=>document.querySelectorAll('.arrx[data-arr]').forEach(drawArrows));}
+window.addEventListener('resize',drawAllArrows);
+function renderPrevWays(){
+  if(TOPIC.prevWays===false)return;const w=$('#way');let box=document.getElementById('prevWays');
+  if(!box){box=document.createElement('div');box.id='prevWays';w.parentNode.insertBefore(box,w.nextSibling);
+    const st=document.createElement('style');st.textContent='#prevWays{margin-top:12px}#prevWays .pw{border:1.5px dashed var(--line,#c9d3e3);border-radius:12px;padding:8px 12px;margin:8px 0;opacity:.9}#prevWays .pwt{font-weight:700;margin-bottom:4px}#prevWays h4{margin:6px 0 2px}';document.head.appendChild(st);}
+  /* gelöste Beispiele aus einem gespeicherten Fortschritt haben noch keinen Rechenweg → aus den Schritten neu aufbauen */
+  state.tasks.forEach((t,k)=>{if(t.status==='solved'&&(!t.way||!t.way.length)&&!t._wayTried){t._wayTried=true;rebuildWay(t,k);}});
+  const prev=state.tasks.map((t,k)=>({t,k})).filter(o=>o.k!==state.cur&&o.k<state.cur&&o.t.way&&o.t.way.length);
+  if(!prev.length){box.innerHTML='';return;}
+  const line=l=>`<div class="wline ${l.final?'final':''}">${l.final?'<span class="u">'+l.html+'</span>':l.html}</div>`;
+  box.innerHTML='<h4>📒 Rechenwege der vorigen Beispiele</h4>'+prev.reverse().map(({t,k})=>`<div class="pw"><div class="pwt">Beispiel ${k+1}: ${t.title}</div>${t.way.map(line).join('')}</div>`).join('');
+}
+function renderWay(){
+  renderPrevWays();
+  const w=$('#way'),W=task.way;
+  if(task.noWay){$('#wayTitle').hidden=true;w.hidden=true;return;}$('#wayTitle').hidden=false;w.hidden=false;
+  const side=W.filter(l=>l.col==='side');w.classList.toggle('two',side.length>0);
+  const line=l=>`<div class="wline ${l.final?'final':''}">${l.final?'<span class="u">'+l.html+'</span>':l.html}</div>`;
+  const main=W.filter(l=>l.col==='main').map(line).join('');
+  if(!W.length){w.innerHTML='<div class="empty">Hier entsteht dein Rechenweg – schreib ihn ins Heft mit.</div>';return;}
+  w.innerHTML=side.length?`<div class="col"><h4>Hauptrechnung</h4>${main}</div><div class="col side"><h4>Nebenrechnung</h4>${side.map(line).join('')}</div>`:`<div class="col">${main}</div>`;
+  drawAllArrows();
+}
+
+/* ---------- Schritte ---------- */
+function renderSteps(){
+  const box=$('#steps');box.innerHTML='';
+  if(!state.nameLocked){box.innerHTML='<div class="wait">✏️ Gib oben deinen Namen ein und tippe auf „Los geht\'s“.</div>';return;}
+  task.steps.forEach((st,j)=>{
+    if(j>task.stepIdx)return;
+    const card=document.createElement('div');
+    if(j<task.stepIdx||task.status==='solved'&&st.done){
+      card.className='step solved';
+      card.innerHTML=`<div class="step-head"><span class="num">${j+1}</span><h3>${st.title}</h3>${st.viaSol?'<span class="eyetag">Lösung angesehen</span>':''}</div><div class="sbody">${st.sum||''}</div>`;
+      box.appendChild(card);return;}
+    if(task.status==='solved')return;
+    card.className='step cur';
+    card.innerHTML=`<div class="step-head"><span class="num">${j+1}</span><h3>${st.title}</h3></div>${st.prompt?'<p>'+(typeof st.prompt==='function'?st.prompt(task):st.prompt)+'</p>':''}<div class="body"></div><div class="fb"></div><button class="link solbtn" hidden>Lösung anzeigen</button>`;
+    box.appendChild(card);
+    if(st.prep&&!st._prepped){st.prep(task);st._prepped=true;}
+    TYPES[st.type].render(st,card.querySelector('.body'),card);
+    card.querySelector('.solbtn').onclick=()=>{TYPES[st.type].solve(st,card);complete(st,true);};
+    if(st.wrong>=2)card.querySelector('.solbtn').hidden=false;
+  });
+  drawAllArrows();
+  const inp=box.querySelector('.step.cur input:not(:disabled)');if(inp&&task.stepIdx>0)setTimeout(()=>inp.focus({preventScroll:true}),30);
+}
+function fail(st,card,msg){
+  task.errors++;task.errSteps.add(task.stepIdx+1);(task.errKeys=task.errKeys||new Set()).add(stepKey(st));st.wrong=(st.wrong||0)+1;
+  const fb=card.querySelector('.fb');fb.className='fb bad';fb.innerHTML=msg||'Leider nicht richtig. Versuch es noch einmal!';
+  if(st.wrong>=2)card.querySelector('.solbtn').hidden=false;
+  if(window.FS_SAVE)FS_SAVE();
+}
+function clrFb(card){const fb=card.querySelector('.fb');fb.className='fb';fb.innerHTML='';}
+function hint(card,msg){const fb=card.querySelector('.fb');fb.className='fb info';fb.innerHTML=msg;}
+function complete(st,viaSol){
+  st.done=true;st.viaSol=viaSol;
+  if(viaSol){task.shown++;task.shownSteps.push(task.stepIdx+1);(task.errKeys=task.errKeys||new Set()).add(stepKey(st));}
+  if(!st.sum)st.sum=TYPES[st.type].sum(st);
+  const ins=st.after?st.after(task):null;
+  if(st.way)addWay(typeof st.way==='function'?st.way(task):st.way);
+  if(Array.isArray(ins)&&ins.length)task.steps.splice(task.stepIdx+1,0,...ins);
+  task.sel=[];task.stepIdx++;
+  if(task.stepIdx<task.steps.length)autoSkip();
+  if(task.stepIdx>=task.steps.length&&task.status!=='solved')finishTask();
+  renderFig();renderWay();renderSteps();renderNav();
+  if(window.FS_SAVE)FS_SAVE();
+}
+/* 2 oder mehr Fehler oder Lösung angesehen → genau dieselbe Aufgabe am Schluss noch einmal */
+/* Wiederholung: nur die Schritte, bei denen Fehler waren (oder die Lösung angesehen wurde) – der Rest wird automatisch ausgefüllt */
+function stepKey(st){return String(st.title||st.type).replace(/<[^>]+>/g,'').trim();}
+function repFocus(t){if(!t||t.repOf==null)return null;const o=state.tasks[t.repOf];return o&&o.errKeys&&o.errKeys.size?o.errKeys:null;}
+function autoSkip(){const F=repFocus(task);if(!F)return;let g=0;
+  while(task.stepIdx<task.steps.length&&g++<300){const st=task.steps[task.stepIdx];if(F.has(stepKey(st)))break;
+    try{if(st.prep&&!st._prepped){st._prepped=true;st.prep(task,st);}const d=document.createElement('div');if(TYPES[st.type].render)TYPES[st.type].render(st,d,d);}catch(e){}
+    TYPES[st.type].solve(st);st.done=true;st.auto=true;if(!st.sum)st.sum=TYPES[st.type].sum(st);
+    const ins=st.after?st.after(task):null;if(st.way)addWay(typeof st.way==='function'?st.way(task):st.way);
+    if(Array.isArray(ins)&&ins.length)task.steps.splice(task.stepIdx+1,0,...ins);task.sel=[];task.stepIdx++;}
+  if(task.stepIdx>=task.steps.length&&task.status!=='solved')finishTask();}
+function makeRepeat(i){const o=state.tasks[i];const t=initTask(o._gen,o._seed,i);t.repOf=i;t.title='🔁 Wiederholung: '+o.title;state.tasks.push(t);return t;}
+function finishTask(){
+  if(!TOPIC.noRepeat&&(task.errors>=2||task.shown>0)&&task.repOf==null&&!state.tasks.some(x=>x.repOf===state.cur)){makeRepeat(state.cur);task.repAdded=true;}
+  task.status='solved';task.answerText=task.answer?task.answer(task):'Gelöst!';
+  $('#done').hidden=false;$('#skipBtn').hidden=true;
+  let msg='✓ '+task.answerText+(task.repAdded?'<br><b>🔁 Diese Aufgabe kommt am Schluss noch einmal.</b>':'');
+$('#doneText').innerHTML=msg;setNext();renderNav();
+}
+
+/* ---------- Schritt-Arten ---------- */
+const TYPES={
+  choice:{
+    render(st,body,card){body.innerHTML=`<div class="opts">${st.options.map((o,i)=>`<button class="opt ${st.big?'big':''}" data-i="${i}">${o}</button>`).join('')}</div>`;
+      body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+        if(i===st.correct){b.classList.add('good');body.querySelectorAll('.opt').forEach(x=>x.disabled=true);setTimeout(()=>complete(st,false),350);}
+        else{b.classList.add('wrongb');b.disabled=true;fail(st,card,(st.hints&&st.hints[i])||st.wrongMsg||'Leider nicht richtig – überlege noch einmal.');}});},
+    solve(st,card){},
+    sum:st=>'✓ '+st.options[st.correct]
+  },
+  confirm:{
+    render(st,body){body.innerHTML=`<button class="check">${st.button||'Weiter'}</button>`;body.querySelector('button').onclick=()=>complete(st,false);},
+    solve(){},sum:st=>'✓ '+(st.button||'erledigt')
+  },
+  num:{
+    /* Zeilen dürfen Brüche enthalten: {frac:[oben,unten]} – oben/unten sind Text oder Eingabefelder */
+    flat:r=>r.flatMap(x=>x&&x.frac?x.frac.flatMap(y=>Array.isArray(y)?y:[y]):[x]),
+    render(st,body,card){
+      st._inp=[];
+      const nf=st.rows.flatMap(r=>this.flat(r)).filter(x=>typeof x!=='string'),vals=(st.solution||nf.map(x=>x.ans)).filter(v=>v!=null);
+      const needR=vals.some(v=>!isNice(v,3))&&!/[Rr]unde/.test(st.prompt||'');
+      const item=x=>Array.isArray(x)?`<span class="seq">${x.map(item).join('')}</span>`:typeof x==='string'?`<span>${x}</span>`:`<input class="n" inputmode="decimal" autocomplete="off" style="${x.w?'width:'+x.w+'px':''}" aria-label="${esc(x.aria||'Zahl')}">`;
+      body.innerHTML=(needR?'<p class="tapnote">✏️ Runde das Ergebnis auf 2 Dezimalstellen.</p>':'')+st.rows.map(r=>`<div class="eq">${r.map(x=>x&&x.frac?`<span class="fr">${item(x.frac[0])}<i class="bar"></i>${item(x.frac[1])}</span>`:item(x)).join('')}</div>`).join('')+`<button class="check">Prüfen</button>`;
+      st._inp=[...body.querySelectorAll('input')];
+      const go=()=>this.check(st,card);
+      body.querySelector('.check').onclick=go;
+      st._inp.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}}));
+      if(st.prefill)st._inp.forEach((i,k)=>{if(st.prefill[k]!=null)i.value=st.prefill[k];});
+    },
+    fields(st){return st.rows.flatMap(r=>this.flat(r)).filter(x=>typeof x!=='string');},
+    check(st,card){
+      const F=this.fields(st),vals=st._inp.map(i=>parseNum(i.value));
+      if(vals.some(v=>isNaN(v))){hint(card,'Bitte fülle alle Felder mit einer Zahl aus (Komma statt Punkt ist erlaubt).');return;}
+      st._inp.forEach(i=>i.classList.remove('bad'));
+      if(st.validate){const r=st.validate(vals,task);if(r===true){st._vals=vals;st._inp.forEach(i=>i.disabled=true);complete(st,false);}else{st._inp.forEach(i=>i.classList.add('bad'));fail(st,card,typeof r==='string'?r:'Das stimmt noch nicht.');}return;}
+      let ok=true,msg='';
+      F.forEach((x,k)=>{if(!near(vals[k],x.ans,x.tol)){ok=false;st._inp[k].classList.add('bad');if(!msg&&x.hint)msg=x.hint(vals[k]);}});
+      if(ok){st._vals=vals;st._inp.forEach(i=>i.disabled=true);complete(st,false);}
+      else fail(st,card,msg||(F.length>1?'Die rot markierten Felder stimmen noch nicht.':'Das stimmt noch nicht. Rechne noch einmal nach!'));
+    },
+    solve(st){const F=this.fields(st);st._vals=st.solution||F.map(x=>x.ans);},
+    sum(st){const F=this.fields(st),V=st._vals||F.map(x=>x.ans);let k=0;const it=x=>Array.isArray(x)?x.map(it).join(' '):typeof x==='string'?x:'<b>'+f(V[k++],3)+'</b>';
+      return st.rows.map(r=>r.map(x=>x&&x.frac?FR(it(x.frac[0]),it(x.frac[1])):it(x)).join(' ')).join('<br>');}
+  },
+  pairs:{
+    render(st,body){body.innerHTML='';},
+    solve(st){const f=task.flags.found=[];task.flags.pairNo={};st.groups.forEach((g,i)=>{g.forEach(x=>{f.push(x);task.flags.pairNo[x]=i+1;});});task.sel=[];},
+    sum:st=>'✓ alle Paare gefunden'
+  },
+  tapset:{
+    render(st,body,card){const upd=()=>{const n=task.sel.filter(x=>x.startsWith('L:')).length;body.querySelector('.cnt').textContent=n?`${n} Strecke${n>1?'n':''} markiert`:'noch nichts markiert';};
+      body.innerHTML='<p class="ctl-label cnt"></p><button class="check">Prüfen</button>';st._upd=upd;upd();
+      body.querySelector('.check').onclick=()=>{const sel=task.sel.filter(x=>x.startsWith('L:')).map(x=>x.slice(2));if(!sel.length){hint(card,'Tippe zuerst Strecken in der Zeichnung an.');return;}
+        const r=st.check(sel,task);if(r===true){st._sel=sel;complete(st,false);}else fail(st,card,r);};},
+    solve(st){st._sel=st.solveSel(task);},
+    sum:st=>'✓ '+(st._sel||[]).map(x=>st.disp?st.disp(x):sg(x)).join(', ')
+  },
+  tapsegs:{
+    render(st,body,card){st._segs=st._segs||[null,null,null,null];
+      const draw=()=>{const nx=st._segs.indexOf(null),sl=k=>`<span class="slot ${st._segs[k]?'filled':''} ${k===nx?'next':''}" data-k="${k}">${st._segs[k]?st.disp(st._segs[k]):'&nbsp;'}</span>`;
+        body.innerHTML=`<div class="slots"><span class="fr">${sl(0)}<i class="bar"></i>${sl(1)}</span><span>=</span><span class="fr">${sl(2)}<i class="bar"></i>${sl(3)}</span></div><p class="ctl-label">Falsch angetippt? Tippe oben auf das Feld, um es zu leeren.</p>`;
+        body.querySelectorAll('.slot').forEach(x=>x.onclick=()=>{st._segs[+x.dataset.k]=null;task.sel=[];task.flags.tsegs=st._segs.filter(Boolean);renderFig();draw();});};
+      st._draw=draw;draw();},
+    solve(st){st._segs=st.solution.slice();st._ids=st.solution.slice();task.flags.tsegs=[];if(st.solveAfter)st.after=st.solveAfter;},
+    sum:st=>'✓ '+FR(st.disp(st._ids[0]),st.disp(st._ids[1]))+' = '+FR(st.disp(st._ids[2]),st.disp(st._ids[3]))
+  },
+  arrows:{
+    render(st,body,card){st._arr=st._arr||[];if(st._f===undefined)st._f=null;
+      const draw=()=>{body.innerHTML=arrExprHTML(st.expr,st._arr,true,st._f)+'<div class="row"><button class="check">Pfeile prüfen</button> <button class="link clr">Alle Pfeile löschen</button></div>';
+        drawArrows(body.querySelector('.arrx'));
+        body.querySelector('.clr').onclick=()=>{st._arr=[];st._f=null;clrFb(card);draw();};
+        body.querySelector('.check').onclick=()=>{if(!st._arr.length){hint(card,'Tippe zuerst auf den <b>Faktor vor der Klammer</b> und dann auf jedes Glied in der Klammer.');return;}
+          const miss=st.need.filter(a=>!st._arr.some(b=>b[0]===a[0]&&b[1]===a[1]));
+          if(!miss.length){complete(st,false);return;}
+          const fac=st.expr.find(k=>k.t==='fac'&&k.g===miss[0][0]);
+          fail(st,card,(miss.length===1?'Es fehlt noch ein Pfeil':'Es fehlen noch '+miss.length+' Pfeile')+`: Vom Faktor ${fac.html} muss zu <b>jedem</b> Glied in der Klammer ein Pfeil gehen.`);};
+        body.querySelectorAll('.tk.fac,.tk.trm').forEach(el=>el.onclick=()=>{const g=+el.dataset.g;
+          if(el.classList.contains('fac')){st._f=st._f===g?null:g;clrFb(card);draw();return;}
+          if(st._f===null){hint(card,'Tippe zuerst auf den <b>Faktor vor der Klammer</b> – dort beginnt der Pfeil.');return;}
+          if(st._f!==g){hint(card,'Ein Pfeil geht nur zu den Gliedern in der <b>eigenen</b> Klammer.');return;}
+          const i=+el.dataset.i,j=st._arr.findIndex(a=>a[0]===g&&a[1]===i);if(j>=0)st._arr.splice(j,1);else st._arr.push([g,i]);clrFb(card);draw();});};
+      draw();},
+    solve(st){st._arr=st.need.map(a=>a.slice());},
+    sum:st=>'✓ '+arrExprHTML(st.expr,st._arr||st.need,false)
+  },
+  strike:{
+    /* Glied durchstreichen, das durch die Umformung wegfällt (wie im Heft) */
+    render(st,body,card){const H=hit=>st.tokens.map(k=>k.id?`<span class="tk ${hit===k.id?'strk':'tap'}" data-id="${k.id}">${k.html}</span>`:`<span class="tk op">${k.html}</span>`).join('');
+      body.innerHTML=`<div class="eqline">${H(null)}<span class="tk op umf">| ${st.umf}</span></div>`;
+      body.querySelectorAll('.tk.tap').forEach(el=>el.onclick=()=>{if(el.dataset.id===st.answer){st._hit=st.answer;body.querySelector('.eqline').innerHTML=H(st.answer)+`<span class="tk op umf">| ${st.umf}</span>`;complete(st,false);}
+        else{el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),600);fail(st,card,st.wrongMsg||'Das fällt nicht weg.');}});},
+    solve(st){st._hit=st.answer;},
+    sum:st=>'✓ '+st.tokens.map(k=>k.id===st.answer?`<span class="strk">${k.html}</span>`:k.html).join(' ')+` | ${st.umf}`
+  },
+  tiles:{
+    render(st,body,card){st._seq=st._seq||[];
+      const H=id=>st.tiles.find(x=>x.id===id).html;
+      const draw=()=>{body.innerHTML=`<div class="tilerow">${st.prefix||''}${st._seq.length?st._seq.map(H).join(' '):'<span class="muted">tippe die Kärtchen an …</span>'}</div>
+        <div class="cards">${st.tiles.map(x=>`<button class="card" data-id="${x.id}">${x.html}</button>`).join('')}</div>
+        <div class="row"><button class="card bk">⌫</button> <button class="link clr">Alles löschen</button> <button class="check">Prüfen</button>${st.optional?' <button class="link skipopt">⏭ '+st.optional+'</button>':''}</div>`;
+        if(st.optional)body.querySelector('.skipopt').onclick=()=>{st._skipped=true;st.way=null;st.sum='⏭ übersprungen';complete(st,false);};
+        body.querySelectorAll('.card[data-id]').forEach(b=>b.onclick=()=>{st._seq.push(b.dataset.id);draw();});
+        body.querySelector('.bk').onclick=()=>{st._seq.pop();draw();};body.querySelector('.clr').onclick=()=>{st._seq=[];draw();};
+        body.querySelector('.check').onclick=()=>{if(!st._seq.length){hint(card,'Tippe zuerst die Kärtchen an.');return;}
+          const r=st.check(st._seq.slice(),task);if(r===true)complete(st,false);else fail(st,card,r||'Das stimmt noch nicht.');};};
+      draw();},
+    solve(st){if(st.optional){st._skipped=true;st.way=null;st.sum='⏭ übersprungen';st._seq=[];return;}st._seq=st.solution.slice();},
+    sum:st=>'✓ '+(st.prefix||'')+st._seq.map(id=>st.tiles.find(x=>x.id===id).html).join(' ')
+  },
+  tapany:{
+    render(st,body){body.innerHTML='';},
+    solve(st){task.sel=[st.first,st.solveId].filter(Boolean);if(st.pick)st.pick(st.solveId,task);},
+    sum:st=>'✓ '+(st.sumText||'angetippt')
+  },
+  tap:{
+    render(st,body){body.innerHTML='';},
+    solve(st){task.sel=[...st.targets];},
+    sum:st=>'✓ '+(st.sumText||'angetippt')
+  },
+  cards:{
+    render(st,body,card){
+      st._sl=st._sl||Array(st.slots||4).fill(null);
+      const sep=st.seps||['',' : ',' = ',' : ',''];
+      const draw=()=>{
+        const nx=st._sl.indexOf(null);
+        if(st.frac){const sl=k=>`<span class="slot ${st._sl[k]!=null?'filled':''} ${k===nx?'next':''}" data-k="${k}">${st._sl[k]!=null?st.cards[st._sl[k]].html:'&nbsp;'}</span>`;
+          body.innerHTML=`<div class="slots"><span class="fr">${sl(0)}<i class="bar"></i>${sl(1)}</span><span>=</span><span class="fr">${sl(2)}<i class="bar"></i>${sl(3)}</span></div><div class="cards">${st.cards.map((c,i)=>`<button class="card ${st._sl.includes(i)?'used':''}" data-i="${i}">${c.html}</button>`).join('')}</div><button class="check">Prüfen</button>`;}
+        else body.innerHTML=`<div class="slots">${st._sl.map((c,k)=>`${sep[k]?'<span>'+sep[k]+'</span>':''}<span class="slot ${c!=null?'filled':''} ${k===nx?'next':''}" data-k="${k}">${c!=null?st.cards[c].html:'&nbsp;'}</span>`).join('')}${sep[st._sl.length]?'<span>'+sep[st._sl.length]+'</span>':''}</div>
+        <div class="cards">${st.cards.map((c,i)=>`<button class="card ${st._sl.includes(i)?'used':''}" data-i="${i}">${c.html}</button>`).join('')}</div><button class="check">Prüfen</button>`;
+        body.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(st._sl.includes(i)&&!st.reuse)return;const k=st._sl.indexOf(null);if(k<0)return;st._sl[k]=i;draw();});
+        body.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{st._sl[+s.dataset.k]=null;draw();});
+        body.querySelector('.check').onclick=()=>{
+          if(st._sl.includes(null)){hint(card,'Fülle zuerst alle Felder mit Kärtchen.');return;}
+          const ids=st._sl.map(i=>st.cards[i].id),r=st.check(ids,task);
+          if(r===true||(r&&r.ok)){st._ids=ids;if(r&&r.insert){const prev=st.after;st.after=t=>{const a=prev?prev(t):null;return [...(Array.isArray(a)?a:[]),...r.insert];};}complete(st,false);}
+          else fail(st,card,(r&&r.msg)||'Das stimmt noch nicht.');
+        };
+      };draw();
+    },
+    solve(st){st._ids=st.solution;st._sl=st.solution.map(id=>st.cards.findIndex(c=>c.id===id));if(st.solveAfter)st.after=st.solveAfter;},
+    sum(st){const sep=st.seps||['',' : ',' = ',' : ',''],ids=st._ids,H=id=>st.cards.find(c=>c.id===id).html;if(st.frac)return '✓ '+FR(H(ids[0]),H(ids[1]))+' = '+FR(H(ids[2]),H(ids[3]));return '✓ '+ids.map((id,k)=>sep[k]+H(id)).join('')+sep[ids.length];}
+  },
+  order:{
+    render(st,body,card){
+      st._got=st._got||0;
+      const perm=st._perm||(st._perm=shuffle(st.items.map((_,i)=>i)));
+      const draw=()=>{body.innerHTML=`<ol class="olist">${st.items.slice(0,st._got).map(x=>'<li>'+x+'</li>').join('')}</ol><div class="pool">${perm.filter(i=>i>=st._got).map(i=>`<button class="opt" data-i="${i}">${st.items[i]}</button>`).join('')}</div>`;
+        body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+          if(i===st._got){st._got++;if(st.onStep)st.onStep(st._got,task);renderFig();if(st._got===st.items.length)complete(st,false);else{draw();const fb=card.querySelector('.fb');fb.className='fb ok';fb.textContent='✓ Richtig – und was kommt als Nächstes?';}}
+          else{b.classList.add('wrongb');setTimeout(()=>b.classList.remove('wrongb'),700);fail(st,card,'Das kommt noch nicht dran. Was musst du vorher machen?');}});};
+      draw();
+    },
+    solve(st){st._got=st.items.length;if(st.onStep)st.onStep(st._got,task);},
+    sum:st=>'<ol class="olist">'+st.items.map(x=>'<li>'+x+'</li>').join('')+'</ol>'
+  }
+};
+
+/* ---------- Name und Start ---------- */
+function lockName(){
+  const n=$('#name').value.trim();if(!n){$('#name').focus();return;}
+  if(state.nameLocked)return;
+  state.nameLocked=true;$('#name').readOnly=true;$('#name').classList.add('locked');$('#nameOk').hidden=true;
+  document.querySelectorAll('#level button').forEach(x=>{x.disabled=x.getAttribute('aria-pressed')!=='true';});
+  showTask(state.cur);
+}
+$('#nameOk').onclick=lockName;
+$('#name').addEventListener('keydown',e=>{if(e.key==='Enter')lockName();});
+document.querySelectorAll('#level button').forEach(b=>b.onclick=()=>{if(state.nameLocked)return;
+  state.level=b.dataset.v;document.querySelectorAll('#level button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));newRound();});
+$('#nextBtn').onclick=()=>{const j=nextOpen();if(j>=0)showTask(j);else showSummary();};
+$('#skipBtn').onclick=()=>{if(!task||task.status==='solved')return;
+  if(!confirm('Diese Aufgabe überspringen? Du kannst später über die Aufgabenleiste zurückkommen.'))return;
+  task.status='skipped';task.wasSkipped=true;const j=nextOpen();if(j>=0&&j!==state.cur)showTask(j);else showTask(state.cur);};
+if(false)$('#merkeOk').onclick=()=>{state.merkeOk=true;$('#merke').classList.remove('attn');$('#merkeOk').hidden=true;$('#merkeDone').hidden=false;setNext();renderNav();if(window.FS_SAVE)FS_SAVE();
+  $('#done').scrollIntoView({behavior:'smooth',block:'center'});};
+
+/* ---------- Zeit ---------- */
+const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+let tAct=null,tTask=null;
+function tStop(){if(tTask&&tAct!=null)tTask.ms+=Date.now()-tAct;tAct=null;tTask=null;}
+const _show0=showTask;showTask=function(i){tStop();_show0(i);if(state.nameLocked&&task.status!=='solved'){tAct=Date.now();tTask=task;}};
+
+/* ---------- Auswertung ---------- */
+function showSummary(){
+  tStop();
+  const L=state.tasks,s=$('#summary'),name=$('#name').value.trim();
+  const eyeTasks=L.filter(t=>t.shown>0).length;
+  $('#main').hidden=true;s.hidden=false;renderNav();
+
+  const err=L.reduce((a,t)=>a+t.errors,0),tot=L.reduce((a,t)=>a+(t.ms||0),0),now=new Date();
+  const rows=L.map((t,i)=>{const eye=t.shown>0;
+    return `<tr class="${eye?'eyerow':t.errors?'errrow':'okrow'}"><td>${i+1}</td><td>${t.title}</td><td>${t.answerText||'–'}</td><td>${t.errors}${t.errSteps.size?' <span class="ctl-label" style="display:inline">(Schritt '+[...t.errSteps].join(', ')+')</span>':''}</td><td class="${eye?'eyecell':''}">${eye?'👁 ja – Schritt '+t.shownSteps.join(', '):'nein'}</td><td>${fmtT(t.ms||0)}</td></tr>`;}).join('');
+  s.innerHTML=`<h2>Auswertung – ${TOPIC.short||document.title}</h2>
+   <div class="sumhead"><div><span>Name</span><b>${esc(name)}</b></div><div><span>Niveau</span><b>${state.level==='ahs'?'Standard AHS':'Standard'}</b></div><div><span>Datum</span><b>${now.toLocaleDateString('de-AT')} ${now.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}</b></div></div>
+   <div class="sumstats"><div><b>${L.length}/${L.length}</b><span>Aufgaben gelöst</span></div><div><b>${err}</b><span>Fehlversuche</span></div><div class="${eyeTasks?'warn':''}"><b>${eyeTasks}</b><span>Aufgaben mit angesehener Lösung</span></div><div><b>${fmtT(tot)}</b><span>Bearbeitungszeit</span></div></div>
+   <div class="tablewrap"><table class="sum"><thead><tr><th>Nr.</th><th>Aufgabe</th><th>Ergebnis</th><th>Fehlversuche</th><th>Lösung angesehen</th><th>Zeit</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <p class="ctl-label">Rot hinterlegt = hier wurde eine Lösung angesehen. Zeige diese Auswertung deiner Lehrerin / deinem Lehrer.</p>
+   <div class="sumbtns"><button class="next" id="againBtn">Neue Runde (neue Beispiele)</button><button class="next ghost" onclick="window.print()">🖨 Drucken</button></div>`;
+  $('#againBtn').onclick=()=>{state.cur=0;newRound();window.scrollTo({top:0,behavior:'smooth'});};
+}
+
+/* ---------- Fortschritt mitnehmen: Anpassung ---------- */
+/* neue Speicher-Codes: FS_SEED ≡ 5 (mod 16) markiert die neue Aufgaben-Erzeugung; ältere Fortschritte behalten ihre alten Aufgaben */
+/* Aufgaben-Generationen ("Ären"): FS_SEED mod 16 = 5 → Ära 2, = 6 → Ära 3; sonst Ära 1.
+   TOPIC.genAt(ära) sagt, welche Aufgaben-Version eine Übung in dieser Ära hatte. Gespeicherte Runden aus einer älteren
+   Version bleiben unverändert (FS_LEGACY_UPTO), erst neue Runden kommen mit der neuen Version. */
+const FS_ERA=7;
+let FS_SEED=Math.floor(Math.random()*65536)*16+10,FS_ROUND=0,FS_EXTRA={},FS_LEGACY_UPTO=0,FS_TWEAK_UPTO=0,FS_R5_UPTO=0,FS_R6_UPTO=0,FS_R7_UPTO=0;
+function FS_isPre7(){return FS_ROUND<=FS_R7_UPTO;}
+/* Ära 6: geänderte Aufgabenauswahl (z. B. gemischte Strahlensätze) – erst ab der nächsten Runde */
+function FS_isPre6(){return FS_ROUND<=FS_R6_UPTO;}
+/* Ära 5: neue Aufgabengeneratoren (mehr Abwechslung) – gelten erst ab der nächsten Runde */
+function FS_isPre5(){return FS_ROUND<=FS_R5_UPTO;}
+/* Ära 4: kleine Änderungen an den Aufgaben (z. B. keine ausrechenbare Zusatzangabe) – gelten erst ab der nächsten Runde */
+function FS_isPreTweak(){return FS_ROUND<=FS_TWEAK_UPTO;}
+const FS_genAt=e=>TOPIC.genAt?TOPIC.genAt(e):1;
+function FS_isLegacy(){return FS_ROUND<=FS_LEGACY_UPTO;}
+const _nrFS=newRound;newRound=function(){FS_ROUND++;const o=Math.random;Math.random=fsSeeded(FS_SEED+'|'+FS_ROUND+'|'+state.level);try{_nrFS();}finally{Math.random=o;}};
+const FS_ADAPTER={id:TOPIC.id,ver:TOPIC.ver||1,
+  started:()=>state.nameLocked,
+  nameInput:()=>$('#name'),startButton:()=>$('#nameOk'),
+  codePlace:b=>$('#name').closest('.namerow').after(b),
+  barPlace:b=>document.querySelector('header').after(b),
+  shortWidths:()=>[1,20,Math.max(6,ROUND),1],
+  short(){let m=0;state.tasks.forEach((t,k)=>{if(k<ROUND&&t.status==='solved')m+=2**k;});return [[state.level==='ahs'?1:0,1],[FS_SEED,20],[m,Math.max(6,ROUND)],[state.merkeOk?1:0,1]];},
+  totals(){return {err:state.tasks.reduce((a,t)=>a+t.errors,0)+(FS_EXTRA.err||0),ms:state.tasks.reduce((a,t)=>a+(t.ms||0),0)+(FS_EXTRA.ms||0)};},
+  dump(){return {seed:FS_SEED,round:FS_ROUND,level:state.level,merke:state.merkeOk,gen:2,era:FS_ERA,legacyUpto:FS_LEGACY_UPTO,tweakUpto:FS_TWEAK_UPTO,r5Upto:FS_R5_UPTO,r6Upto:FS_R6_UPTO,r7Upto:FS_R7_UPTO,tasks:state.tasks.map(t=>({rep:t.repOf,ek:[...(t.errKeys||[])],status:t.status,errors:t.errors,shown:t.shown,ss:t.shownSteps,es:[...t.errSteps],ms:t.ms||0,ans:t.answerText||null})),extra:FS_EXTRA};},
+  pre(src){
+    const full=src&&src.type==='full'?src.data:null;
+    if(full){FS_SEED=full.seed;FS_ROUND=(full.round||1)-1;const era=full.era!=null?full.era:(full.gen>=2?2:1);FS_LEGACY_UPTO=Math.max(full.legacyUpto||0,FS_genAt(era)<FS_genAt(FS_ERA)?(full.round||1):0);FS_TWEAK_UPTO=Math.max(full.tweakUpto||0,era<4?(full.round||1):0);FS_R5_UPTO=Math.max(full.r5Upto||0,era<5?(full.round||1):0);FS_R6_UPTO=Math.max(full.r6Upto||0,era<6?(full.round||1):0);FS_R7_UPTO=Math.max(full.r7Upto||0,era<7?(full.round||1):0);}else if(src){FS_SEED=src.vals[1];FS_ROUND=0;const m=src.vals[1]%16,era=m===10?7:m===9?6:m===8?5:m===7?4:m===6?3:m===5?2:1;FS_LEGACY_UPTO=FS_genAt(era)<FS_genAt(FS_ERA)?1:0;FS_TWEAK_UPTO=era<4?1:0;FS_R5_UPTO=era<5?1:0;FS_R6_UPTO=era<6?1:0;FS_R7_UPTO=era<7?1:0;}else{FS_ROUND=0;FS_LEGACY_UPTO=0;FS_TWEAK_UPTO=0;FS_R5_UPTO=0;FS_R6_UPTO=0;FS_R7_UPTO=0;}
+    if(src){const lvl=full?full.level:(src.vals[0]?'ahs':'standard');state.level=lvl;document.querySelectorAll('#level button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===lvl?'true':'false'));
+      }
+    newRound();
+    if(!src)return;
+    if(full)full.tasks.forEach((d,k)=>{if(k>=state.tasks.length&&d.rep!=null&&state.tasks[d.rep])makeRepeat(d.rep);});
+    const mask=full?0:src.vals[2];
+    state.tasks.forEach((t,k)=>{
+      const d=full?full.tasks[k]:{status:Math.floor(mask/2**k)%2===1?'solved':'open'};if(!d)return;
+      t.status=d.status;t.errors=d.errors||0;t.shown=d.shown||0;t.shownSteps=d.ss||[];t.errSteps=new Set(d.es||[]);t.errKeys=new Set(d.ek||[]);t.ms=d.ms||0;
+      if(t.status==='solved'){t.answerText=d.ans||'✓ auf einem anderen Gerät gelöst';t.stepIdx=t.steps.length;t.steps.forEach(s=>{s.done=true;s.sum='✓ schon gelöst';});t.noWay=true;}
+    });
+    FS_EXTRA=full?(full.extra||{}):{err:src.err,ms:src.min*60000,short:true};
+    const first=state.tasks.findIndex(t=>t.status!=='solved');state.cur=first>=0?first:0;
+  },
+  post(src){if(src&&state.tasks.every(t=>t.status==='solved'))showSummary();}
+};
+
+/* ---------- Fortschritt speichern und mitnehmen ---------- */
+(function(){
+  const A=FS_ADAPTER,AL='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  const norm=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase();
+  const KEY=n=>'mathe-fortschritt:'+A.id+':'+norm(n);
+  let started=false,name='',pendingLink=null,busy=false;
+  const css=`.fs-start{margin-top:8px}
+.fs-link{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-size:.92em;opacity:.85}
+.fs-start input{font:inherit;font-size:1.05rem;padding:.35rem .6rem;border:2px solid var(--ink,#1b2a4a);border-radius:10px;background:var(--card,#fff);color:var(--ink,#1b2a4a);width:16rem;max-width:100%;margin-top:6px;letter-spacing:.06em;text-transform:uppercase}
+.fs-hint{display:block;font-size:.88em;opacity:.8;margin-top:4px}
+.fs-err{color:var(--red,var(--bad,#c62828));font-weight:700;margin:6px 0 0}
+.fs-info{font-weight:700;margin:6px 0 0}
+#fsBar{margin:0 0 14px}
+.fs-toast{display:inline-block;background:var(--green-soft,var(--okbg,#e6f4e7));border:2px solid var(--green,var(--ok,#2e7d32));border-radius:10px;padding:6px 12px;margin:0 10px 8px 0;font-weight:700}
+.fs-btn,.fs-btn2{font:inherit;font-size:15px;font-weight:700;padding:7px 14px;border-radius:999px;border:2px solid var(--ink,#1b2a4a);background:transparent;color:var(--ink,#1b2a4a);cursor:pointer}
+.fs-btn2{background:var(--ink,#1b2a4a);color:var(--paper,#fff);border-radius:10px}
+.fs-box{background:var(--card,#fff);border:2px solid var(--line,#c9d6e6);border-radius:14px;padding:12px 16px;margin-top:10px;max-width:640px}
+.fs-box p{margin:0 0 8px}
+.fs-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;font-weight:700;letter-spacing:.12em;background:var(--paper,#fdfdf9);border:2px dashed var(--ink,#1b2a4a);border-radius:10px;padding:8px 14px;display:inline-block;margin:0 0 10px}
+.fs-note{font-size:.95em;opacity:.85}`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+  /* kurzer Code: Werte -> Bits -> Zeichen (ohne 0/O/1/I/L) */
+  const toBits=f=>f.map(([v,w])=>Math.max(0,Math.min(2**w-1,Math.round(v||0))).toString(2).padStart(w,'0')).join('');
+  const chk=(nm,p)=>(fsHash(A.id+'|'+norm(nm)+'|'+p)%32768).toString(2).padStart(15,'0');
+  const widths=()=>[4].concat(A.shortWidths(),[6,8]);
+  const codeLen=()=>Math.ceil((widths().reduce((a,b)=>a+b,0)+15)*Math.log(2)/Math.log(31));
+  function shortCode(){
+    const tt=A.totals(),p=toBits([[A.ver,4]].concat(A.short(),[[Math.min(63,tt.err),6],[Math.min(255,Math.round(tt.ms/60000)),8]])),bits=p+chk(name,p);
+    let n=0n;for(const b of bits)n=n*2n+BigInt(b);let s='';for(let i=0,L=codeLen();i<L;i++){s=AL[Number(n%31n)]+s;n/=31n;}return s;
+  }
+  function readShort(code,nm){
+    const s=String(code).toUpperCase().replace(/[^0-9A-Z]/g,''),W=widths(),pl=W.reduce((a,b)=>a+b,0);
+    if(s.length!==codeLen())return null;
+    let n=0n;for(const ch of s){const i=AL.indexOf(ch);if(i<0)return null;n=n*31n+BigInt(i);}
+    let bits=n.toString(2);if(bits.length>pl+15)return null;bits=bits.padStart(pl+15,'0');
+    const p=bits.slice(0,pl);if(chk(nm,p)!==bits.slice(pl))return null;
+    const v=[];let k=0;W.forEach(w=>{v.push(parseInt(p.slice(k,k+w),2));k+=w;});
+    if(v[0]!==A.ver)return null;
+    return {type:'short',vals:v.slice(1,-2),err:v[v.length-2],min:v[v.length-1]};
+  }
+  const group=c=>c.match(/.{1,4}/g).join('-');
+  /* Link mit allen Einzelheiten */
+  const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+  function linkData(){const j=JSON.stringify(A.dump());return b64e(j)+'.'+(fsHash(A.id+'|'+norm(name)+'|'+j)%1679616).toString(36);}
+  function readLink(str,nm){try{const [b,c]=str.split('.'),j=b64d(b);if((fsHash(A.id+'|'+norm(nm)+'|'+j)%1679616).toString(36)!==c)return null;return {type:'full',data:JSON.parse(j)};}catch(e){return null;}}
+  /* Speicher am Gerät, pro Name */
+  function save(){if(!started)return;try{localStorage.setItem(KEY(name),JSON.stringify(A.dump()));}catch(e){}if(!box2.hidden)show();}
+  function loadLocal(nm){try{const s=localStorage.getItem(KEY(nm));return s?{type:'full',data:JSON.parse(s),local:true}:null;}catch(e){return null;}}
+
+  /* Oberfläche beim Namen */
+  const nameEl=A.nameInput(),startBtn=A.startButton();
+  const sb=document.createElement('div');sb.className='fs-start';
+  sb.innerHTML='<button type="button" class="fs-link" id="fsHave">Ich habe einen Fortschritts-Code</button><div id="fsCodeRow" hidden><input id="fsCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7M2-QX9P" aria-label="Fortschritts-Code"><span class="fs-hint">Gib oben deinen Namen <b>genau wie beim ersten Mal</b> ein.</span></div><p class="fs-info" id="fsInfo" hidden></p><p class="fs-err" id="fsErr" hidden></p>';
+  A.codePlace(sb);
+  document.getElementById('fsHave').onclick=()=>{document.getElementById('fsCodeRow').hidden=false;document.getElementById('fsHave').hidden=true;document.getElementById('fsCode').focus();};
+  const m=location.hash.match(/fortschritt=([^&]+)/);
+  if(m){pendingLink=m[1];const i=document.getElementById('fsInfo');i.textContent='Willkommen zurück! Gib deinen Namen ein, um mit deinem Fortschritt weiterzumachen.';i.hidden=false;document.getElementById('fsHave').hidden=true;}
+
+  /* Leiste nach dem Start */
+  const bar=document.createElement('div');bar.id='fsBar';bar.hidden=true;
+  bar.innerHTML='<span class="fs-toast" id="fsToast" hidden></span><button type="button" class="fs-btn" id="fsBtn">💾 Fortschritt mitnehmen</button><div class="fs-box" id="fsBox" hidden><p>Dein Fortschritt wird <b>auf diesem Gerät automatisch gespeichert</b>. Gib beim nächsten Mal einfach wieder deinen Namen ein.</p><p>Auf einem <b>anderen Gerät</b> weitermachen? Schreib dir diesen Code auf und gib ihn dort zusammen mit deinem Namen ein:</p><div class="fs-code" id="fsShow"></div><p>Oder kopiere diesen Link und schick ihn dir selbst (z. B. über EduPage). Mit dem Link bleiben auch alle Einzelheiten erhalten.</p><button type="button" class="fs-btn2" id="fsCopy" data-label="🔗 Link kopieren">🔗 Link kopieren</button></div>';
+  A.barPlace(bar);
+  const box2=document.getElementById('fsBox');
+  function show(){document.getElementById('fsShow').textContent=group(shortCode());}
+  document.getElementById('fsBtn').onclick=()=>{box2.hidden=!box2.hidden;if(!box2.hidden){save();show();}};
+  document.getElementById('fsCopy').onclick=()=>{const b=document.getElementById('fsCopy'),text=location.href.split('#')[0]+'#fortschritt='+linkData();
+    const done=()=>{b.textContent='✓ kopiert';setTimeout(()=>b.textContent=b.dataset.label,1600);};
+    const fb=()=>{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb();};
+  function toast(msg){const t=document.getElementById('fsToast');t.textContent=msg;t.hidden=false;setTimeout(()=>{t.hidden=true;},9000);}
+
+  /* Start abfangen: vorher den passenden Fortschritt bereitstellen */
+  function block(e,msg){e.preventDefault();e.stopImmediatePropagation();const er=document.getElementById('fsErr');er.textContent=msg;er.hidden=false;}
+  function attempt(e){
+    if(started||busy||A.started())return;
+    const nm=nameEl.value.trim().replace(/\s+/g,' ');if(!nm)return;
+    const row=document.getElementById('fsCodeRow'),code=row.hidden?'':document.getElementById('fsCode').value.trim();
+    let src=null;
+    if(code){src=readShort(code,nm);if(!src){block(e,'Der Code passt nicht zu diesem Namen. Schreib deinen Namen genau wie beim ersten Mal und prüfe den Code.');return;}}
+    else if(pendingLink){src=readLink(pendingLink,nm);if(!src){block(e,'Dieser Link gehört zu einem anderen Namen. Schreib deinen Namen genau wie beim ersten Mal.');return;}}
+    else src=loadLocal(nm);
+    busy=true;name=nm;
+    try{A.pre(src);}catch(err){console.error(err);}
+    setTimeout(()=>{busy=false;if(!A.started())return;started=true;
+      try{A.post(src);}catch(err){console.error(err);}
+      bar.hidden=false;sb.hidden=true;
+      if(src)toast(src.type==='short'?'✓ Fortschritt geladen – bereits gelöste Aufgaben sind abgehakt.':'✓ Willkommen zurück! Dein Fortschritt wurde geladen.');
+      save();try{if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(_){}
+    },0);
+  }
+  document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#'+startBtn.id))attempt(e);},true);
+  document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
+    if(e.target&&e.target.id==='fsCode'){e.preventDefault();startBtn.click();return;}
+    if(e.target===nameEl)attempt(e);},true);
+  setInterval(save,5000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+  window.addEventListener('pagehide',save);
+  window.FS_SAVE=save;
+})();
+
+/* ---------- Taschenrechner ---------- */
+(function(){
+  const css=`#calcToggle{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:51;font:inherit;font-size:16px;font-weight:700;padding:9px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+body.kpad-on #calcToggle{bottom:320px}
+#calc{position:fixed;right:12px;top:12px;z-index:60;width:250px;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;touch-action:none}
+#calc[hidden]{display:none}
+#calc .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;font-size:14px;cursor:move;user-select:none}
+#calc .ch button{font:inherit;font-size:14px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;padding:1px 9px;cursor:pointer}
+#calc .cd{background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:4px 10px;text-align:right;margin-bottom:8px;min-height:62px}
+#calc .ce{font-size:15px;color:var(--muted);min-height:20px;word-break:break-all}
+#calc .cr{font-size:26px;font-weight:700;color:var(--ink);word-break:break-all}
+#calc .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#calc .cg button{text-align:center;font:inherit;font-size:20px;font-weight:700;padding:8px 0;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;touch-action:manipulation}
+#calc .cg button.op{border-color:var(--ink)}
+#calc .cg button.eq{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+#calc .cg button.cl{color:var(--red);border-color:var(--red)}
+@media print{#calc,#calcToggle{display:none!important}}`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  const tog=document.createElement('button');tog.id='calcToggle';tog.type='button';tog.textContent='🧮 Taschenrechner';
+  const box=document.createElement('div');box.id='calc';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','Taschenrechner');
+  const K=['C','⌫','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0',',','x²','+','√','Ans','=',''];
+  box.innerHTML=`<div class="ch"><span>🧮 Taschenrechner</span><button type="button" data-x>✕</button></div><div class="cd"><div class="ce"></div><div class="cr">0</div></div><div class="cg">${K.filter(k=>k).map(k=>`<button type="button" data-k="${k}" class="${'÷×−+x²√()'.includes(k)&&k.length<=2&&!/\d/.test(k)?'op':''} ${k==='='?'eq':''} ${k==='C'?'cl':''}" ${k==='='?'style="grid-column:span 2"':''}>${k}</button>`).join('')}</div>`;
+  document.body.appendChild(tog);document.body.appendChild(box);
+  let ex='',ans=0,justEq=false;const E=box.querySelector('.ce'),Rr=box.querySelector('.cr');
+  const fmt=v=>{if(!isFinite(v))return 'Fehler';const r=Math.round(v*1e9)/1e9;return String(r).replace('.',',');};
+  function evalEx(s){const j=s.replace(/Ans/g,'('+ans+')').replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/²/g,'**2').replace(/√/g,'Math.sqrt');
+    if(!/^[\d+\-*/().\s]*(Math\.sqrt[\d+\-*/().\s]*)*$/.test(j.replace(/Math\.sqrt/g,'')))throw 0;
+    return Function('"use strict";return ('+j+')')();}
+  function show(){E.textContent=ex;try{Rr.textContent=ex?fmt(evalEx(ex)):'0';Rr.style.opacity=.45;}catch(e){Rr.style.opacity=.45;}}
+  box.querySelector('.cg').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+    if(k==='C'){ex='';Rr.textContent='0';E.textContent='';justEq=false;return;}
+    if(k==='⌫'){ex=ex.replace(/(Ans|√\(|.)$/,'');show();return;}
+    if(k==='='){try{const v=evalEx(ex);ans=v;E.textContent=ex+' =';Rr.textContent=fmt(v);Rr.style.opacity=1;ex='';justEq=true;}catch(err){Rr.textContent='Fehler';Rr.style.opacity=1;}return;}
+    if(justEq&&/[÷×−+]|x²/.test(k)&&!ex)ex='Ans';justEq=false;
+    ex+=k==='x²'?'²':k==='√'?'√(':k;show();});
+  const open=()=>{box.hidden=false;tog.hidden=true;},close=()=>{box.hidden=true;tog.hidden=false;};
+  tog.onclick=open;box.querySelector('[data-x]').onclick=close;
+  /* verschieben */
+  const h=box.querySelector('.ch');let d=null;
+  h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=box.getBoundingClientRect();d={x:e.clientX-r.left,y:e.clientY-r.top};h.setPointerCapture(e.pointerId);});
+  h.addEventListener('pointermove',e=>{if(!d)return;box.style.left=Math.max(0,Math.min(innerWidth-box.offsetWidth,e.clientX-d.x))+'px';box.style.top=Math.max(0,Math.min(innerHeight-60,e.clientY-d.y))+'px';box.style.right='auto';});
+  h.addEventListener('pointerup',()=>{d=null;});
+})();
+/* ---------- Neue Runde jederzeit ---------- */
+(function(){const b=document.createElement('button');b.id='newRoundBtn';b.className='next ghost';b.type='button';b.textContent='🔄 Neue Runde';b.hidden=true;b.style.marginLeft='auto';
+  const nav=document.querySelector('#tasknav');nav.parentNode.insertBefore(b,nav.nextSibling);
+  const wrap=document.createElement('div');wrap.style.cssText='display:flex;justify-content:flex-end;margin:-4px 0 10px';nav.after(wrap);wrap.appendChild(b);
+  b.onclick=()=>{if(!confirm('Neue Runde mit neuen Beispielen starten? Die aktuelle Runde wird abgebrochen.'))return;state.cur=0;newRound();window.scrollTo({top:0,behavior:'smooth'});};
+  setInterval(()=>{b.hidden=!state.nameLocked;},500);})();
+/* ---------- Rechnung selbst aufstellen: Zahl op Zahl = Ergebnis ---------- */
+function calcStep(title,lhs,ops,syms,res,unit,o={}){
+  const row=[lhs?lhs+' =':''];ops.forEach((x,i)=>{row.push({w:76});if(i<syms.length)row.push(syms[i]);});row.push('=');row.push({w:96});if(unit)row.push(unit);
+  const n=ops.length;
+  const st={type:'num',title,prompt:o.prompt||'',rows:[row.filter(x=>x!=='')],solution:[...ops,res],
+    validate:v=>{const got=v.slice(0,n),r=v[n];
+      const same=(a,b)=>Math.abs(a-b)<1e-6;
+      let okOps;
+      if(syms.every(s=>s==='·'||s==='+')){const rest=[...ops];okOps=got.every(x=>{const i=rest.findIndex(y=>same(x,y));if(i<0)return false;rest.splice(i,1);return true;});}
+      else if(syms.every(s=>s==='−')){const rest=ops.slice(1);okOps=same(got[0],ops[0])&&got.slice(1).every(x=>{const i=rest.findIndex(y=>same(x,y));if(i<0)return false;rest.splice(i,1);return true;});}
+      else if(syms.length===2&&syms[0]==='·'&&syms[1]===':'){const r2=[ops[0],ops[1]];okOps=same(got[2],ops[2])&&got.slice(0,2).every(x=>{const i=r2.findIndex(y=>same(x,y));if(i<0)return false;r2.splice(i,1);return true;});}
+      else okOps=got.every((x,i)=>same(x,ops[i]));
+      if(!okOps)return o.opMsg||'Welche Zahlen gehören hier zusammen?';
+      if(!near(r,res,o.tol))return 'Rechne noch einmal nach.';
+      return true;},
+    way:o.way===false?undefined:{html:`${lhs?lhs+' = ':''}${ops.map((x,i)=>f(x)+(i<syms.length?' '+syms[i]+' ':'')).join('')} = ${f(res)}${unit?' '+unit:''}`,final:!!o.final,col:o.col||'main'},
+    after:o.after};
+  return st;}
+
+newRound();
+/* Bildschirm-Tastatur für die Mathe-Übungen
+   Einbinden: in der HTML-Datei direkt vor dem schließenden body-Tag die Zeile
+   [script src="tastatur.js"][/script] einfügen (mit spitzen statt eckigen Klammern).
+   Passt sich automatisch an das Eingabefeld an:
+   - Zahlenfelder:            Ziffern, Komma, Löschen, Cursor, nächstes Feld, Prüfen
+   - Felder für H / K:        H, K, + und −
+   - Felder für Wörter:       Hypotenuse, Kathete, + und −
+   - Felder für Ausdrücke:    Buchstaben, + − / ( ) und Ziffern (z. B. f/2 oder (a − c)/2) */
+(function(){
+  if(document.getElementById('kpad'))return;            /* Übung hat schon eine Tastatur */
+  const NAME_IDS=['name','nameIn','pname','fsCode'];
+  const css=`
+#kpad{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card,#fff);border-top:3px solid var(--ink,#1b2a4a);padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.18);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink,#1b2a4a)}
+#kpad[hidden],#kpadToggle[hidden]{display:none!important}
+#kpad .kp-inner{max-width:440px;margin:0 auto}
+#kpad .kp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-weight:700;font-size:15px}
+#kpad .kp-small{font:inherit;font-size:15px;padding:3px 12px;background:transparent;color:var(--ink,#1b2a4a);border:2px solid var(--ink,#1b2a4a);border-radius:8px;cursor:pointer}
+#kpad .kp-grid{display:grid;gap:6px}
+#kpad .kp-grid button{font:inherit;font-size:22px;font-weight:700;padding:7px 0;background:var(--paper,#fdfdf9);color:var(--ink,#1b2a4a);border:2px solid var(--line,#c9d6e6);border-radius:10px;cursor:pointer;touch-action:manipulation}
+#kpad .kp-grid button.op{border-color:var(--ink,#1b2a4a);font-size:20px}
+#kpad .kp-grid button.act{background:var(--btn,var(--ink,#1b2a4a));color:var(--btn-ink,var(--paper,#fff));border-color:var(--btn,var(--ink,#1b2a4a))}
+#kpad .kp-grid button.wide{grid-column:span 2;color:var(--pen,var(--ink,#1d4ed8));border-color:var(--pen,var(--ink,#1d4ed8))}
+#kpad .kp-grid button:active{transform:translateY(1px)}
+#kpadToggle{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:49;font:inherit;font-size:16px;font-weight:700;padding:9px 16px;border-radius:999px;border:0;background:var(--btn,var(--ink,#1b2a4a));color:var(--btn-ink,var(--paper,#fff));cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+body.kpad-on{padding-bottom:310px}`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+  const MODES={
+    num:{title:'Zahlen',cols:4,keys:['7','8','9','⌫','4','5','6',',','1','2','3','←','0','→','⇥','↵']},
+    hk:{title:'H und K',cols:4,keys:['H*','K*','+','−','⌫','⇥','↵']},
+    word:{title:'Wörter',cols:4,keys:['Hypotenuse*','Kathete*','+','−','⌫','⇥','↵']},
+    expr:{title:'Buchstaben',cols:6,keys:['a','b','c','d','e','f','h','x','e₁','+','−','/','(',')','1','2','⌫','←','→','⇥','↵']}
+  };
+  const TITLE={'⌫':'Löschen','←':'Cursor nach links','→':'Cursor nach rechts','⇥':'Nächstes Feld','↵':'Prüfen','+':'plus','−':'minus','/':'geteilt (Bruchstrich)',',':'Komma'};
+  const WHOLE={H:1,K:1,Hypotenuse:1,Kathete:1};
+  const coarse=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+  let enabled=true,target=null,mode='',override=null;
+
+  const pad=document.createElement('div');pad.id='kpad';pad.hidden=true;pad.setAttribute('role','group');pad.setAttribute('aria-label','Bildschirm-Tastatur');
+  pad.innerHTML='<div class="kp-inner"><div class="kp-head"><span id="kpTitle">Tastatur</span><span><button type="button" class="kp-small" id="kpSwitch" hidden></button> <button type="button" class="kp-small" id="kpClose" title="Tastatur ausblenden">✕</button></span></div><div class="kp-grid"></div></div>';
+  const tog=document.createElement('button');tog.id='kpadToggle';tog.type='button';tog.textContent='⌨ Tastatur';tog.hidden=true;
+  document.body.append(pad,tog);
+  const grid=pad.querySelector('.kp-grid'),sw=document.getElementById('kpSwitch');
+
+  const eligible=el=>el&&el.tagName==='INPUT'&&!NAME_IDS.includes(el.id)&&!el.disabled&&!el.readOnly&&(el.type==='text'||el.type===''||!el.type);
+  function naturalMode(el){
+    if(el.classList.contains('word'))return 'word';
+    if(el.classList.contains('letter'))return 'hk';
+    if(el.classList.contains('expr'))return 'expr';
+    const im=(el.dataset.im!=null?el.dataset.im:el.getAttribute('inputmode'))||'';
+    return (im==='decimal'||im==='numeric')?'num':'expr';
+  }
+  function draw(m){
+    mode=m;const M=MODES[m];
+    grid.style.gridTemplateColumns='repeat('+M.cols+',1fr)';
+    grid.innerHTML=M.keys.map(k=>{const wide=k.endsWith('*'),key=wide?k.slice(0,-1):k;
+      const cls=key==='↵'?'act':wide?'wide':/^[0-9,a-zA-Z₁]+$/.test(key)&&key.length<=2?'':'op';
+      return '<button type="button" class="'+cls+'" data-key="'+key+'"'+(TITLE[key]?' title="'+TITLE[key]+'" aria-label="'+TITLE[key]+'"':'')+'>'+key+'</button>';}).join('');
+    document.getElementById('kpTitle').textContent=M.title;
+    const nat=target?naturalMode(target):m;
+    sw.hidden=!(nat==='num'||nat==='expr');
+    sw.textContent=m==='num'?'abc':'123';
+  }
+  function applyMode(el){
+    if(!('im' in el.dataset))el.dataset.im=el.getAttribute('inputmode')||'';
+    if(enabled&&coarse)el.setAttribute('inputmode','none');
+    else if(el.dataset.im)el.setAttribute('inputmode',el.dataset.im);else el.removeAttribute('inputmode');
+  }
+  const applyAll=()=>document.querySelectorAll('input').forEach(i=>{if(eligible(i))applyMode(i);});
+  /* Tastatur automatisch schließen, sobald es nichts mehr einzutippen gibt (z. B. nächster Schritt ist ein Antipp-Schritt) –
+     sonst verdeckt sie den unteren Teil der Zeichnung */
+  function autoHide(){if(pad.hidden)return;const live=target&&document.body.contains(target)&&!target.disabled&&target.offsetParent!==null;
+    if(!live&&!visibleInputs().some(i=>!i.disabled)){hidePad();tog.hidden=true;}}
+  let t0=null;new MutationObserver(()=>{clearTimeout(t0);t0=setTimeout(()=>{applyAll();autoHide();},30);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+  function showPad(){pad.hidden=false;tog.hidden=true;document.body.classList.add('kpad-on');}
+  function hidePad(){pad.hidden=true;tog.hidden=false;document.body.classList.remove('kpad-on');}
+
+  document.addEventListener('focusin',e=>{
+    if(!eligible(e.target))return;
+    if(target!==e.target)override=null;
+    target=e.target;applyMode(target);draw(override||naturalMode(target));
+    if(enabled)showPad();else tog.hidden=false;
+  });
+  ['pointerdown','mousedown'].forEach(ev=>pad.addEventListener(ev,e=>e.preventDefault()));
+
+  const visibleInputs=()=>[...document.querySelectorAll('input')].filter(i=>eligible(i)&&i.offsetParent!==null);
+  function press(k){
+    if(!target||!document.body.contains(target)||target.disabled){const f=visibleInputs()[0];if(!f)return;f.focus();}
+    target.focus({preventScroll:true});
+    const v=target.value;let s=target.selectionStart,e=target.selectionEnd;if(s==null){s=e=v.length;}
+    const box=target.closest('.step')||target.closest('.task')||target.parentElement;
+    if(k==='↵'){target.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));return;}
+    if(k==='⇥'){const all=visibleInputs(),i=all.indexOf(target),n=all[i+1]||all[0];if(n)n.focus();return;}
+    if((k==='+'||k==='−')&&(mode==='hk'||mode==='word')){
+      const sel=box&&box.querySelector('select');
+      if(sel&&!sel.disabled){sel.value=k;sel.dispatchEvent(new Event('change',{bubbles:true}));}
+      return;}
+    if(WHOLE[k]){target.value=k;target.dispatchEvent(new Event('input',{bubbles:true}));
+      const all=visibleInputs(),n=all[all.indexOf(target)+1];if(n&&box&&box.contains(n)&&!n.value)n.focus();return;}
+    if(k==='←'){const p=Math.max(0,s-1);target.setSelectionRange(p,p);return;}
+    if(k==='→'){const p=Math.min(v.length,e+1);target.setSelectionRange(p,p);return;}
+    let nv,pos;
+    if(k==='⌫'){
+      if(mode==='hk'||mode==='word'){nv='';pos=0;}
+      else if(s!==e){nv=v.slice(0,s)+v.slice(e);pos=s;}
+      else if(s>0){nv=v.slice(0,s-1)+v.slice(s);pos=s-1;}else return;}
+    else{const ins=(k==='−'&&mode==='num')?'-':k;
+      if(target.maxLength>0&&v.length>=target.maxLength)return;
+      nv=v.slice(0,s)+ins+v.slice(e);pos=s+ins.length;}
+    target.value=nv;try{target.setSelectionRange(pos,pos);}catch(_){}
+    target.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  grid.addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(b)press(b.dataset.key);});
+  sw.addEventListener('click',()=>{override=mode==='num'?'expr':'num';draw(override);});
+  document.getElementById('kpClose').addEventListener('click',()=>{enabled=false;applyAll();hidePad();});
+  tog.addEventListener('click',()=>{enabled=true;applyAll();showPad();
+    const f=(target&&document.body.contains(target)&&!target.disabled)?target:visibleInputs()[0];if(f)f.focus();});
+  draw('num');applyAll();
+})();
+
+</script>
+</body>
+</html>
